@@ -52,6 +52,8 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
       _ownsDay = _day != null;
     }
     unawaited(_day?.load());
+    // Prayers can be ticked on the prayers tab too; catch up on return.
+    AppTabNavigation.index.addListener(_onTabChanged);
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted && AppShellScope.isActive(context, 0)) setState(() {});
     });
@@ -74,8 +76,13 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
     }
   }
 
+  void _onTabChanged() {
+    if (mounted && AppTabNavigation.index.value == 0) unawaited(_day?.load());
+  }
+
   @override
   void dispose() {
+    AppTabNavigation.index.removeListener(_onTabChanged);
     _clock?.cancel();
     if (_ownsDay) unawaited(_day?.close());
     super.dispose();
@@ -224,41 +231,45 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
     return Scaffold(
       backgroundColor: context.backgroundColor,
       bottomNavigationBar: const SakinaBottomBar(),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          _buildSliverAppBar(context, theme, today, gregorian),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                const SizedBox(height: 16),
-                if (widget.isRamadan) ...[
-                  Text(
-                    'ramadan_kareem'.tr(),
-                    style: context.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                _buildHeroSection(context),
-                const SizedBox(height: 16),
-                _buildToday(context),
-                const SizedBox(height: 24),
+      // Keeps scrolled content out from under the status bar.
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            _buildSliverAppBar(context, theme, today, gregorian),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const SizedBox(height: 16),
+                  if (widget.isRamadan) ...[
+                    Text(
+                      'ramadan_kareem'.tr(),
+                      style: context.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  _buildHeroSection(context),
+                  const SizedBox(height: 16),
+                  _buildToday(context),
+                  const SizedBox(height: 24),
 
-                _buildSectionHeader(
-                  context,
-                  context.loc.ui_daily_tools,
-                  Icons.grid_view_rounded,
-                ),
-                const SizedBox(height: 16),
-                _buildFeaturesGrid(context),
-                const SizedBox(height: 24),
-                const RotatingHadithCard(),
-                SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom),
-              ]),
+                  _buildSectionHeader(
+                    context,
+                    context.loc.ui_daily_tools,
+                    Icons.grid_view_rounded,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildFeaturesGrid(context),
+                  const SizedBox(height: 24),
+                  const RotatingHadithCard(),
+                  SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom),
+                ]),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

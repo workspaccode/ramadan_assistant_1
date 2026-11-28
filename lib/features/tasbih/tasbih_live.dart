@@ -164,18 +164,24 @@ class TasbihLiveNotification implements TasbihLiveSurface {
     );
     try {
       await _plugin.createNotification(
-        content: NotificationContent(
-          id: notificationId,
-          channelKey: channelKey,
-          title: content.title,
-          body: content.body,
-          category: NotificationCategory.Progress,
-          notificationLayout: NotificationLayout.ProgressBar,
-          progress: content.percent,
-          payload: const {'type': payloadType},
-          autoDismissible: false,
-          showWhen: false,
-        ),
+        content:
+            NotificationContent(
+                id: notificationId,
+                channelKey: channelKey,
+                title: content.title,
+                body: content.body,
+                category: NotificationCategory.Progress,
+                notificationLayout: NotificationLayout.ProgressBar,
+                progress: content.percent,
+                payload: const {'type': payloadType},
+                autoDismissible: false,
+                showWhen: false,
+              )
+              // Shown in full on the lock screen even when the phone hides
+              // private notification content (nothing sensitive here).
+              // awesome_notifications 0.12 has no constructor parameter for it.
+              // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+              ..privacy = NotificationPrivacy.Public,
         actionButtons: [
           NotificationActionButton(
             key: plusKey,

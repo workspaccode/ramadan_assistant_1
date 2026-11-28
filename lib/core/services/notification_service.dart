@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
+import 'package:ramadan_assistant/features/prayers/prayer_alerts.dart';
 import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:ramadan_assistant/features/umrah/data/umrah_live_notification.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,6 +51,7 @@ class NotificationService {
       ),
       UmrahLiveNotification.channel(),
       TasbihLiveNotification.channel(),
+      PrayerAlerts.channel(),
     ], debug: true);
     for (final key in legacy) {
       await AwesomeNotifications().removeChannel(key);

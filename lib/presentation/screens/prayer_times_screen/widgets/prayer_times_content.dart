@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ramadan_assistant/core/navigation/feature_routes.dart';
 import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
+import 'package:ramadan_assistant/features/prayers/prayer_alerts_card.dart';
 import 'package:ramadan_assistant/features/prayers/sun_arc.dart';
 import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 
@@ -703,6 +704,8 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                     SunArcPoint(
                       label: prayer.name.tr(),
                       time: prayer.time,
+                      timeLabel: formatter.format(prayer.time),
+                      icon: prayer.icon,
                       next:
                           prayer.name == nextPrayerInfo['name'] &&
                           DateUtils.isSameDay(
@@ -717,6 +720,8 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const PrayerAlertsCard(),
           const SizedBox(height: 24),
           Text(
             _getLocalizedHijriDate(context),
@@ -834,17 +839,13 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
       ObligatoryPrayer.values.byName(name);
 
   String _formatDuration(Duration duration) {
-    if (duration.isNegative) {
-      return '00:00';
-    }
+    // Always hours:minutes:seconds — "01:47" alone read as 1 h 47 min when
+    // it meant 1 min 47 s.
+    if (duration.isNegative) duration = Duration.zero;
     final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60);
     final seconds = duration.inSeconds.remainder(60);
-
-    if (hours > 0) {
-      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    }
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
   Map<String, dynamic> _getNextPrayerInfo(PrayerTimes times) {

@@ -5,6 +5,7 @@
     <string name="widget_tasbih_name">تسبیح</string>
     <string name="widget_tasbih_desc">ہوم اسکرین سے +1 کے ساتھ تسبیح</string>
     <string name="widget_umrah_name">عمرہ</string>
+    <string name="widget_umrah_idle">کوئی عمرہ جاری نہیں · شروع کرنے کے لیے ٹیپ کریں</string>
     <string name="widget_umrah_desc">آپ کے عمرہ کا موجودہ چکر</string>
     <string name="widget_wird_name">روزانہ ورد</string>
     <string name="widget_wird_desc">آج کے صفحات اور کیا آپ نے مکمل کیے</string>

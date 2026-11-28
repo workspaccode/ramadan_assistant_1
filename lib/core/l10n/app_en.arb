@@ -632,5 +632,46 @@
   },
   "widget_in": "in",
   "widget_stale": "Open the app to update the prayer times",
-  "wear_open_phone": "Open Tawabti on your phone"
+  "wear_open_phone": "Open Tawabti on your phone",
+  "widgets_title": "Home screen widgets",
+  "widgets_intro": "Keep the next prayer, your tasbih counter, your Umrah step and today's wird right on your phone's home screen.",
+  "widgets_add": "Add",
+  "widgets_added": "Widget added to your home screen",
+  "widgets_placed": "On your home screen",
+  "widgets_guide_title": "Add it from the home screen",
+  "widgets_guide_intro": "Your phone doesn't let apps add widgets directly. It takes a few seconds:",
+  "widgets_step_open": "Touch and hold an empty spot on the home screen, then tap «Widgets».",
+  "widgets_step_open_honor": "Touch and hold an empty spot on the home screen, then tap «Cards» or «Widgets».",
+  "widgets_step_open_pinch": "Pinch the home screen with two fingers, then tap «Widgets».",
+  "widgets_step_find": "Find «{name}». If the list is long, use its search.",
+  "widgets_step_drag": "Touch and hold the widget, then drag it to where you want it.",
+  "widgets_xiaomi_note": "On Xiaomi, Redmi and POCO phones, allow «Home screen shortcuts» for this app, then try «Add» again.",
+  "widgets_open_settings": "Open app settings",
+  "widgets_got_it": "Got it",
+  "@widgets_step_find": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayer_alerts_title": "Prayer alerts",
+  "prayer_alerts_subtitle": "A short alert with a vibration at each prayer time — it reaches your watch too.",
+  "prayer_alerts_early": "Heads-up",
+  "prayer_alerts_at_time": "At the time",
+  "prayer_alerts_minutes_before": "{minutes} min before",
+  "prayer_alert_now": "It's time for {name}",
+  "prayer_alert_soon": "{name} in {minutes} minutes",
+  "prayer_alert_prayed": "I prayed",
+  "prayer_alerts_on": "Prayer alerts are on",
+  "prayer_alerts_blocked": "Allow notifications for the app first",
+  "prayer_alert_am": "AM",
+  "prayer_alert_pm": "PM",
+  "@prayer_alerts_minutes_before": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  }
 }

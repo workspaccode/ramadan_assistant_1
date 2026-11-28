@@ -4,7 +4,6 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/platform/feature_platform.dart';
-import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/services/audio_service.dart';
@@ -12,6 +11,7 @@ import 'package:ramadan_assistant/core/services/notification_service.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
 import 'package:ramadan_assistant/presentation/screens/update_screen/update_screen.dart';
 import 'package:ramadan_assistant/presentation/widgets/update_details_dialog.dart';
+import 'package:ramadan_assistant/features/prayers/prayer_alerts.dart';
 import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:ramadan_assistant/features/umrah/data/umrah_live_notification.dart';
 import 'package:workmanager/workmanager.dart';
@@ -44,6 +44,9 @@ void callbackDispatcher() {
 Future<void> _scheduleDailyExtras() async {
   final now = DateTime.now();
 
+  // Keeps optional prayer alerts scheduled days ahead without the app open.
+  await PrayerAlerts.reschedule();
+
   // Daily Islamic Tip (10 AM, repeats every day).
   await NotificationService.scheduleIslamicTip(
     id: 500,
@@ -67,7 +70,9 @@ Future<void> _scheduleDailyExtras() async {
 }
 
 Future<void> _sendIntelligentTasbihReport() async {
-  final db = GetIt.instance<AppDatabase>();
+  // Workmanager runs this in its own isolate, where the app's service
+  // locator is empty, so it opens (and below closes) its own connection.
+  final db = AppDatabase();
   final now = DateTime.now();
   final todayStart = DateTime(now.year, now.month, now.day);
 
@@ -163,6 +168,10 @@ class BackgroundTaskService {
 }
 
 /// Handles notification actions (when user taps notification)
+// The class itself must be reachable from native code too: awesome_notifications
+// looks the static handlers up through it, and without this annotation every
+// silent action (lock-screen +1, Umrah round) fails with "must be annotated".
+@pragma('vm:entry-point')
 class NotificationActionHandler {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -207,6 +216,7 @@ class NotificationActionHandler {
     // Lock-screen / watch buttons for the Umrah counter.
     if (await UmrahLiveNotification.handleAction(receivedAction)) return;
     if (await TasbihLiveNotification.handleAction(receivedAction)) return;
+    if (await PrayerAlerts.handleAction(receivedAction)) return;
 
     final payload = receivedAction.payload;
 

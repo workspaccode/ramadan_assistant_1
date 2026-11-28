@@ -17,6 +17,11 @@ Bottom navigation is unchanged: four root tabs Home 0, Prayers 1, Dhikr 2
 reminders, the daily Islamic tip and tasbih summary (Workmanager
 `dailyExtrasTask`) and FCM pushes; `Alarm.init()` is called once in `main.dart`.
 `adhan_dart` remains only as the prayer-time calculation library.
+Re-added (2026-11-28) as an opt-in, off by default: short prayer-time alerts
+(`prayer_alerts` channel, `lib/features/prayers/prayer_alerts.dart`) with no
+adhan audio, so watches that mirror phone notifications vibrate at each
+prayer. Scheduled three days ahead from the last known place and topped up by
+`dailyExtrasTask`; a «صلّيت» button records the prayer from the notification.
 
 ## Planning assumptions and capacity
 

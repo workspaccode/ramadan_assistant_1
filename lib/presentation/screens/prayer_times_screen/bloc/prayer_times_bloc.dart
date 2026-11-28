@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ramadan_assistant/core/services/location_service.dart';
 import 'package:ramadan_assistant/core/services/prayer_service.dart';
+import 'package:ramadan_assistant/features/prayers/prayer_alerts.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_event.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
 
@@ -44,6 +45,8 @@ class PrayerTimesBloc extends Bloc<PrayerTimesEvent, PrayerTimesState> {
           currentTime: DateTime.now(),
         ),
       );
+      // Times may have moved (new place or method): refresh the alerts.
+      unawaited(PrayerAlerts.reschedule());
     } catch (e) {
       if (emit.isDone || request != _loadRequest) return;
       emit(PrayerTimesError(e.toString()));

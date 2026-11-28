@@ -25,6 +25,24 @@ import java.util.Locale
  */
 class PrayerWidget : TawabtiWidget() {
     override fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        super.render(context, manager, ids)
+        nextPrayer(context)?.optLong("at")?.let { scheduleRedraw(context, it + 15_000) }
+    }
+
+    private fun nextPrayer(context: Context): JSONObject? {
+        val data = WidgetData.json(context, "widget_prayers") ?: return null
+        val now = System.currentTimeMillis()
+        val items = data.optJSONArray("items")
+        if (items != null) {
+            for (i in 0 until items.length()) {
+                val item = items.getJSONObject(i)
+                if (item.optLong("at") > now) return item
+            }
+        }
+        return data.optJSONObject("tomorrow")?.takeIf { it.optLong("at") > now }
+    }
+
+    override fun build(context: Context): RemoteViews {
         val data = WidgetData.json(context, "widget_prayers")
         val now = System.currentTimeMillis()
         val items = data?.optJSONArray("items")
@@ -40,7 +58,7 @@ class PrayerWidget : TawabtiWidget() {
             next = data?.optJSONObject("tomorrow")?.takeIf { it.optLong("at") > now }
         }
         val dayIds = intArrayOf(R.id.prayer_d0, R.id.prayer_d1, R.id.prayer_d2, R.id.prayer_d3, R.id.prayer_d4)
-        for (id in ids) {
+        run {
             val views = RemoteViews(context.packageName, R.layout.widget_prayer)
             views.setOnClickPendingIntent(R.id.widget_root, WidgetData.openApp(context, "prayers", 100))
             if (data == null || next == null) {
@@ -77,7 +95,8 @@ class PrayerWidget : TawabtiWidget() {
                 views.setViewVisibility(viewId, View.VISIBLE)
                 val done = item.optBoolean("done")
                 val isNext = item.optLong("at") == next?.optLong("at")
-                views.setTextViewText(viewId, if (done) "✓ ${item.optString("name")}" else item.optString("name"))
+                val mark = if (done) "✓" else item.optString("time")
+                views.setTextViewText(viewId, item.optString("name") + "\n" + mark)
                 views.setTextColor(
                     viewId,
                     context.getColor(
@@ -89,9 +108,8 @@ class PrayerWidget : TawabtiWidget() {
                     ),
                 )
             }
-            manager.updateAppWidget(id, views)
+            return views
         }
-        next?.optLong("at")?.let { scheduleRedraw(context, it + 15_000) }
     }
 
     /** Inexact, so it needs no exact-alarm permission; a minute late is fine. */
@@ -144,7 +162,7 @@ class TasbihWidget : TawabtiWidget() {
         }
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun build(context: Context): RemoteViews {
         val snapshot = current(context)
         val labels = WidgetData.json(context, "widget_tasbih_labels")
         val arabic = WidgetData.prefs(context).getString("flutter.language_code", "ar") == "ar"
@@ -152,7 +170,7 @@ class TasbihWidget : TawabtiWidget() {
         val name = labels?.optJSONObject("names")?.optString(key)?.takeIf { it.isNotEmpty() } ?: key
         val count = snapshot.optInt("count")
         val target = snapshot.optInt("target", 33).coerceAtLeast(1)
-        for (id in ids) {
+        run {
             val views = RemoteViews(context.packageName, R.layout.widget_tasbih)
             views.setTextViewText(R.id.tasbih_name, name)
             views.setTextViewText(
@@ -168,7 +186,7 @@ class TasbihWidget : TawabtiWidget() {
             )
             views.setOnClickPendingIntent(R.id.tasbih_plus, plus)
             views.setOnClickPendingIntent(R.id.widget_root, WidgetData.openApp(context, "tasbih", 201))
-            manager.updateAppWidget(id, views)
+            return views
         }
     }
 
@@ -179,10 +197,10 @@ class TasbihWidget : TawabtiWidget() {
 
 /** The Umrah step (stage and round) with progress; tap opens the guide. */
 class UmrahWidget : TawabtiWidget() {
-    override fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun build(context: Context): RemoteViews {
         val data = WidgetData.json(context, "widget_umrah")
         val active = data?.optBoolean("active") == true
-        for (id in ids) {
+        run {
             val views = RemoteViews(context.packageName, R.layout.widget_umrah)
             views.setOnClickPendingIntent(R.id.widget_root, WidgetData.openApp(context, "umrah", 300))
             if (active) {
@@ -195,30 +213,31 @@ class UmrahWidget : TawabtiWidget() {
                 views.setTextViewText(
                     R.id.umrah_title,
                     data?.optString("idle")?.takeIf { it.isNotEmpty() }
-                        ?: context.getString(R.string.widget_umrah_name),
+                        ?: context.getString(R.string.widget_umrah_idle),
                 )
                 views.setViewVisibility(R.id.umrah_body, View.GONE)
                 views.setViewVisibility(R.id.umrah_progress, View.GONE)
             }
-            manager.updateAppWidget(id, views)
+            return views
         }
     }
 }
 
 /** Today's wird pages and whether they were confirmed today. */
 class WirdWidget : TawabtiWidget() {
-    override fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+    override fun build(context: Context): RemoteViews {
         val data = WidgetData.json(context, "widget_wird")
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         // A status from another day is not today's: show the pages as pending.
         val done = data?.optBoolean("done") == true && data.optString("day") == today
-        for (id in ids) {
+        run {
             val views = RemoteViews(context.packageName, R.layout.widget_wird)
             views.setOnClickPendingIntent(R.id.widget_root, WidgetData.openApp(context, "worship", 400))
             if (data == null) {
                 views.setTextViewText(R.id.wird_title, context.getString(R.string.widget_wird_name))
-                views.setTextViewText(R.id.wird_range, context.getString(R.string.widget_open_app))
-                views.setTextViewText(R.id.wird_status, "")
+                // The hint goes in the small line; the big one is too narrow for it.
+                views.setTextViewText(R.id.wird_range, "—")
+                views.setTextViewText(R.id.wird_status, context.getString(R.string.widget_open_app))
             } else {
                 views.setTextViewText(R.id.wird_title, data.optString("title"))
                 views.setTextViewText(R.id.wird_range, data.optString("range"))
@@ -231,7 +250,7 @@ class WirdWidget : TawabtiWidget() {
                     context.getColor(if (done) R.color.widget_done else R.color.widget_gold),
                 )
             }
-            manager.updateAppWidget(id, views)
+            return views
         }
     }
 }

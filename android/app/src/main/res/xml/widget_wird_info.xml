@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_wird"
+    android:previewImage="@drawable/widget_wird_preview"
     android:previewLayout="@layout/widget_wird"
     android:description="@string/widget_wird_desc"
     android:widgetCategory="home_screen" />

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/platform/feature_platform.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart';
+import 'package:ramadan_assistant/features/widgets/home_widgets_section.dart';
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class ShortcutsScreen extends StatefulWidget {
@@ -66,6 +67,8 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const HomeWidgetsSection(),
+            const SizedBox(height: 16),
             Text(
               context.loc.features_shortcuts_intro,
               style: context.textTheme.bodyMedium,

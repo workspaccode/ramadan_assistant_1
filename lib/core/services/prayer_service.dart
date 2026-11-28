@@ -32,8 +32,23 @@ class PrayerService {
     Position position, {
     String? methodId,
     String? madhabId,
+  }) => timesAt(
+    position.latitude,
+    position.longitude,
+    methodId: methodId,
+    madhabId: madhabId,
+  );
+
+  /// Prayer times at a place on [date] (today when omitted); used for
+  /// scheduling alerts ahead without a fresh location fix.
+  PrayerTimes timesAt(
+    double latitude,
+    double longitude, {
+    DateTime? date,
+    String? methodId,
+    String? madhabId,
   }) {
-    final coordinates = Coordinates(position.latitude, position.longitude);
+    final coordinates = Coordinates(latitude, longitude);
     final method = methodId ?? 'muslimWorldLeague';
     final params = _getMethod(method);
     params.madhab = _getMadhab(madhabId ?? 'shafi');
@@ -42,7 +57,7 @@ class PrayerService {
 
     // Umm Al-Qura: Add +30 min to Isha during Ramadan
     // Official Umm Al-Qura uses 120 min after Maghrib in Ramadan vs 90 min normally
-    final hijri = HijriCalendar.now();
+    final hijri = HijriCalendar.fromDate(date ?? DateTime.now());
     _logger.d(
       'PrayerService: Hijri date=${hijri.hDay}/${hijri.hMonth}/${hijri.hYear}',
     );
@@ -61,9 +76,8 @@ class PrayerService {
       _logger.d('PrayerService: Not ummAlQura method, no Isha adjustment');
     }
 
-    final date = DateTime.now();
     final prayerTimes = PrayerTimes(
-      date: date,
+      date: date ?? DateTime.now(),
       coordinates: coordinates,
       calculationParameters: params,
     );
@@ -122,6 +136,9 @@ class PrayerService {
       methodId: methodId,
       madhabId: madhabId,
     );
+    // Where prayer alerts are calculated for, also from the background.
+    await prefs.setDouble('prayer_place_lat', position.latitude);
+    await prefs.setDouble('prayer_place_lng', position.longitude);
 
     return PrayerData(
       prayerTimes: prayerTimes,

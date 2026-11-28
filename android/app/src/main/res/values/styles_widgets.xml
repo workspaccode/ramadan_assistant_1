@@ -3,12 +3,16 @@
     <!-- One prayer in the prayer widget's row of today's five prayers. -->
     <style name="WidgetDay">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:ellipsize">end</item>
+        <!-- Name, then its time (or ✓). Shrinks to fit narrow widgets
+             instead of cutting names off ("Dh…"). -->
+        <item name="android:maxLines">2</item>
         <item name="android:textSize">11sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">8sp</item>
+        <item name="android:autoSizeMaxTextSize">12sp</item>
         <item name="android:textColor">@color/widget_text_dim</item>
     </style>
 </resources>

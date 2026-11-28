@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_umrah"
+    android:previewImage="@drawable/widget_umrah_preview"
     android:previewLayout="@layout/widget_umrah"
     android:description="@string/widget_umrah_desc"
     android:widgetCategory="home_screen" />

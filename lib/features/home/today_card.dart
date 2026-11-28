@@ -146,9 +146,11 @@ class TodayCard extends StatelessWidget {
               ),
             ];
             // Large text on a narrow phone: stack the tiles.
-            if (box.maxWidth < 330 ||
+            // (A 360dp phone leaves ~280dp here, enough for three.)
+            if (box.maxWidth < 250 ||
                 MediaQuery.textScalerOf(context).scale(16) > 22) {
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final tile in tiles) ...[
                     tile,
