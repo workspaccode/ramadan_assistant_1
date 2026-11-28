@@ -25,6 +25,9 @@ const worshipCopy = <String, Map<String, String>>{
     'worship_nawafil': 'Voluntary',
     'worship_qada': 'Missed prayers',
     'worship_today_progress': '{count} of 5 prayers recorded complete',
+    'worship_khatma': 'Khatma',
+    'worship_khatma_page': 'Page {page} of 604',
+    'worship_today_pages': "Today's pages",
     'worship_manual_hint':
         'Record your own worship. Opening a reader never marks your Quran plan complete.',
     'worship_pending': 'Not recorded',
@@ -136,6 +139,9 @@ const worshipCopy = <String, Map<String, String>>{
     'worship_nawafil': 'النوافل',
     'worship_qada': 'الفوائت',
     'worship_today_progress': 'سجّلت إتمام {count} من 5 صلوات',
+    'worship_khatma': 'الختمة',
+    'worship_khatma_page': 'ص {page} من 604',
+    'worship_today_pages': 'صفحات اليوم',
     'worship_manual_hint':
         'سجّل عبادتك بنفسك. فتح تطبيق المصحف لا يسجّل إتمام الورد تلقائيًا.',
     'worship_pending': 'لم تُسجّل',
@@ -243,6 +249,9 @@ const worshipCopy = <String, Map<String, String>>{
     'worship_nawafil': 'نوافل',
     'worship_qada': 'قضا نمازیں',
     'worship_today_progress': '5 میں سے {count} نمازیں مکمل درج ہیں',
+    'worship_khatma': 'ختم',
+    'worship_khatma_page': 'صفحہ {page} از 604',
+    'worship_today_pages': 'آج کے صفحات',
     'worship_manual_hint':
         'اپنی عبادت خود درج کریں۔ قرآن ایپ کھولنے سے ورد خود مکمل درج نہیں ہوتا۔',
     'worship_pending': 'درج نہیں',

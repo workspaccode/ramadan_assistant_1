@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
-enum AppShortcut { tasbih, prayers, worship, planner, library }
+enum AppShortcut { tasbih, prayers, worship, planner, library, umrah }
 
 /// Retains notification destinations until the app's first usable frame.
 class FeatureNavigation {

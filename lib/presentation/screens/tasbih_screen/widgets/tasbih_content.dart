@@ -6,7 +6,106 @@ import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/theme/ramadan_theme_extension.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
+import 'package:ramadan_assistant/presentation/screens/tasbih_screen/widgets/tasbih_night_view.dart';
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
+
+/// Beads around the counter: one per count up to 33, then the ring starts
+/// over for larger targets. The bead just counted is highlighted.
+class TasbihBeadsPainter extends CustomPainter {
+  TasbihBeadsPainter({
+    required this.count,
+    required this.target,
+    required this.empty,
+    required this.filled,
+    required this.current,
+  });
+  final int count;
+  final int target;
+  final Color empty;
+  final Color filled;
+  final Color current;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final beads = math.min(target, 33);
+    if (beads <= 0) return;
+    final lit = count <= 0 ? 0 : ((count - 1) % beads) + 1;
+    final c = size.center(Offset.zero);
+    final bead = math.min(9.0, size.shortestSide * math.pi / beads / 3.2);
+    final r = size.shortestSide / 2 - bead - 2;
+    for (var i = 0; i < beads; i++) {
+      final a = -math.pi / 2 + i * 2 * math.pi / beads;
+      final p = c + Offset(math.cos(a), math.sin(a)) * r;
+      final isCurrent = i == lit - 1;
+      canvas.drawCircle(
+        p,
+        isCurrent ? bead * 1.35 : bead,
+        Paint()
+          ..color = isCurrent
+              ? current
+              : i < lit
+              ? filled
+              : empty,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(TasbihBeadsPainter old) =>
+      old.count != count ||
+      old.target != target ||
+      old.empty != empty ||
+      old.filled != filled ||
+      old.current != current;
+}
+
+/// Lock-screen / watch switch; hidden when the app has no such surface.
+class _LiveToggle extends StatefulWidget {
+  const _LiveToggle();
+  @override
+  State<_LiveToggle> createState() => _LiveToggleState();
+}
+
+class _LiveToggleState extends State<_LiveToggle> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    final live = context.read<TasbihBloc>().live;
+    live?.isEnabled().then((value) {
+      if (mounted) setState(() => _on = value);
+    });
+  }
+
+  Future<void> _toggle() async {
+    final bloc = context.read<TasbihBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final enable = !(_on ?? false);
+    final message = enable
+        ? context.loc.tasbih_live_shown
+        : context.loc.tasbih_live_hidden;
+    await bloc.setLiveEnabled(enable);
+    if (!mounted) return;
+    setState(() => _on = enable);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final on = _on;
+    if (on == null) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: on ? context.loc.tasbih_live_off : context.loc.tasbih_live_on,
+      isSelected: on,
+      icon: const Icon(Icons.screen_lock_portrait_outlined),
+      selectedIcon: const Icon(Icons.screen_lock_portrait_rounded),
+      onPressed: _toggle,
+    );
+  }
+}
 
 class TasbihView extends StatefulWidget {
   const TasbihView({super.key, this.sessions});
@@ -32,6 +131,12 @@ class _TasbihViewState extends State<TasbihView> {
         automaticallyImplyLeading: !AppShellScope.contains(context),
         title: Text(context.loc.ui_tasbih_activity),
         actions: [
+          const _LiveToggle(),
+          IconButton(
+            tooltip: context.loc.tasbih_night_mode,
+            icon: const Icon(Icons.dark_mode_outlined),
+            onPressed: () => _openNight(context),
+          ),
           IconButton(
             tooltip: 'reset'.tr(),
             icon: const Icon(Icons.restart_alt_rounded),
@@ -48,211 +153,238 @@ class _TasbihViewState extends State<TasbihView> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              SakinaCard(
-                child: Column(
-                  children: [
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        SakinaBadge(
-                          context.loc.ui_session,
-                          icon: Icons.loop_rounded,
-                        ),
-                        ...[33, 100].map(
-                          (target) => ChoiceChip(
-                            label: Text('$target'),
-                            labelStyle: context.textTheme.labelMedium?.copyWith(
-                              color: state.target == target
-                                  ? context.onPrimaryColor
-                                  : context.primaryColor,
-                            ),
-                            selected: state.target == target,
-                            onSelected: (_) => context.read<TasbihBloc>().add(
-                              ChangeTarget(target),
+              // The whole card is one big tap target: count without looking.
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.read<TasbihBloc>().add(IncrementCounter()),
+                child: SakinaCard(
+                  child: Column(
+                    children: [
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          SakinaBadge(
+                            context.loc.ui_session,
+                            icon: Icons.loop_rounded,
+                          ),
+                          ...[33, 100].map(
+                            (target) => ChoiceChip(
+                              label: Text('$target'),
+                              labelStyle: context.textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: state.target == target
+                                        ? context.onPrimaryColor
+                                        : context.primaryColor,
+                                  ),
+                              selected: state.target == target,
+                              onSelected: (_) => context.read<TasbihBloc>().add(
+                                ChangeTarget(target),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.loc.ui_selected_dhikr,
-                      style: context.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      state.currentDhikr.tr(),
-                      textAlign: TextAlign.center,
-                      style: context.textTheme.headlineLarge?.copyWith(
-                        height: 1.7,
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final diameter = math.min(236.0, constraints.maxWidth);
-                        return Semantics(
-                          button: true,
-                          label: 'tap_to_count'.tr(),
-                          value: '${state.count} / ${state.target}',
-                          onTap: () => context.read<TasbihBloc>().add(
-                            IncrementCounter(),
-                          ),
-                          excludeSemantics: true,
-                          child: SizedBox(
-                            width: diameter,
-                            height: diameter,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Positioned.fill(
-                                  child: CircularProgressIndicator(
-                                    value: progress,
-                                    strokeWidth: 8,
-                                    backgroundColor: SakinaColors.mint(context),
-                                    valueColor: AlwaysStoppedAnimation(
-                                      theme.accent,
+                      const SizedBox(height: 16),
+                      Text(
+                        context.loc.ui_selected_dhikr,
+                        style: context.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        state.currentDhikr.tr(),
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.headlineLarge?.copyWith(
+                          height: 1.7,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final diameter = math.min(
+                            236.0,
+                            constraints.maxWidth,
+                          );
+                          return Semantics(
+                            button: true,
+                            label: 'tap_to_count'.tr(),
+                            value: '${state.count} / ${state.target}',
+                            onTap: () => context.read<TasbihBloc>().add(
+                              IncrementCounter(),
+                            ),
+                            excludeSemantics: true,
+                            child: SizedBox(
+                              width: diameter,
+                              height: diameter,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: TasbihBeadsPainter(
+                                        count: state.count,
+                                        target: state.target,
+                                        empty: SakinaColors.mint(context),
+                                        filled: context.primaryColor,
+                                        current: theme.accent,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Material(
-                                    color: SakinaColors.hero(context),
-                                    shape: const CircleBorder(),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () => context
-                                          .read<TasbihBloc>()
-                                          .add(IncrementCounter()),
-                                      child: SizedBox.expand(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                'tap_to_count'.tr(),
-                                                style: context
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: const Color(
-                                                        0xFFCCE8DB,
+                                  Padding(
+                                    padding: const EdgeInsets.all(22),
+                                    child: Material(
+                                      color: SakinaColors.hero(context),
+                                      shape: const CircleBorder(),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: () => context
+                                            .read<TasbihBloc>()
+                                            .add(IncrementCounter()),
+                                        child: SizedBox.expand(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  'tap_to_count'.tr(),
+                                                  style: context
+                                                      .textTheme
+                                                      .bodySmall
+                                                      ?.copyWith(
+                                                        color: const Color(
+                                                          0xFFCCE8DB,
+                                                        ),
                                                       ),
-                                                    ),
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 20,
-                                                    ),
-                                                child: FittedBox(
-                                                  fit: BoxFit.scaleDown,
-                                                  child: Text(
-                                                    '${state.count}',
-                                                    style: const TextStyle(
-                                                      fontSize: 72,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: Colors.white,
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                      ),
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      '${state.count}',
+                                                      style: const TextStyle(
+                                                        fontSize: 72,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: Colors.white,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              Text(
-                                                '${'target'.tr()} ${state.target}',
-                                                style: context
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: const Color(
-                                                        0xFFCCE8DB,
+                                                Text(
+                                                  '${'target'.tr()} ${state.target}',
+                                                  style: context
+                                                      .textTheme
+                                                      .bodySmall
+                                                      ?.copyWith(
+                                                        color: const Color(
+                                                          0xFFCCE8DB,
+                                                        ),
                                                       ),
-                                                    ),
-                                              ),
-                                            ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      Wrap(
+                        spacing: 24,
+                        runSpacing: 8,
+                        children: [
+                          Text(
+                            '${context.loc.ui_remaining}: ${math.max(0, state.target - state.count)}',
+                            style: context.textTheme.bodySmall,
+                          ),
+                          SakinaBadge(
+                            '${(progress * 100).round()}%',
+                            gold: true,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.loc.tasbih_tap_anywhere,
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.bodySmall,
+                      ),
+                      if (state.count > 0)
+                        TextButton.icon(
+                          onPressed: () => context.read<TasbihBloc>().add(
+                            DecrementCounter(),
+                          ),
+                          icon: const Icon(Icons.undo_rounded, size: 18),
+                          label: Text(context.loc.tasbih_undo_one),
+                        ),
+                      if (state is TasbihSaveFailed) ...[
+                        const SizedBox(height: 12),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            context.loc.ui_tasbih_save_failed,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: theme.error,
                             ),
                           ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 8,
-                      children: [
-                        Text(
-                          '${context.loc.ui_remaining}: ${math.max(0, state.target - state.count)}',
-                          style: context.textTheme.bodySmall,
                         ),
-                        SakinaBadge('${(progress * 100).round()}%', gold: true),
+                        TextButton.icon(
+                          onPressed: () =>
+                              context.read<TasbihBloc>().add(RetryTasbihSave()),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text('retry'.tr()),
+                        ),
                       ],
-                    ),
-                    if (state is TasbihSaveFailed) ...[
-                      const SizedBox(height: 12),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          context.loc.ui_tasbih_save_failed,
-                          textAlign: TextAlign.center,
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: theme.error,
-                          ),
-                        ),
+                      const SizedBox(height: 16),
+                      Divider(color: theme.borderColor),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: TasbihBloc.defaultDhikrs
+                            .take(4)
+                            .map(
+                              (name) => ChoiceChip(
+                                label: Text(
+                                  name.tr(),
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    color: state.currentDhikr == name
+                                        ? context.onPrimaryColor
+                                        : context.primaryColor,
+                                  ),
+                                ),
+                                selected: state.currentDhikr == name,
+                                onSelected: (_) => context
+                                    .read<TasbihBloc>()
+                                    .add(ChangeDhikr(name, state.target)),
+                              ),
+                            )
+                            .toList(),
                       ),
+                      const SizedBox(height: 12),
                       TextButton.icon(
-                        onPressed: () =>
-                            context.read<TasbihBloc>().add(RetryTasbihSave()),
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: Text('retry'.tr()),
+                        onPressed: () => _showDhikrPicker(context),
+                        icon: const Icon(Icons.tune_rounded, size: 18),
+                        label: Text('dhikr_list'.tr()),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    Divider(color: theme.borderColor),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: TasbihBloc.defaultDhikrs
-                          .take(4)
-                          .map(
-                            (name) => ChoiceChip(
-                              label: Text(
-                                name.tr(),
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: state.currentDhikr == name
-                                      ? context.onPrimaryColor
-                                      : context.primaryColor,
-                                ),
-                              ),
-                              selected: state.currentDhikr == name,
-                              onSelected: (_) => context.read<TasbihBloc>().add(
-                                ChangeDhikr(name, state.target),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton.icon(
-                      onPressed: () => _showDhikrPicker(context),
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text('dhikr_list'.tr()),
-                    ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -369,6 +501,17 @@ class _TasbihViewState extends State<TasbihView> {
       ],
     ),
   );
+
+  void _openNight(BuildContext context) {
+    final bloc = context.read<TasbihBloc>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) =>
+            BlocProvider.value(value: bloc, child: const TasbihNightView()),
+      ),
+    );
+  }
 
   void _showResetDialog(BuildContext context) {
     final theme = context.ramadanTheme;

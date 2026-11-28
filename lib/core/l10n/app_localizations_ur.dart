@@ -1577,4 +1577,93 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get library_video_failed =>
       'یہ ویڈیو یہاں نہیں چل سکی۔ اسے کسی اور ایپ میں کھول کر دیکھیں۔';
+
+  @override
+  String get tasbih_undo_one => 'ایک واپس';
+
+  @override
+  String get tasbih_tap_anywhere => 'گننے کے لیے کارڈ پر کہیں بھی ٹیپ کریں';
+
+  @override
+  String get tasbih_night_mode => 'رات کا موڈ';
+
+  @override
+  String get tasbih_night_exit => 'رات کے موڈ سے باہر';
+
+  @override
+  String get tasbih_night_hint =>
+      'مکمل سیاہ اسکرین۔ گننے کے لیے کہیں بھی ٹیپ کریں۔';
+
+  @override
+  String get tasbih_live_on => 'لاک اسکرین اور گھڑی پر کاؤنٹر دکھائیں';
+
+  @override
+  String get tasbih_live_off => 'لاک اسکرین اور گھڑی سے کاؤنٹر چھپائیں';
+
+  @override
+  String get tasbih_live_shown =>
+      'کاؤنٹر اب لاک اسکرین پر ہے، گھڑی سے +1 دبا سکتے ہیں';
+
+  @override
+  String get tasbih_live_hidden => 'لاک اسکرین سے چھپا دیا گیا';
+
+  @override
+  String get tasbih_live_plus => '+1';
+
+  @override
+  String get tasbih_live_undo => 'واپس';
+
+  @override
+  String get tasbih_live_channel => 'تسبیح کاؤنٹر';
+
+  @override
+  String tasbih_live_done(String count, String target) {
+    return 'مکمل · $count از $target';
+  }
+
+  @override
+  String get home_your_day => 'آپ کا دن';
+
+  @override
+  String get home_now => 'ابھی';
+
+  @override
+  String get home_prayed => 'ادا کی';
+
+  @override
+  String get home_tap_prayer => 'نماز پر ٹیپ کر کے «ادا کی» درج کریں';
+
+  @override
+  String home_prayed_today(String done) {
+    return 'آج $done از 5';
+  }
+
+  @override
+  String get home_wird => 'آج کا ورد';
+
+  @override
+  String get home_wird_done => 'مکمل';
+
+  @override
+  String home_wird_pages(String pages) {
+    return '$pages صفحات';
+  }
+
+  @override
+  String get home_qada_left => 'باقی قضا';
+
+  @override
+  String get home_qada_setup => 'شروع کریں';
+
+  @override
+  String get home_tasbih_today => 'آج کی تسبیح';
+
+  @override
+  String get home_day_failed => 'آپ کا دن لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get home_mark_failed => 'محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get home_no_events => 'آج کوئی ملاقات نہیں';
 }

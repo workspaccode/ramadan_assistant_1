@@ -9,6 +9,12 @@ import 'package:ramadan_assistant/presentation/screens/settings_screen/settings_
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ramadan_assistant/core/navigation/feature_routes.dart';
+import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
+import 'package:ramadan_assistant/features/prayers/sun_arc.dart';
+import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 
 typedef PrayerEntry = ({String name, DateTime time});
 
@@ -29,7 +35,10 @@ PrayerEntry nextObligatoryPrayer(PrayerTimes times, DateTime now) =>
 class PrayerTimesContent extends StatefulWidget {
   final PrayerTimesLoaded state;
 
-  const PrayerTimesContent({super.key, required this.state});
+  const PrayerTimesContent({super.key, required this.state, this.marks});
+
+  /// «صلّيت» marks for today; created from the app services when omitted.
+  final HomeDayCubit? marks;
 
   @override
   State<PrayerTimesContent> createState() => _PrayerTimesContentState();
@@ -39,6 +48,8 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     with WidgetsBindingObserver {
   late DateTime _localCurrentTime;
   Timer? _localTimer;
+  HomeDayCubit? _marks;
+  bool _ownsMarks = false;
   PrayerTimes? _dailyTimes;
 
   PrayerTimes get _times {
@@ -68,6 +79,12 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _localCurrentTime = DateTime.now();
+    _marks = widget.marks;
+    if (_marks == null) {
+      _marks = FeatureRoutes.homeDay();
+      _ownsMarks = _marks != null;
+    }
+    unawaited(_marks?.load());
   }
 
   @override
@@ -82,6 +99,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     if (!mounted) return;
     if (state == AppLifecycleState.resumed) {
       setState(() => _localCurrentTime = DateTime.now());
+      unawaited(_marks?.load());
     }
     _syncLocalTimer();
   }
@@ -108,6 +126,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
   @override
   void dispose() {
     _localTimer?.cancel();
+    if (_ownsMarks) unawaited(_marks?.close());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -478,14 +497,17 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
@@ -557,6 +579,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     final nextPrayerInfo = _getNextPrayerInfo(times);
     final nextPrayerTime = nextPrayerInfo['time'] as DateTime;
     final theme = context.ramadanTheme;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
     final prayers = [
       (
         name: 'fajr',
@@ -669,6 +692,31 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          _buildMarked(
+            (marks) => SakinaCard(
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+              child: SunArc(
+                now: _localCurrentTime,
+                points: [
+                  for (final prayer in prayers)
+                    SunArcPoint(
+                      label: prayer.name.tr(),
+                      time: prayer.time,
+                      next:
+                          prayer.name == nextPrayerInfo['name'] &&
+                          DateUtils.isSameDay(
+                            nextPrayerTime,
+                            _localCurrentTime,
+                          ),
+                      done:
+                          marks?.status(_obligatory(prayer.name)) ==
+                          PrayerStatus.completed,
+                    ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           Text(
             _getLocalizedHijriDate(context),
@@ -699,14 +747,18 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                           padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
-                              Icon(
-                                prayer.icon,
-                                color: isNext
-                                    ? context.primaryColor
-                                    : theme.textSecondary,
-                                size: 24,
-                              ),
-                              const SizedBox(width: 12),
+                              // Decorative; dropped for large text so the
+                              // name, time and «صلّيت» circle still fit.
+                              if (!largeText) ...[
+                                Icon(
+                                  prayer.icon,
+                                  color: isNext
+                                      ? context.primaryColor
+                                      : theme.textSecondary,
+                                  size: 24,
+                                ),
+                                const SizedBox(width: 12),
+                              ],
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,6 +782,23 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                                 formatter.format(prayer.time),
                                 style: context.textTheme.titleMedium,
                               ),
+                              _buildMarked(
+                                (marks) => marks == null
+                                    ? const SizedBox.shrink()
+                                    : _PrayedCheck(
+                                        prayed:
+                                            marks.status(
+                                              _obligatory(prayer.name),
+                                            ) ==
+                                            PrayerStatus.completed,
+                                        onToggle: () {
+                                          HapticFeedback.selectionClick();
+                                          _marks?.togglePrayer(
+                                            _obligatory(prayer.name),
+                                          );
+                                        },
+                                      ),
+                              ),
                             ],
                           ),
                         ),
@@ -750,6 +819,19 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
       ),
     );
   }
+
+  /// Rebuilds [child] with the latest marks (null when there is no store).
+  Widget _buildMarked(Widget Function(HomeDayState? marks) child) {
+    final marks = _marks;
+    if (marks == null) return child(null);
+    return BlocBuilder<HomeDayCubit, HomeDayState>(
+      bloc: marks,
+      builder: (context, state) => child(state),
+    );
+  }
+
+  static ObligatoryPrayer _obligatory(String name) =>
+      ObligatoryPrayer.values.byName(name);
 
   String _formatDuration(Duration duration) {
     if (duration.isNegative) {
@@ -780,5 +862,55 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     } finally {
       HijriCalendar.setLocal(previousLanguage);
     }
+  }
+}
+
+/// The «صلّيت» circle at the end of a prayer row: a separate 48 px target so
+/// tapping the row itself still opens the prayer details.
+class _PrayedCheck extends StatelessWidget {
+  const _PrayedCheck({required this.prayed, required this.onToggle});
+  final bool prayed;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.primaryColor;
+    return Semantics(
+      button: true,
+      checked: prayed,
+      label: context.loc.home_prayed,
+      child: InkResponse(
+        onTap: onToggle,
+        radius: 24,
+        child: SizedBox(
+          width: 44,
+          height: 48,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: prayed ? primary : Colors.transparent,
+                border: Border.all(
+                  color: prayed
+                      ? primary
+                      : context.ramadanTheme.textDim.withValues(alpha: .7),
+                  width: 2,
+                ),
+              ),
+              child: prayed
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

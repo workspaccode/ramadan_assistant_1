@@ -19,11 +19,19 @@ import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/prayer_times_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/settings_screen/settings_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/tasbih_screen.dart';
+import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart';
+import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
+import 'package:ramadan_assistant/features/home/today_card.dart';
+import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
+import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 
 class NormalHomeContent extends StatefulWidget {
-  const NormalHomeContent({super.key, this.isRamadan = false});
+  const NormalHomeContent({super.key, this.isRamadan = false, this.day});
 
   final bool isRamadan;
+
+  /// The "your day" source; created from the app services when omitted.
+  final HomeDayCubit? day;
 
   @override
   State<NormalHomeContent> createState() => _NormalHomeContentState();
@@ -31,9 +39,18 @@ class NormalHomeContent extends StatefulWidget {
 
 class _NormalHomeContentState extends State<NormalHomeContent> {
   Timer? _clock;
+  HomeDayCubit? _day;
+  bool _ownsDay = false;
+
   @override
   void initState() {
     super.initState();
+    _day = widget.day;
+    if (_day == null) {
+      _day = FeatureRoutes.homeDay();
+      _ownsDay = _day != null;
+    }
+    unawaited(_day?.load());
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted && AppShellScope.isActive(context, 0)) setState(() {});
     });
@@ -59,7 +76,58 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
   @override
   void dispose() {
     _clock?.cancel();
+    if (_ownsDay) unawaited(_day?.close());
     super.dispose();
+  }
+
+  /// Opens [screen] and refreshes the day line when the user comes back,
+  /// since prayers, wird and qada may have changed there.
+  Future<void> _openAndRefresh(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (mounted) unawaited(_day?.load());
+  }
+
+  Widget _buildToday(BuildContext context) {
+    final day = _day;
+    if (day == null) return const SizedBox.shrink();
+    return BlocBuilder<HomeDayCubit, HomeDayState>(
+      bloc: day,
+      builder: (context, dayState) =>
+          BlocBuilder<PrayerTimesBloc, PrayerTimesState>(
+            builder: (context, prayerState) {
+              final times = prayerState is PrayerTimesLoaded
+                  ? {
+                      ObligatoryPrayer.fajr: prayerState.prayerTimes.fajr
+                          .toLocal(),
+                      ObligatoryPrayer.dhuhr: prayerState.prayerTimes.dhuhr
+                          .toLocal(),
+                      ObligatoryPrayer.asr: prayerState.prayerTimes.asr
+                          .toLocal(),
+                      ObligatoryPrayer.maghrib: prayerState.prayerTimes.maghrib
+                          .toLocal(),
+                      ObligatoryPrayer.isha: prayerState.prayerTimes.isha
+                          .toLocal(),
+                    }
+                  : null;
+              final tasbih = context.watch<TasbihBloc>().state;
+              return TodayCard(
+                state: dayState,
+                now: DateTime.now(),
+                prayerTimes: times,
+                tasbihCurrent: tasbih is TasbihCounting ? tasbih.count : 0,
+                onTogglePrayer: (prayer) {
+                  HapticFeedback.selectionClick();
+                  day.togglePrayer(prayer);
+                },
+                onOpenWird: () => _openAndRefresh(FeatureRoutes.worship()),
+                onOpenWorship: () => _openAndRefresh(FeatureRoutes.worship()),
+                onOpenPlanner: () => _openAndRefresh(FeatureRoutes.planner()),
+                onOpenTasbih: () => AppTabNavigation.select(context, 3),
+                onRetry: day.load,
+              );
+            },
+          ),
+    );
   }
 
   @override
@@ -88,6 +156,8 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                   const SizedBox(height: 12),
                 ],
                 _buildHeroSection(context),
+                const SizedBox(height: 16),
+                _buildToday(context),
                 const SizedBox(height: 24),
 
                 _buildSectionHeader(
@@ -417,6 +487,15 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
         () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => FeatureRoutes.planner()),
+        ),
+      ),
+      _buildFeatureCard(
+        context,
+        umrahText(context, 'title'),
+        Icons.mosque_outlined,
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => FeatureRoutes.umrah()),
         ),
       ),
       _buildFeatureCard(

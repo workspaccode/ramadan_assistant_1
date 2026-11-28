@@ -5,10 +5,14 @@ import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
+import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/widgets/tasbih_content.dart';
 
 class _TasbihControls extends Cubit<TasbihState> implements TasbihBloc {
+  @override
+  TasbihLiveSurface? get live => null;
+
   _TasbihControls({bool failed = false})
     : super(
         failed

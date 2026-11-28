@@ -83,6 +83,14 @@ class AppLocalizationsLookup {
     _instance = AppLocalizations.of(context);
   }
 
+  /// For code outside the widget tree (notification actions in a background
+  /// engine) that resolved its strings with `lookupAppLocalizations`.
+  static void initWith(AppLocalizations localizations) {
+    _instance = localizations;
+  }
+
+  static bool get isReady => _instance != null;
+
   static String translate(
     String key, {
     List<String>? args,

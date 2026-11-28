@@ -13,7 +13,7 @@ class MainActivity: FlutterActivity() {
     private var features: MethodChannel? = null
     private var overlay: MethodChannel? = null
     private lateinit var calendar: NativeCalendarBridge
-    private val shortcutIds = setOf("tasbih", "prayers", "worship", "planner", "library")
+    private val shortcutIds = setOf("tasbih", "prayers", "worship", "planner", "library", "umrah")
     private var pendingShortcut: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

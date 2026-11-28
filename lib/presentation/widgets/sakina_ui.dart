@@ -34,10 +34,12 @@ class SakinaCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.color,
+    this.borderColor,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -47,7 +49,10 @@ class SakinaCard extends StatelessWidget {
       color: color ?? context.ramadanTheme.cardSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: context.ramadanTheme.borderColor),
+        side: BorderSide(
+          color: borderColor ?? context.ramadanTheme.borderColor,
+          width: borderColor == null ? 1 : 2,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),

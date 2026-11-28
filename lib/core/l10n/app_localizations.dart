@@ -3033,6 +3033,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This video could not play here. Try opening it in another app.'**
   String get library_video_failed;
+
+  /// No description provided for @tasbih_undo_one.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo 1'**
+  String get tasbih_undo_one;
+
+  /// No description provided for @tasbih_tap_anywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap anywhere on the card to count'**
+  String get tasbih_tap_anywhere;
+
+  /// No description provided for @tasbih_night_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Night mode'**
+  String get tasbih_night_mode;
+
+  /// No description provided for @tasbih_night_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave night mode'**
+  String get tasbih_night_exit;
+
+  /// No description provided for @tasbih_night_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure black screen. Tap anywhere to count.'**
+  String get tasbih_night_hint;
+
+  /// No description provided for @tasbih_live_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the counter on the lock screen and watch'**
+  String get tasbih_live_on;
+
+  /// No description provided for @tasbih_live_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the counter from the lock screen and watch'**
+  String get tasbih_live_off;
+
+  /// No description provided for @tasbih_live_shown.
+  ///
+  /// In en, this message translates to:
+  /// **'The counter is on your lock screen; you can tap +1 from your watch'**
+  String get tasbih_live_shown;
+
+  /// No description provided for @tasbih_live_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the lock screen'**
+  String get tasbih_live_hidden;
+
+  /// No description provided for @tasbih_live_plus.
+  ///
+  /// In en, this message translates to:
+  /// **'+1'**
+  String get tasbih_live_plus;
+
+  /// No description provided for @tasbih_live_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get tasbih_live_undo;
+
+  /// No description provided for @tasbih_live_channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih counter'**
+  String get tasbih_live_channel;
+
+  /// No description provided for @tasbih_live_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done · {count} of {target}'**
+  String tasbih_live_done(String count, String target);
+
+  /// No description provided for @home_your_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get home_your_day;
+
+  /// No description provided for @home_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get home_now;
+
+  /// No description provided for @home_prayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get home_prayed;
+
+  /// No description provided for @home_tap_prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a prayer to mark it as prayed'**
+  String get home_tap_prayer;
+
+  /// No description provided for @home_prayed_today.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of 5 today'**
+  String home_prayed_today(String done);
+
+  /// No description provided for @home_wird.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s wird'**
+  String get home_wird;
+
+  /// No description provided for @home_wird_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get home_wird_done;
+
+  /// No description provided for @home_wird_pages.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} pages'**
+  String home_wird_pages(String pages);
+
+  /// No description provided for @home_qada_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Qada left'**
+  String get home_qada_left;
+
+  /// No description provided for @home_qada_setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get home_qada_setup;
+
+  /// No description provided for @home_tasbih_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih today'**
+  String get home_tasbih_today;
+
+  /// No description provided for @home_day_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your day.'**
+  String get home_day_failed;
+
+  /// No description provided for @home_mark_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get home_mark_failed;
+
+  /// No description provided for @home_no_events.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments today'**
+  String get home_no_events;
 }
 
 class _AppLocalizationsDelegate

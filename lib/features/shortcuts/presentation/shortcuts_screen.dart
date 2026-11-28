@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/platform/feature_platform.dart';
+import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart';
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class ShortcutsScreen extends StatefulWidget {
@@ -49,6 +50,7 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
       AppShortcut.worship: context.loc.features_worship,
       AppShortcut.planner: context.loc.features_planner,
       AppShortcut.library: context.loc.features_library,
+      AppShortcut.umrah: umrahText(context, 'title'),
     };
     const icons = [
       Icons.touch_app_outlined,
@@ -56,6 +58,7 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
       Icons.bookmark_outline_rounded,
       Icons.calendar_month_outlined,
       Icons.library_books_outlined,
+      Icons.mosque_outlined,
     ];
     return Scaffold(
       appBar: AppBar(title: Text(context.loc.features_shortcuts)),

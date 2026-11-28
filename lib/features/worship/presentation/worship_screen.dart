@@ -340,17 +340,37 @@ class _WorshipScreenState extends State<WorshipScreen>
     final start = completion?.startPage ?? plan?.nextPage;
     final end = completion?.endPage ?? plan?.endPage;
     final range = _rangeText(start, end);
+    final done = completion != null;
+    final pageCount = completion?.pages ?? plan?.dailyPages ?? 0;
+    // Where the reader stands in the 604-page mushaf.
+    final reached = completion?.endPage ?? ((plan?.nextPage ?? 1) - 1);
     return _list([
       SakinaCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.menu_book_rounded,
-              size: 40,
-              color: context.primaryColor,
+            Row(
+              children: [
+                Icon(
+                  Icons.menu_book_rounded,
+                  size: 32,
+                  color: context.primaryColor,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    worshipText(context, 'worship_today_pages'),
+                    style: context.textTheme.titleMedium,
+                  ),
+                ),
+                if (done)
+                  SakinaBadge(
+                    worshipText(context, 'worship_completed'),
+                    icon: Icons.check_rounded,
+                  ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               plan == null
                   ? worshipText(context, 'worship_plan_empty')
@@ -361,9 +381,20 @@ class _WorshipScreenState extends State<WorshipScreen>
               const SizedBox(height: 8),
               Text(worshipText(context, 'worship_wrap_hint')),
             ],
+            if (start != null && pageCount > 0) ...[
+              const SizedBox(height: 14),
+              _PageCells(start: start, count: pageCount, done: done),
+            ],
             if (plan != null) ...[
               const SizedBox(height: 16),
+              // The natural order: open the reader, then confirm by hand.
               FilledButton.icon(
+                onPressed: state.busy ? null : () => _openReader(range),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(worshipText(context, 'worship_open_reader')),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
                 onPressed:
                     state.busy ||
                         completion != null ||
@@ -383,12 +414,6 @@ class _WorshipScreenState extends State<WorshipScreen>
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: state.busy ? null : () => _openReader(range),
-                icon: const Icon(Icons.open_in_new),
-                label: Text(worshipText(context, 'worship_open_reader')),
-              ),
               if (plan.reminderMinute != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -407,6 +432,7 @@ class _WorshipScreenState extends State<WorshipScreen>
           ],
         ),
       ),
+      if (plan != null) _KhatmaCard(reached: reached.clamp(0, 604)),
       Text(
         worshipText(context, 'worship_manual_hint'),
         style: context.textTheme.bodySmall,
@@ -634,6 +660,106 @@ abstract class _EditorState<T extends StatefulWidget> extends State<T> {
     decoration: InputDecoration(labelText: worshipText(context, key)),
     enabled: !saving,
   );
+}
+
+/// Today's pages as numbered cells, filled once the reading is confirmed.
+class _PageCells extends StatelessWidget {
+  const _PageCells({
+    required this.start,
+    required this.count,
+    required this.done,
+  });
+  final int start;
+  final int count;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = context.primaryColor;
+    // Long plans stay readable: at most 20 cells, then «…».
+    final shown = count > 20 ? 20 : count;
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (var i = 0; i < shown; i++)
+          Container(
+            width: 44,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: done ? primary : primary.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '${((start - 1 + i) % 604) + 1}',
+              style: context.textTheme.labelSmall?.copyWith(
+                color: done ? context.onPrimaryColor : primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        if (count > shown)
+          const SizedBox(
+            width: 44,
+            height: 34,
+            child: Center(child: Text('…')),
+          ),
+      ],
+    );
+  }
+}
+
+/// Progress through the 604-page mushaf.
+class _KhatmaCard extends StatelessWidget {
+  const _KhatmaCard({required this.reached});
+  final int reached;
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = reached / 604;
+    return SakinaCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  worshipText(context, 'worship_khatma'),
+                  style: context.textTheme.titleSmall,
+                ),
+              ),
+              Text(
+                '${(fraction * 100).round()}%',
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: context.primaryColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: fraction,
+              minHeight: 8,
+              backgroundColor: context.primaryColor.withValues(alpha: .12),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            worshipText(
+              context,
+              'worship_khatma_page',
+              args: {'page': reached},
+            ),
+            style: context.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PlanSheet extends StatefulWidget {

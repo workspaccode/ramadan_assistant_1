@@ -16,6 +16,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
 import 'package:ramadan_assistant/presentation/blocs/theme_bloc.dart';
 import 'package:ramadan_assistant/presentation/blocs/language_bloc.dart';
+import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/widgets/tasbih_content.dart';
 import 'package:ramadan_assistant/presentation/screens/dhikr_screen/dhikr_screen.dart';
@@ -26,6 +27,9 @@ import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/widge
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class _Tasbih extends Cubit<TasbihState> implements TasbihBloc {
+  @override
+  TasbihLiveSurface? get live => null;
+
   _Tasbih()
     : super(
         const TasbihCounting(

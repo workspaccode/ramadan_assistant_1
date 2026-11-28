@@ -30,6 +30,7 @@ import 'package:ramadan_assistant/presentation/blocs/theme_state.dart';
 import 'package:ramadan_assistant/presentation/screens/main_screen/main_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_event.dart';
+import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 
 void main() async {
@@ -236,7 +237,13 @@ class MyApp extends StatelessWidget {
           BlocProvider(
             create: (context) => LanguageBloc()..add(LoadLanguage()),
           ),
-          BlocProvider(create: (context) => TasbihBloc(sl<AppDatabase>())),
+          BlocProvider(
+            create: (context) => TasbihBloc(
+              sl<AppDatabase>(),
+              counterStore: PrefsTasbihCounterStore(),
+              live: TasbihLiveNotification(),
+            )..add(RestoreTasbih()),
+          ),
         ],
         child: MultiBlocListener(
           listeners: [

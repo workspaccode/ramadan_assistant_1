@@ -1584,4 +1584,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get library_video_failed =>
       'This video could not play here. Try opening it in another app.';
+
+  @override
+  String get tasbih_undo_one => 'Undo 1';
+
+  @override
+  String get tasbih_tap_anywhere => 'Tap anywhere on the card to count';
+
+  @override
+  String get tasbih_night_mode => 'Night mode';
+
+  @override
+  String get tasbih_night_exit => 'Leave night mode';
+
+  @override
+  String get tasbih_night_hint => 'Pure black screen. Tap anywhere to count.';
+
+  @override
+  String get tasbih_live_on => 'Show the counter on the lock screen and watch';
+
+  @override
+  String get tasbih_live_off =>
+      'Hide the counter from the lock screen and watch';
+
+  @override
+  String get tasbih_live_shown =>
+      'The counter is on your lock screen; you can tap +1 from your watch';
+
+  @override
+  String get tasbih_live_hidden => 'Hidden from the lock screen';
+
+  @override
+  String get tasbih_live_plus => '+1';
+
+  @override
+  String get tasbih_live_undo => 'Undo';
+
+  @override
+  String get tasbih_live_channel => 'Tasbih counter';
+
+  @override
+  String tasbih_live_done(String count, String target) {
+    return 'Done · $count of $target';
+  }
+
+  @override
+  String get home_your_day => 'Your day';
+
+  @override
+  String get home_now => 'Now';
+
+  @override
+  String get home_prayed => 'Prayed';
+
+  @override
+  String get home_tap_prayer => 'Tap a prayer to mark it as prayed';
+
+  @override
+  String home_prayed_today(String done) {
+    return '$done of 5 today';
+  }
+
+  @override
+  String get home_wird => 'Today\'s wird';
+
+  @override
+  String get home_wird_done => 'Done';
+
+  @override
+  String home_wird_pages(String pages) {
+    return '$pages pages';
+  }
+
+  @override
+  String get home_qada_left => 'Qada left';
+
+  @override
+  String get home_qada_setup => 'Set up';
+
+  @override
+  String get home_tasbih_today => 'Tasbih today';
+
+  @override
+  String get home_day_failed => 'Could not load your day.';
+
+  @override
+  String get home_mark_failed => 'Could not save. Try again.';
+
+  @override
+  String get home_no_events => 'No appointments today';
 }

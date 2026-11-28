@@ -12,6 +12,8 @@ import 'package:ramadan_assistant/core/services/notification_service.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
 import 'package:ramadan_assistant/presentation/screens/update_screen/update_screen.dart';
 import 'package:ramadan_assistant/presentation/widgets/update_details_dialog.dart';
+import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
+import 'package:ramadan_assistant/features/umrah/data/umrah_live_notification.dart';
 import 'package:workmanager/workmanager.dart';
 
 final _logger = Logger();
@@ -202,6 +204,10 @@ class NotificationActionHandler {
   static Future<void> onActionReceivedMethod(
     ReceivedAction receivedAction,
   ) async {
+    // Lock-screen / watch buttons for the Umrah counter.
+    if (await UmrahLiveNotification.handleAction(receivedAction)) return;
+    if (await TasbihLiveNotification.handleAction(receivedAction)) return;
+
     final payload = receivedAction.payload;
 
     if (payload != null) {
@@ -225,7 +231,7 @@ class NotificationActionHandler {
       } else if (type == 'update') {
         // Tapped update notification - Show rich details dialog
         final context = navigatorKey.currentContext;
-        if (context != null) {
+        if (context != null && context.mounted) {
           showDialog(
             context: context,
             barrierColor: Colors.black.withValues(alpha: 0.8),

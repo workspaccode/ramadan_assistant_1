@@ -1568,4 +1568,92 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get library_video_failed =>
       'تعذّر تشغيل الفيديو هنا. جرّب فتحه في تطبيق آخر.';
+
+  @override
+  String get tasbih_undo_one => 'تراجع ١';
+
+  @override
+  String get tasbih_tap_anywhere => 'اضغط في أي مكان من البطاقة للعدّ';
+
+  @override
+  String get tasbih_night_mode => 'الوضع الليلي';
+
+  @override
+  String get tasbih_night_exit => 'خروج من الوضع الليلي';
+
+  @override
+  String get tasbih_night_hint => 'شاشة سوداء تمامًا. اضغط في أي مكان للعدّ.';
+
+  @override
+  String get tasbih_live_on => 'إظهار العدّاد على شاشة القفل والساعة';
+
+  @override
+  String get tasbih_live_off => 'إخفاء العدّاد من شاشة القفل والساعة';
+
+  @override
+  String get tasbih_live_shown =>
+      'العدّاد على شاشة القفل الآن، ويمكنك ضغط +١ من الساعة';
+
+  @override
+  String get tasbih_live_hidden => 'أُخفي من شاشة القفل';
+
+  @override
+  String get tasbih_live_plus => '+١';
+
+  @override
+  String get tasbih_live_undo => 'تراجع';
+
+  @override
+  String get tasbih_live_channel => 'عدّاد التسبيح';
+
+  @override
+  String tasbih_live_done(String count, String target) {
+    return 'اكتمل · $count من $target';
+  }
+
+  @override
+  String get home_your_day => 'يومك';
+
+  @override
+  String get home_now => 'الآن';
+
+  @override
+  String get home_prayed => 'صلّيت';
+
+  @override
+  String get home_tap_prayer => 'اضغط على صلاة لتسجيل «صلّيت»';
+
+  @override
+  String home_prayed_today(String done) {
+    return '$done من ٥ اليوم';
+  }
+
+  @override
+  String get home_wird => 'ورد اليوم';
+
+  @override
+  String get home_wird_done => 'تم';
+
+  @override
+  String home_wird_pages(String pages) {
+    return '$pages صفحات';
+  }
+
+  @override
+  String get home_qada_left => 'قضاء متبقٍ';
+
+  @override
+  String get home_qada_setup => 'ابدأ';
+
+  @override
+  String get home_tasbih_today => 'تسبيح اليوم';
+
+  @override
+  String get home_day_failed => 'تعذّر تحميل يومك.';
+
+  @override
+  String get home_mark_failed => 'لم يُحفظ. حاول مرة أخرى.';
+
+  @override
+  String get home_no_events => 'لا مواعيد اليوم';
 }

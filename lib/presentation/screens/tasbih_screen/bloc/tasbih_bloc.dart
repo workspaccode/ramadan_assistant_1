@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
+import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:vibration/vibration.dart';
 
 abstract class TasbihState extends Equatable {
@@ -70,6 +71,13 @@ abstract class TasbihEvent extends Equatable {
 
 class IncrementCounter extends TasbihEvent {}
 
+/// Takes back the last tap.
+class DecrementCounter extends TasbihEvent {}
+
+/// Restores the count saved before the app was closed (including taps made
+/// from the lock screen or watch while it was closed).
+class RestoreTasbih extends TasbihEvent {}
+
 class ResetCounter extends TasbihEvent {}
 
 class RetryTasbihSave extends TasbihEvent {}
@@ -106,15 +114,42 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
     'Astaghfirullah',
   ];
 
-  TasbihBloc(this._database)
-    : super(
-        const TasbihCounting(count: 0, target: 33, currentDhikr: 'SubhanAllah'),
-      ) {
+  final TasbihCounterStore? _store;
+  final TasbihLiveSurface? _live;
+  StreamSubscription<TasbihLiveAction>? _liveActions;
+
+  /// The lock-screen / watch surface, when the app provides one.
+  TasbihLiveSurface? get live => _live;
+
+  TasbihBloc(
+    this._database, {
+    TasbihCounterStore? counterStore,
+    TasbihLiveSurface? live,
+  }) : _store = counterStore,
+       _live = live,
+       super(
+         const TasbihCounting(
+           count: 0,
+           target: 33,
+           currentDhikr: 'SubhanAllah',
+         ),
+       ) {
+    _liveActions = live?.actions.listen(
+      (action) => add(
+        action == TasbihLiveAction.increment
+            ? IncrementCounter()
+            : DecrementCounter(),
+      ),
+    );
     // Serialize actions so fast taps cannot create duplicate saved sessions.
     on<TasbihEvent>((event, emit) async {
       switch (event) {
         case IncrementCounter():
           await _onIncrementCounter(event, emit);
+        case DecrementCounter():
+          _onDecrementCounter(emit);
+        case RestoreTasbih():
+          await _onRestore(emit);
         case ResetCounter():
           await _onResetCounter(event, emit);
         case ChangeDhikr():
@@ -221,6 +256,92 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
         );
       }
     }
+  }
+
+  void _onDecrementCounter(Emitter<TasbihState> emit) {
+    if (state.count <= 0) return;
+    final count = state.count - 1;
+    emit(
+      state is TasbihSaveFailed
+          ? TasbihSaveFailed(
+              count: count,
+              target: state.target,
+              currentDhikr: state.currentDhikr,
+              isCompleted: count >= state.target,
+            )
+          : TasbihCounting(
+              count: count,
+              target: state.target,
+              currentDhikr: state.currentDhikr,
+            ),
+    );
+  }
+
+  Future<void> _onRestore(Emitter<TasbihState> emit) async {
+    final store = _store;
+    if (store == null) return;
+    try {
+      final saved = await store.load();
+      if (saved == null || saved.count == 0 && state.count > 0) return;
+      final completed = saved.count >= saved.target;
+      emit(
+        completed
+            ? TasbihCompleted(
+                count: saved.count,
+                target: saved.target,
+                currentDhikr: saved.dhikr,
+              )
+            : TasbihCounting(
+                count: saved.count,
+                target: saved.target,
+                currentDhikr: saved.dhikr,
+              ),
+      );
+      // A set finished from the lock screen still belongs in the history.
+      if (completed) await _trySaveSession(emit);
+    } catch (error) {
+      debugPrint('Tasbih restore failed: $error');
+    }
+  }
+
+  /// Every new count is kept for the next launch and mirrored on the lock
+  /// screen / watch when that surface is switched on.
+  @override
+  void onChange(Change<TasbihState> change) {
+    super.onChange(change);
+    final next = change.nextState;
+    final snapshot = TasbihSnapshot(
+      dhikr: next.currentDhikr,
+      target: next.target,
+      count: next.count,
+    );
+    final store = _store, live = _live;
+    if (store != null) unawaited(store.save(snapshot).catchError((_) {}));
+    if (live != null) unawaited(live.show(snapshot));
+  }
+
+  /// Switches the lock-screen / watch counter on or off.
+  Future<void> setLiveEnabled(bool enabled) async {
+    final live = _live;
+    if (live == null) return;
+    await live.setEnabled(enabled);
+    if (enabled) {
+      await live.show(
+        TasbihSnapshot(
+          dhikr: state.currentDhikr,
+          target: state.target,
+          count: state.count,
+        ),
+      );
+    } else {
+      await live.clear();
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _liveActions?.cancel();
+    return super.close();
   }
 
   Future<void> _vibrate(int count, int target) async {

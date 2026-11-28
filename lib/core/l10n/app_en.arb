@@ -578,5 +578,56 @@
   "library_video_play": "Play video here",
   "library_video_hide": "Hide video",
   "library_video_open_external": "Open video link",
-  "library_video_failed": "This video could not play here. Try opening it in another app."
+  "library_video_failed": "This video could not play here. Try opening it in another app.",
+  "tasbih_undo_one": "Undo 1",
+  "tasbih_tap_anywhere": "Tap anywhere on the card to count",
+  "tasbih_night_mode": "Night mode",
+  "tasbih_night_exit": "Leave night mode",
+  "tasbih_night_hint": "Pure black screen. Tap anywhere to count.",
+  "tasbih_live_on": "Show the counter on the lock screen and watch",
+  "tasbih_live_off": "Hide the counter from the lock screen and watch",
+  "tasbih_live_shown": "The counter is on your lock screen; you can tap +1 from your watch",
+  "tasbih_live_hidden": "Hidden from the lock screen",
+  "tasbih_live_plus": "+1",
+  "tasbih_live_undo": "Undo",
+  "tasbih_live_channel": "Tasbih counter",
+  "tasbih_live_done": "Done · {count} of {target}",
+  "@tasbih_live_done": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "home_your_day": "Your day",
+  "home_now": "Now",
+  "home_prayed": "Prayed",
+  "home_tap_prayer": "Tap a prayer to mark it as prayed",
+  "home_prayed_today": "{done} of 5 today",
+  "home_wird": "Today's wird",
+  "home_wird_done": "Done",
+  "home_wird_pages": "{pages} pages",
+  "home_qada_left": "Qada left",
+  "home_qada_setup": "Set up",
+  "home_tasbih_today": "Tasbih today",
+  "home_day_failed": "Could not load your day.",
+  "home_mark_failed": "Could not save. Try again.",
+  "home_no_events": "No appointments today",
+  "@home_prayed_today": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "@home_wird_pages": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  }
 }
