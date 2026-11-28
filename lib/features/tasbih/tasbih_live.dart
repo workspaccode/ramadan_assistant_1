@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/extensions/context_extensions.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/platform/home_widgets.dart';
 import '../../core/platform/feature_platform.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -69,7 +70,10 @@ class PrefsTasbihCounterStore implements TasbihCounterStore {
 
   @override
   Future<TasbihSnapshot?> load() async {
-    final raw = (await SharedPreferences.getInstance()).getString(key);
+    final prefs = await SharedPreferences.getInstance();
+    // The home-screen widget's «+١» writes this value natively.
+    await prefs.reload();
+    final raw = prefs.getString(key);
     if (raw == null) return null;
     try {
       return TasbihSnapshot.fromJson(jsonDecode(raw));
@@ -245,6 +249,7 @@ class TasbihLiveNotification implements TasbihLiveSurface {
           : (current.count - 1).clamp(0, current.count),
     );
     await counter.save(next);
+    await HomeWidgets.refresh();
     await TasbihLiveNotification().show(next);
     return true;
   }

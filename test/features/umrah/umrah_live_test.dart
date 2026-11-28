@@ -100,13 +100,16 @@ void main() {
       await cubit.close();
     });
 
-    test('a new Umrah removes the surface', () async {
+    test('a new Umrah resets the surface (lock screen and widget)', () async {
       final live = _Surface();
       final cubit = UmrahCubit(_Memory(_tawaf), live: live);
       await cubit.load();
       await cubit.restart();
       await pumpEventQueue();
-      expect(live.clears, 1);
+      // An idle progress: the adapter removes the notification and shows the
+      // widget's idle state.
+      expect(live.shown.last, const UmrahProgress());
+      expect(live.shown.last.isLive, isFalse);
       await cubit.close();
     });
   });

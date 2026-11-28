@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_name">Next prayer</string>
+    <string name="widget_prayer_desc">The next prayer, a countdown and today\'s prayers</string>
+    <string name="widget_tasbih_name">Tasbih</string>
+    <string name="widget_tasbih_desc">Count dhikr with +1 right from the home screen</string>
+    <string name="widget_umrah_name">Umrah</string>
+    <string name="widget_umrah_desc">Your current Umrah round</string>
+    <string name="widget_wird_name">Daily wird</string>
+    <string name="widget_wird_desc">Today\'s Quran pages and whether you finished them</string>
+    <string name="widget_open_app">Open Tawabti to set this up</string>
+</resources>

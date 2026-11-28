@@ -131,6 +131,7 @@ const umrahCopy = <String, Map<String, String>>{
     'done_title': 'تقبّل الله منك',
     'done_body': 'اكتملت عمرتك.',
     // Lock screen / watch notification
+    'widget_idle': 'لا عمرة جارية · اضغط للبدء',
     'live_tawaf': 'الطواف · الشوط {n} من ٧',
     'live_sai': 'السعي · الشوط {n} من ٧',
     'live_after': 'بعد الطواف',
@@ -244,6 +245,7 @@ const umrahCopy = <String, Map<String, String>>{
     'done_title': 'May Allah accept it from you',
     'done_body': 'Your Umrah is complete.',
     // Lock screen / watch notification
+    'widget_idle': 'No Umrah in progress · tap to start',
     'live_tawaf': 'Tawaf · round {n} of 7',
     'live_sai': "Sa'i · lap {n} of 7",
     'live_after': 'After tawaf',
@@ -353,6 +355,7 @@ const umrahCopy = <String, Map<String, String>>{
     'done_title': 'اللہ قبول فرمائے',
     'done_body': 'آپ کا عمرہ مکمل ہو گیا۔',
     // Lock screen / watch notification
+    'widget_idle': 'کوئی عمرہ جاری نہیں · شروع کرنے کے لیے ٹیپ کریں',
     'live_tawaf': 'طواف · چکر {n} از ۷',
     'live_sai': 'سعی · چکر {n} از ۷',
     'live_after': 'طواف کے بعد',

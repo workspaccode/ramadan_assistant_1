@@ -31,6 +31,7 @@ import 'package:ramadan_assistant/presentation/screens/main_screen/main_screen.d
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_event.dart';
 import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
+import 'package:ramadan_assistant/features/wear/wear_actions.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 
 void main() async {
@@ -144,6 +145,8 @@ Future<void> initializeAppServices() async {
     navigatorKey: NotificationActionHandler.navigatorKey,
   );
   await NotificationActionHandler.initialize();
+  // Steps sent from the Wear OS watch while the app is open.
+  WearActions.listen();
 
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
@@ -238,11 +241,22 @@ class MyApp extends StatelessWidget {
             create: (context) => LanguageBloc()..add(LoadLanguage()),
           ),
           BlocProvider(
-            create: (context) => TasbihBloc(
-              sl<AppDatabase>(),
-              counterStore: PrefsTasbihCounterStore(),
-              live: TasbihLiveNotification(),
-            )..add(RestoreTasbih()),
+            create: (context) {
+              final bloc = TasbihBloc(
+                sl<AppDatabase>(),
+                counterStore: PrefsTasbihCounterStore(),
+                live: TasbihLiveNotification(),
+              )..add(RestoreTasbih());
+              // Counts made on the home-screen widget while the app was in
+              // the background are picked up when it returns.
+              AppLifecycleListener(
+                onResume: () {
+                  if (!bloc.isClosed) bloc.add(RestoreTasbih());
+                },
+              );
+              return bloc;
+            },
+            lazy: false,
           ),
         ],
         child: MultiBlocListener(

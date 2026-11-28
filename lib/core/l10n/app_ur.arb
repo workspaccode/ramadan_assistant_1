@@ -529,5 +529,8 @@
   "home_tasbih_today": "آج کی تسبیح",
   "home_day_failed": "آپ کا دن لوڈ نہیں ہو سکا۔",
   "home_mark_failed": "محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔",
-  "home_no_events": "آج کوئی ملاقات نہیں"
+  "home_no_events": "آج کوئی ملاقات نہیں",
+  "widget_in": "میں",
+  "widget_stale": "اوقات اپڈیٹ کرنے کے لیے ایپ کھولیں",
+  "wear_open_phone": "فون پر ثوابتی کھولیں"
 }

@@ -61,6 +61,59 @@
                 android:value="Draggable bubble over the user-selected Quran reader app showing the daily reading target; stops when closed, on timeout, or when the app leaves the foreground." />
         </service>
 
+        <!-- Wear OS companion: watch → phone messages, and phone → watch
+             state mirrored on every widget refresh. -->
+        <service android:name=".wear.WearBridgeService" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/tawabti" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".wear.WearSyncReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="app.tawabti.WIDGETS_REFRESH" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home-screen widgets. They read data the app stores and redraw on
+             app.tawabti.WIDGETS_REFRESH (sent only within this package). -->
+        <receiver android:name=".widgets.PrayerWidget" android:exported="false"
+            android:label="@string/widget_prayer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.tawabti.WIDGETS_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prayer_info" />
+        </receiver>
+        <receiver android:name=".widgets.TasbihWidget" android:exported="false"
+            android:label="@string/widget_tasbih_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.tawabti.WIDGETS_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tasbih_info" />
+        </receiver>
+        <receiver android:name=".widgets.UmrahWidget" android:exported="false"
+            android:label="@string/widget_umrah_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.tawabti.WIDGETS_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_umrah_info" />
+        </receiver>
+        <receiver android:name=".widgets.WirdWidget" android:exported="false"
+            android:label="@string/widget_wird_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.tawabti.WIDGETS_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wird_info" />
+        </receiver>
+
     </application>
 
     <!-- Package Visibility -->

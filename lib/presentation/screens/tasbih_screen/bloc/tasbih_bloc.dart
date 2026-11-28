@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
+import 'package:ramadan_assistant/core/platform/home_widgets.dart';
 import 'package:ramadan_assistant/features/tasbih/tasbih_live.dart';
 import 'package:vibration/vibration.dart';
 
@@ -134,13 +135,16 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
            currentDhikr: 'SubhanAllah',
          ),
        ) {
-    _liveActions = live?.actions.listen(
-      (action) => add(
+    // Pick up counts the home-screen widget stored first, so a press on
+    // the lock screen never overwrites them.
+    _liveActions = live?.actions.listen((action) {
+      add(RestoreTasbih());
+      add(
         action == TasbihLiveAction.increment
             ? IncrementCounter()
             : DecrementCounter(),
-      ),
-    );
+      );
+    });
     // Serialize actions so fast taps cannot create duplicate saved sessions.
     on<TasbihEvent>((event, emit) async {
       switch (event) {
@@ -316,7 +320,14 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
       count: next.count,
     );
     final store = _store, live = _live;
-    if (store != null) unawaited(store.save(snapshot).catchError((_) {}));
+    if (store != null) {
+      unawaited(
+        store
+            .save(snapshot)
+            .then((_) => HomeWidgets.refresh())
+            .catchError((_) {}),
+      );
+    }
     if (live != null) unawaited(live.show(snapshot));
   }
 

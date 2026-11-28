@@ -8,6 +8,7 @@ import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import com.example.ramadan_assistant.wear.WearDart
 
 class MainActivity: FlutterActivity() {
     private var features: MethodChannel? = null
@@ -18,6 +19,8 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Watch steps reach the open app here (see wear/WearBridge.kt).
+        WearDart.uiChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.tawabti/wear")
         pendingShortcut = readShortcut(intent)
         calendar = NativeCalendarBridge(this)
         val overlayBridge = ReaderOverlayBridge(this)
@@ -113,6 +116,8 @@ class MainActivity: FlutterActivity() {
         features = null
         overlay?.setMethodCallHandler(null)
         overlay = null
+        // Later watch steps start a background engine instead.
+        WearDart.uiChannel = null
         super.onDestroy()
     }
 }

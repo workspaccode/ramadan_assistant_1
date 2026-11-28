@@ -531,5 +531,8 @@
   "home_tasbih_today": "تسبيح اليوم",
   "home_day_failed": "تعذّر تحميل يومك.",
   "home_mark_failed": "لم يُحفظ. حاول مرة أخرى.",
-  "home_no_events": "لا مواعيد اليوم"
+  "home_no_events": "لا مواعيد اليوم",
+  "widget_in": "بعد",
+  "widget_stale": "افتح التطبيق لتحديث المواقيت",
+  "wear_open_phone": "افتح ثوابتي على الهاتف"
 }

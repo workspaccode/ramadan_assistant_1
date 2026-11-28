@@ -629,5 +629,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "widget_in": "in",
+  "widget_stale": "Open the app to update the prayer times",
+  "wear_open_phone": "Open Tawabti on your phone"
 }

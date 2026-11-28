@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/di/service_locator.dart';
+import '../../../core/platform/home_widgets.dart';
 import '../../../core/persistence/document_store.dart';
 import '../../../core/persistence/drift_document_store.dart';
 import '../../../core/platform/feature_platform.dart';
@@ -70,12 +71,19 @@ class UmrahLiveNotification implements UmrahLiveSurface {
 
   @override
   Future<void> show(UmrahProgress progress) async {
-    if (!progress.isLive || !await isEnabled()) return clear();
     final prefs = await SharedPreferences.getInstance();
-    final content = liveContent(
-      progress,
-      prefs.getString(_prefLanguage) ?? 'ar',
+    final language = prefs.getString(_prefLanguage) ?? 'ar';
+    final content = liveContent(progress, language);
+    // The home-screen widget mirrors the step whether or not the
+    // lock-screen notification is switched on.
+    await HomeWidgets.publishUmrah(
+      active: progress.isLive,
+      title: content.title,
+      body: content.body,
+      percent: content.percent,
+      idle: umrahTextFor(language, 'widget_idle'),
     );
+    if (!progress.isLive || !await isEnabled()) return clear();
     try {
       await _plugin.createNotification(
         content: NotificationContent(
@@ -174,13 +182,21 @@ class UmrahLiveNotification implements UmrahLiveSurface {
       FeatureNavigation.request(AppShortcut.umrah);
       return true;
     }
+    await applyStep(forward: key == roundKey);
+    return true;
+  }
+
+  /// One step taken outside the app — a lock-screen button or the watch.
+  /// Saves it, refreshes the lock screen, the widget and the paired watch,
+  /// and tells an open Umrah screen to reload.
+  static Future<UmrahProgress> applyStep({required bool forward}) async {
     final repository = UmrahRepository(_store());
     final current = await repository.load();
-    final next = key == roundKey ? current.advance() : current.undoRound();
+    final next = forward ? current.advance() : current.undoRound();
     if (next != current) await repository.save(next);
     await UmrahLiveNotification().show(next);
     _changes.add(null);
-    return true;
+    return next;
   }
 
   /// The app's shared store when it is running; otherwise a short-lived one.

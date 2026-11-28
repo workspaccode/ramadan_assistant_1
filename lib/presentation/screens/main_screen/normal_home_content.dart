@@ -20,6 +20,7 @@ import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/praye
 import 'package:ramadan_assistant/presentation/screens/settings_screen/settings_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/tasbih_screen.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart';
+import 'package:ramadan_assistant/core/platform/home_widgets.dart';
 import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
 import 'package:ramadan_assistant/features/home/today_card.dart';
 import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
@@ -87,6 +88,84 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
     if (mounted) unawaited(_day?.load());
   }
 
+  /// Feeds the Android home-screen widgets (prayer, wird, tasbih names).
+  /// Unchanged data is not rewritten, so calling this on every build is cheap.
+  void _publishWidgets(
+    Map<ObligatoryPrayer, DateTime> times,
+    DateTime tomorrowFajr,
+    HomeDayState day,
+  ) {
+    if (!mounted) return;
+    final loc = context.loc;
+    final arabic = context.locale.languageCode == 'ar';
+    final clock = DateFormat.jm(context.locale.languageCode);
+    String n(int v) => arabic
+        ? '$v'.replaceAllMapped(
+            RegExp('[0-9]'),
+            (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)],
+          )
+        : '$v';
+    unawaited(
+      HomeWidgets.publishPrayers(
+        prayers: [
+          for (final p in ObligatoryPrayer.values)
+            (
+              name: p.name.tr(),
+              at: times[p]!,
+              time: clock.format(times[p]!),
+              done: day.status(p) == PrayerStatus.completed,
+            ),
+        ],
+        tomorrowFajr: (
+          name: 'fajr'.tr(),
+          at: tomorrowFajr,
+          time: clock.format(tomorrowFajr),
+        ),
+        nextLabel: 'next_prayer'.tr(),
+        inLabel: loc.widget_in,
+        staleLabel: loc.widget_stale,
+      ),
+    );
+    final plan = day.worship?.plan;
+    final completion = day.worship?.completion;
+    if (plan != null) {
+      final start = completion?.startPage ?? plan.nextPage;
+      final end = completion?.endPage ?? plan.endPage;
+      unawaited(
+        HomeWidgets.publishWird(
+          day: worshipDay(DateTime.now()),
+          title: loc.home_wird,
+          range: '${n(start)}–${n(end)}',
+          done: completion != null,
+          status: loc.home_wird_done,
+          pendingStatus: loc.home_wird_pages(n(plan.dailyPages)),
+        ),
+      );
+    }
+    unawaited(
+      HomeWidgets.publishWearLabels(
+        language: context.locale.languageCode,
+        labels: {
+          'app': loc.ui_brand,
+          'tasbih': loc.tasbih,
+          'umrah': umrahText(context, 'title'),
+          'next': 'next_prayer'.tr(),
+          'in': loc.widget_in,
+          'round': umrahText(context, 'live_btn_round'),
+          'undo': loc.tasbih_live_undo,
+          'noPhone': loc.wear_open_phone,
+        },
+      ),
+    );
+    unawaited(
+      HomeWidgets.publishTasbihLabels(
+        title: context.loc.tasbih,
+        plus: loc.tasbih_live_plus,
+        names: {for (final key in TasbihBloc.defaultDhikrs) key: key.tr()},
+      ),
+    );
+  }
+
   Widget _buildToday(BuildContext context) {
     final day = _day;
     if (day == null) return const SizedBox.shrink();
@@ -110,6 +189,12 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                     }
                   : null;
               final tasbih = context.watch<TasbihBloc>().state;
+              if (prayerState is PrayerTimesLoaded && times != null) {
+                final tomorrow = prayerState.prayerTimes.fajrAfter.toLocal();
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _publishWidgets(times, tomorrow, dayState),
+                );
+              }
               return TodayCard(
                 state: dayState,
                 now: DateTime.now(),

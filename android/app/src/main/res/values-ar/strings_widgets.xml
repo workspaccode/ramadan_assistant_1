@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_name">الصلاة القادمة</string>
+    <string name="widget_prayer_desc">الصلاة القادمة مع عدّ تنازلي وصلوات اليوم</string>
+    <string name="widget_tasbih_name">التسبيح</string>
+    <string name="widget_tasbih_desc">سبّح بزر +١ من الشاشة الرئيسية مباشرة</string>
+    <string name="widget_umrah_name">العمرة</string>
+    <string name="widget_umrah_desc">الشوط الحالي في عمرتك</string>
+    <string name="widget_wird_name">الورد اليومي</string>
+    <string name="widget_wird_desc">صفحات اليوم وهل أتممتها</string>
+    <string name="widget_open_app">افتح ثوابتي لإعداد هذا</string>
+</resources>

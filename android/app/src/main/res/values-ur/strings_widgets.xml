@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_name">اگلی نماز</string>
+    <string name="widget_prayer_desc">اگلی نماز، الٹی گنتی اور آج کی نمازیں</string>
+    <string name="widget_tasbih_name">تسبیح</string>
+    <string name="widget_tasbih_desc">ہوم اسکرین سے +1 کے ساتھ تسبیح</string>
+    <string name="widget_umrah_name">عمرہ</string>
+    <string name="widget_umrah_desc">آپ کے عمرہ کا موجودہ چکر</string>
+    <string name="widget_wird_name">روزانہ ورد</string>
+    <string name="widget_wird_desc">آج کے صفحات اور کیا آپ نے مکمل کیے</string>
+    <string name="widget_open_app">ترتیب کے لیے ثوابتی کھولیں</string>
+</resources>

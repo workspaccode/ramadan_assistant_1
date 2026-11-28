@@ -107,7 +107,7 @@ class UmrahCubit extends Cubit<UmrahState> {
     try {
       await _data.clear();
       emit(UmrahState(loading: false, liveEnabled: state.liveEnabled));
-      unawaited(_live?.clear());
+      unawaited(_live?.show(const UmrahProgress()));
     } catch (_) {
       emit(state.copyWith(saveFailed: true));
     } finally {
