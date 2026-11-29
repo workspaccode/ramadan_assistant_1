@@ -51,6 +51,7 @@ class NotificationService {
       ),
       UmrahLiveNotification.channel(),
       TasbihLiveNotification.channel(),
+      TasbihLiveNotification.doneChannel(),
       PrayerAlerts.channel(),
     ], debug: true);
     for (final key in legacy) {

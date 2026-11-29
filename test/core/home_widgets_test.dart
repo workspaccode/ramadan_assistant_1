@@ -20,7 +20,9 @@ void main() {
     () async {
       final fajr = DateTime(2026, 11, 28, 4, 52);
       await HomeWidgets.publishPrayers(
-        prayers: [(name: 'الفجر', at: fajr, time: '٤:٥٢ ص', done: true)],
+        prayers: [
+          (key: 'fajr', name: 'الفجر', at: fajr, time: '٤:٥٢ ص', done: true),
+        ],
         tomorrowFajr: (
           name: 'الفجر',
           at: fajr.add(const Duration(days: 1)),

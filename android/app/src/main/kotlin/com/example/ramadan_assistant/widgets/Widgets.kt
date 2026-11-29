@@ -148,6 +148,7 @@ class TasbihWidget : TawabtiWidget() {
         val snapshot = current(context)
         snapshot.put("count", snapshot.optInt("count") + 1)
         WidgetData.putJson(context, "tasbih_current", snapshot)
+        TasbihMilestone.check(context, snapshot)
     }
 
     private fun vibrate(context: Context) {

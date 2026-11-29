@@ -18,13 +18,17 @@ class HomeWidgets {
   static const wirdKey = 'widget_wird';
   static const tasbihLabelsKey = 'widget_tasbih_labels';
   static const wearLabelsKey = 'widget_wear_labels';
+  static const wearDayKey = 'widget_wear_day';
 
   /// Last JSON written per key, so unchanged data is not rewritten.
   static final _last = <String, String>{};
 
   /// [prayers]: today's five prayers in order, with local times.
   static Future<void> publishPrayers({
-    required List<({String name, DateTime at, String time, bool done})> prayers,
+    required List<
+      ({String key, String name, DateTime at, String time, bool done})
+    >
+    prayers,
     required ({String name, DateTime at, String time}) tomorrowFajr,
     required String nextLabel,
     required String inLabel,
@@ -33,6 +37,7 @@ class HomeWidgets {
     'items': [
       for (final p in prayers)
         {
+          'key': p.key,
           'name': p.name,
           'at': p.at.millisecondsSinceEpoch,
           'time': p.time,
@@ -84,14 +89,68 @@ class HomeWidgets {
     required String title,
     required String plus,
     required Map<String, String> names,
-  }) =>
-      _publish(tasbihLabelsKey, {'title': title, 'plus': plus, 'names': names});
+    String done = '',
+  }) => _publish(tasbihLabelsKey, {
+    'title': title,
+    'plus': plus,
+    'names': names,
+    // "Done · {target} of {target}" for the native completion alert.
+    'done': done,
+  });
 
   /// Screen and button text for the Wear OS watch, in the app's language.
   static Future<void> publishWearLabels({
     required String language,
     required Map<String, String> labels,
   }) => _publish(wearLabelsKey, {'lang': language, 'labels': labels});
+
+  /// The rest of "today" for the watch's dashboard, already formatted:
+  /// [qada] is the remaining missed prayers (null before the ledger is set
+  /// up), [tasbihSaved] the tasbih already saved today (the watch adds the
+  /// live counter itself), [event] the next appointment.
+  static Future<void> publishWearDay({
+    required String? qada,
+    required int tasbihSaved,
+    required ({String title, String time})? event,
+  }) => _publish(wearDayKey, {
+    'qada': qada,
+    'tasbihSaved': tasbihSaved,
+    'event': event == null ? null : {'title': event.title, 'time': event.time},
+  });
+
+  /// Marks one of today's prayers as prayed in the widget data (watch and
+  /// lock-screen actions do this without the home screen open).
+  static Future<void> markPrayerDone(String key) => _patch(prayersKey, (data) {
+    for (final item in (data['items'] as List? ?? const [])) {
+      if (item is Map && item['key'] == key) item['done'] = true;
+    }
+  });
+
+  /// Marks today's wird as done in the widget data.
+  static Future<void> markWirdDone(String day) => _patch(wirdKey, (data) {
+    data['done'] = true;
+    data['day'] = day;
+  });
+
+  static Future<void> _patch(
+    String key,
+    void Function(Map<String, dynamic> data) change,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final raw = prefs.getString(key);
+      if (raw == null) return;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      change(data);
+      final json = jsonEncode(data);
+      await prefs.setString(key, json);
+      _last.remove(key);
+      await TawabtiWidgets.refresh();
+    } catch (e) {
+      debugPrint('Home widget patch failed ($key): $e');
+    }
+  }
 
   /// Redraw without new data (the tasbih count is stored by the counter).
   static Future<void> refresh() => TawabtiWidgets.refresh();

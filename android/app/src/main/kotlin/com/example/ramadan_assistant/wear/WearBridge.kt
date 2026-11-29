@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.example.ramadan_assistant.widgets.ACTION_WIDGETS_REFRESH
+import com.example.ramadan_assistant.widgets.TasbihMilestone
 import com.example.ramadan_assistant.widgets.WidgetData
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
@@ -22,6 +23,9 @@ import org.json.JSONObject
 object WearPaths {
     const val STATE = "/tawabti/state"
     const val TASBIH_SET = "/tawabti/tasbih/set"
+    const val TASBIH_ADD = "/tawabti/tasbih/add"
+    const val PRAYER_DONE = "/tawabti/prayer/done"
+    const val WIRD_DONE = "/tawabti/wird/done"
     const val UMRAH_ROUND = "/tawabti/umrah/round"
     const val UMRAH_UNDO = "/tawabti/umrah/undo"
     const val SYNC = "/tawabti/sync"
@@ -46,6 +50,8 @@ object WearSync {
             )
             .put("umrah", WidgetData.json(app, "widget_umrah") ?: JSONObject())
             .put("prayers", WidgetData.json(app, "widget_prayers") ?: JSONObject())
+            .put("wird", WidgetData.json(app, "widget_wird") ?: JSONObject())
+            .put("day", WidgetData.json(app, "widget_wear_day") ?: JSONObject())
         val request = PutDataMapRequest.create(WearPaths.STATE).apply {
             dataMap.putString("json", state.toString())
             // A changed timestamp makes every push a change the watch hears.
@@ -81,10 +87,50 @@ class WearBridgeService : WearableListenerService() {
                 WidgetData.putJson(this, "tasbih_current", incoming)
                 refresh()
             }
+            WearPaths.TASBIH_ADD -> addTasbih(event.data)
+            WearPaths.PRAYER_DONE -> {
+                val body = runCatching { JSONObject(String(event.data)) }.getOrNull() ?: return
+                val prayer = body.optString("prayer")
+                val day = body.optString("day")
+                if (prayer.matches(Regex("[a-z]+")) && day.matches(DAY)) {
+                    runDart("prayer.done|$prayer|$day")
+                }
+            }
+            WearPaths.WIRD_DONE -> {
+                val day = runCatching { JSONObject(String(event.data)).optString("day") }.getOrNull() ?: return
+                if (day.matches(DAY)) runDart("wird.done|$day")
+            }
             WearPaths.UMRAH_ROUND -> runDart("umrah.round")
             WearPaths.UMRAH_UNDO -> runDart("umrah.undo")
             WearPaths.SYNC -> WearSync.push(this)
         }
+    }
+
+    /**
+     * The watch sends what it counted ("+3", "-1"), not its total, so counts
+     * made on the phone and on the watch at the same time add up instead of
+     * one overwriting the other. A count for a dhikr the phone has since
+     * changed away from is dropped.
+     */
+    private fun addTasbih(data: ByteArray) {
+        val body = runCatching { JSONObject(String(data)) }.getOrNull() ?: return
+        val delta = body.optInt("delta", 0)
+        val dhikr = body.optString("dhikr")
+        if (delta == 0 || dhikr.isEmpty()) return
+        synchronized(WearBridgeService::class.java) {
+            val current = WidgetData.json(this, "tasbih_current")
+                ?: JSONObject().put("dhikr", dhikr).put("target", body.optInt("target", 33)).put("count", 0)
+            if (current.optString("dhikr") != dhikr) return
+            current.put("count", (current.optInt("count") + delta).coerceAtLeast(0))
+            WidgetData.putJson(this, "tasbih_current", current)
+            TasbihMilestone.check(this, current)
+        }
+        refresh()
+    }
+
+    private companion object {
+        /** A local day as the app writes it: yyyy-MM-dd. */
+        val DAY = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
     }
 
     private fun refresh() {

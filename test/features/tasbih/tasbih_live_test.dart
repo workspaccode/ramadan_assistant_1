@@ -187,4 +187,31 @@ void main() {
     final done = TasbihLiveNotification.liveContent(_subhan.withCount(33), l);
     expect(done.percent, 100);
   });
+
+  group('completion alert', () {
+    TasbihSnapshot at(int count, {int target = 33}) =>
+        TasbihSnapshot(dhikr: 'SubhanAllah', target: target, count: count);
+
+    test('fires on each full round, once', () {
+      expect(TasbihLiveNotification.isNewMilestone(at(33), null), isTrue);
+      expect(
+        TasbihLiveNotification.isNewMilestone(at(66), 'SubhanAllah|33'),
+        isTrue,
+      );
+      // Counting back and forth over 33 does not repeat it.
+      expect(
+        TasbihLiveNotification.isNewMilestone(at(33), 'SubhanAllah|33'),
+        isFalse,
+      );
+    });
+
+    test('not between rounds or at zero', () {
+      expect(TasbihLiveNotification.isNewMilestone(at(32), null), isFalse);
+      expect(TasbihLiveNotification.isNewMilestone(at(0), null), isFalse);
+      expect(
+        TasbihLiveNotification.isNewMilestone(at(100, target: 100), null),
+        isTrue,
+      );
+    });
+  });
 }

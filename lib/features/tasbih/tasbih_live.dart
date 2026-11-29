@@ -118,6 +118,13 @@ class TasbihLiveNotification implements TasbihLiveSurface {
   static const plusKey = 'TASBIH_PLUS';
   static const undoKey = 'TASBIH_UNDO';
   static const _prefEnabled = 'tasbih_live_enabled';
+
+  /// "dhikr|count" of the last completion announced, so a target is
+  /// announced once (counting back and forth over it does not repeat it).
+  /// Shared with the native widget and watch paths (Widgets.kt).
+  static const milestoneKey = 'tasbih_milestone';
+  static const doneChannelKey = 'tasbih_done';
+  static const doneNotificationId = 7709;
   static const _prefLanguage = 'language_code';
 
   static final _actions = StreamController<TasbihLiveAction>.broadcast();
@@ -133,6 +140,54 @@ class TasbihLiveNotification implements TasbihLiveSurface {
     channelShowBadge: false,
     defaultPrivacy: NotificationPrivacy.Public,
   );
+
+  /// A separate, alerting channel: the counter itself stays silent, but
+  /// reaching the target vibrates the phone and any watch that mirrors
+  /// notifications (watches only forward new, alerting notifications).
+  static NotificationChannel doneChannel() => NotificationChannel(
+    channelKey: doneChannelKey,
+    channelName: 'Tasbih completed',
+    channelDescription: 'When a tasbih target is reached',
+    defaultColor: AppTheme.primaryColor,
+    importance: NotificationImportance.High,
+    enableVibration: true,
+    playSound: true,
+    channelShowBadge: false,
+    defaultPrivacy: NotificationPrivacy.Public,
+  );
+
+  /// Whether [count] just completed a round of [target] that was not
+  /// announced yet ([last] is the saved [milestoneKey]).
+  @visibleForTesting
+  static bool isNewMilestone(TasbihSnapshot s, String? last) =>
+      s.count > 0 &&
+      s.target > 0 &&
+      s.count % s.target == 0 &&
+      last != '${s.dhikr}|${s.count}';
+
+  Future<void> _announceMilestone(
+    TasbihSnapshot s,
+    AppLocalizations l,
+    SharedPreferences prefs,
+  ) async {
+    if (!isNewMilestone(s, prefs.getString(milestoneKey))) return;
+    await prefs.setString(milestoneKey, '${s.dhikr}|${s.count}');
+    final content = liveContent(s, l);
+    try {
+      await _plugin.createNotification(
+        content: NotificationContent(
+          id: doneNotificationId,
+          channelKey: doneChannelKey,
+          title: content.doneTitle,
+          body: content.doneBody,
+          category: NotificationCategory.Status,
+          payload: const {'type': payloadType},
+        ),
+      );
+    } catch (e) {
+      debugPrint('Tasbih completion not shown: $e');
+    }
+  }
 
   @override
   Stream<TasbihLiveAction> get actions => _actions.stream;
@@ -158,10 +213,11 @@ class TasbihLiveNotification implements TasbihLiveSurface {
   Future<void> show(TasbihSnapshot snapshot) async {
     if (!await isEnabled()) return;
     final prefs = await SharedPreferences.getInstance();
-    final content = liveContent(
-      snapshot,
-      lookupAppLocalizations(Locale(prefs.getString(_prefLanguage) ?? 'ar')),
+    final l10n = lookupAppLocalizations(
+      Locale(prefs.getString(_prefLanguage) ?? 'ar'),
     );
+    final content = liveContent(snapshot, l10n);
+    await _announceMilestone(snapshot, l10n, prefs);
     try {
       await _plugin.createNotification(
         content:
@@ -217,6 +273,8 @@ class TasbihLiveNotification implements TasbihLiveSurface {
     final done = s.count >= s.target;
     return TasbihLiveContent(
       title: '${s.dhikr.tr()} · ${n(s.count)} / ${n(s.target)}',
+      doneTitle: '✓ ${s.dhikr.tr()} · ${n(s.count)}',
+      doneBody: l.tasbih_live_done(n(s.target), n(s.target)),
       body: done
           ? l.tasbih_live_done(n(s.count), n(s.target))
           : '${l.ui_remaining}: ${n(s.target - s.count)}',
@@ -269,7 +327,13 @@ class TasbihLiveContent {
     required this.plus,
     required this.undo,
     required this.percent,
+    this.doneTitle = '',
+    this.doneBody = '',
   });
+
+  /// Text of the one-off "target reached" alert.
+  final String doneTitle;
+  final String doneBody;
   final String title;
   final String body;
   final String plus;

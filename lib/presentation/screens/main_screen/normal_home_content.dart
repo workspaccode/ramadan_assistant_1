@@ -23,6 +23,7 @@ import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart
 import 'package:ramadan_assistant/core/platform/home_widgets.dart';
 import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
 import 'package:ramadan_assistant/features/home/today_card.dart';
+import 'package:ramadan_assistant/features/wear/wear_actions.dart';
 import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 
@@ -40,6 +41,7 @@ class NormalHomeContent extends StatefulWidget {
 
 class _NormalHomeContentState extends State<NormalHomeContent> {
   Timer? _clock;
+  StreamSubscription<String>? _watch;
   HomeDayCubit? _day;
   bool _ownsDay = false;
 
@@ -54,6 +56,10 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
     unawaited(_day?.load());
     // Prayers can be ticked on the prayers tab too; catch up on return.
     AppTabNavigation.index.addListener(_onTabChanged);
+    // «صلّيت» / wird done from the watch.
+    _watch = WearActions.changes.stream.listen((_) {
+      if (mounted) unawaited(_day?.load());
+    });
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted && AppShellScope.isActive(context, 0)) setState(() {});
     });
@@ -83,6 +89,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
   @override
   void dispose() {
     AppTabNavigation.index.removeListener(_onTabChanged);
+    unawaited(_watch?.cancel());
     _clock?.cancel();
     if (_ownsDay) unawaited(_day?.close());
     super.dispose();
@@ -117,6 +124,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
         prayers: [
           for (final p in ObligatoryPrayer.values)
             (
+              key: p.name,
               name: p.name.tr(),
               at: times[p]!,
               time: clock.format(times[p]!),
@@ -161,13 +169,41 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           'round': umrahText(context, 'live_btn_round'),
           'undo': loc.tasbih_live_undo,
           'noPhone': loc.wear_open_phone,
+          'today': 'today'.tr(),
+          'wird': loc.home_wird,
+          'qada': loc.home_qada_left,
+          'tasbihToday': loc.home_tasbih_today,
+          'noEvent': loc.home_no_events,
+          'prayed': loc.prayer_alert_prayed,
+          'wirdDone': loc.home_wird_done,
+          'done': loc.home_wird_done,
         },
+      ),
+    );
+    final now = DateTime.now();
+    final upcoming =
+        day.events.where((e) => e.endUtc.toLocal().isAfter(now)).toList()
+          ..sort((a, b) => a.startUtc.compareTo(b.startUtc));
+    final worship = day.worship;
+    unawaited(
+      HomeWidgets.publishWearDay(
+        qada: worship == null || !worship.ledgerInitialized
+            ? null
+            : n(worship.totalRemaining),
+        tasbihSaved: day.tasbihSaved,
+        event: upcoming.isEmpty
+            ? null
+            : (
+                title: upcoming.first.title,
+                time: clock.format(upcoming.first.startUtc.toLocal()),
+              ),
       ),
     );
     unawaited(
       HomeWidgets.publishTasbihLabels(
         title: context.loc.tasbih,
         plus: loc.tasbih_live_plus,
+        done: loc.tasbih_live_done('{target}', '{target}'),
         names: {for (final key in TasbihBloc.defaultDhikrs) key: key.tr()},
       ),
     );

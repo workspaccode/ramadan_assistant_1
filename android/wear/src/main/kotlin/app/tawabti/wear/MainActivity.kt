@@ -14,6 +14,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,8 +63,13 @@ import kotlinx.coroutines.delay
 private val Green = Color(0xFF3CC488)
 private val Gold = Color(0xFFE0BB55)
 private val Dim = Color(0xFF9AA59F)
+private val Orange = Color(0xFFFF9F43)
+private val Blue = Color(0xFF5AC8FA)
+private val Red = Color(0xFFFF6B6B)
+private val Surface = Color(0xFF1B2420)
+private val Track = Color(0xFF2A3530)
 
-private enum class Screen { HOME, TASBIH, UMRAH, PRAYER }
+private enum class Screen { HOME, TASBIH, UMRAH, PRAYER, WIRD }
 
 class MainActivity : ComponentActivity() {
     private lateinit var store: WatchStore
@@ -104,6 +111,13 @@ class MainActivity : ComponentActivity() {
 private fun App(store: WatchStore, buzz: (Boolean) -> Unit) {
     val state by store.state.collectAsState()
     var screen by remember { mutableStateOf(Screen.HOME) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
     CompositionLocalProvider(
         LocalLayoutDirection provides if (state.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
@@ -111,45 +125,133 @@ private fun App(store: WatchStore, buzz: (Boolean) -> Unit) {
         MaterialTheme {
             Scaffold(timeText = { if (screen != Screen.TASBIH) TimeText() }) {
                 when (screen) {
-                    Screen.HOME -> Home(state) { screen = it }
+                    Screen.HOME -> Home(state, now) { screen = it }
                     Screen.TASBIH -> TasbihScreen(state, store, buzz)
                     Screen.UMRAH -> UmrahScreen(state, store, buzz)
-                    Screen.PRAYER -> PrayerScreen(state)
+                    Screen.PRAYER -> PrayerScreen(state, store, now, buzz)
+                    Screen.WIRD -> WirdScreen(state, store, buzz)
                 }
             }
         }
     }
 }
 
+/**
+ * «اليوم»: the next prayer with a big countdown and four tiles (wird, qada,
+ * tasbih, next appointment), then one card per feature to scroll with the
+ * crown.
+ */
 @Composable
-private fun Home(state: WatchState, open: (Screen) -> Unit) {
-    val next = nextPrayer(state, System.currentTimeMillis())
+private fun Home(state: WatchState, now: Long, open: (Screen) -> Unit) {
+    val next = nextPrayer(state, now)
+    val day = state.day
     ScalingLazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
-            Text(
-                state.label("app", "ثوابتي"),
-                color = Green,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 4.dp),
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth().clickable { open(Screen.PRAYER) },
+            ) {
+                Text(state.label("today", "اليوم"), color = Green, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(next?.let { "${it.name} ${it.time}" } ?: "—", color = Dim, fontSize = 12.sp, maxLines = 1)
+                Text(
+                    next?.let { countdown(it.at - now, state.arabic) } ?: "--:--",
+                    color = Green,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
         item {
-            HomeChip(
-                state.label("tasbih", "التسبيح"),
-                "${state.tasbih.label} · ${digits(state.tasbih.count, state.arabic)}",
-            ) { open(Screen.TASBIH) }
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Tile(
+                        value = when {
+                            !state.wird.known -> "—"
+                            state.wird.done -> "✓"
+                            else -> state.wird.range.ifEmpty { "—" }
+                        },
+                        label = state.label("wird", "الورد"),
+                        color = Green,
+                        modifier = Modifier.weight(1f),
+                    ) { open(Screen.WIRD) }
+                    Tile(
+                        value = day.qada ?: "—",
+                        label = state.label("qada", "القضاء"),
+                        color = Orange,
+                        modifier = Modifier.weight(1f),
+                    ) { open(Screen.PRAYER) }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Tile(
+                        value = digits(day.tasbihSaved + state.tasbih.count, state.arabic),
+                        label = state.label("tasbihToday", "التسبيح"),
+                        color = Blue,
+                        modifier = Modifier.weight(1f),
+                    ) { open(Screen.TASBIH) }
+                    Tile(
+                        value = day.eventTime ?: "—",
+                        label = day.eventTitle ?: state.label("noEvent", "لا مواعيد"),
+                        color = Red,
+                        modifier = Modifier.weight(1f),
+                        onClick = null,
+                    )
+                }
+            }
+        }
+        item { NextPrayerCard(state, next, now) { open(Screen.PRAYER) } }
+        if (state.wird.known) {
+            item {
+                Card(onClick = { open(Screen.WIRD) }) {
+                    Text(state.wird.title.ifEmpty { state.label("wird", "الورد") }, color = Dim, fontSize = 12.sp)
+                    Text(
+                        if (state.wird.done) state.wird.status else state.wird.range,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Bar(if (state.wird.done) 1f else 0f, Green)
+                }
+            }
         }
         item {
-            HomeChip(
-                state.label("umrah", "العمرة"),
-                if (state.umrah.active) state.umrah.title else state.umrah.idle.ifEmpty { "—" },
-            ) { open(Screen.UMRAH) }
+            Card(onClick = { open(Screen.TASBIH) }) {
+                Text(state.label("tasbih", "التسبيح"), color = Dim, fontSize = 12.sp)
+                Text(
+                    "${state.tasbih.label} · ${digits(state.tasbih.count, state.arabic)} / ${digits(state.tasbih.target, state.arabic)}",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(6.dp))
+                Bar((state.tasbih.count % state.tasbih.target).toFloat() / state.tasbih.target, Blue)
+            }
         }
         item {
-            HomeChip(
-                state.label("next", "الصلاة القادمة"),
-                next?.let { "${it.name} · ${it.time}" } ?: "—",
-            ) { open(Screen.PRAYER) }
+            Card(onClick = { open(Screen.UMRAH) }) {
+                Text(state.label("umrah", "العمرة"), color = Dim, fontSize = 12.sp)
+                Text(
+                    if (state.umrah.active) state.umrah.title else state.umrah.idle.ifEmpty { "—" },
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                )
+                if (state.umrah.active) {
+                    Spacer(Modifier.height(6.dp))
+                    Bar(state.umrah.progress / 100f, Gold)
+                }
+            }
+        }
+        val eventTitle = day.eventTitle
+        if (eventTitle != null) {
+            item {
+                Card(onClick = null) {
+                    Text(eventTitle, color = Dim, fontSize = 12.sp, maxLines = 1)
+                    Text(day.eventTime ?: "", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Red)
+                }
+            }
         }
         if (!state.connected) {
             item {
@@ -166,14 +268,179 @@ private fun Home(state: WatchState, open: (Screen) -> Unit) {
 }
 
 @Composable
-private fun HomeChip(title: String, subtitle: String, onClick: () -> Unit) {
-    Chip(
-        onClick = onClick,
-        label = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        secondaryLabel = { Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        colors = ChipDefaults.secondaryChipColors(),
-        modifier = Modifier.fillMaxWidth(),
-    )
+private fun Tile(
+    value: String,
+    label: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)?,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .background(Surface, RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+    ) {
+        Text(value, color = color, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, color = Dim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun Card(onClick: (() -> Unit)?, content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Surface, RoundedCornerShape(18.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) { content() }
+}
+
+@Composable
+private fun Bar(progress: Float, color: Color) {
+    Box(modifier = Modifier.fillMaxWidth().height(5.dp).background(Track, RoundedCornerShape(3.dp))) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .height(5.dp)
+                .background(color, RoundedCornerShape(3.dp)),
+        )
+    }
+}
+
+/** Next prayer with a ring for how much of the wait has passed. */
+@Composable
+private fun NextPrayerCard(state: WatchState, next: Prayer?, now: Long, onClick: () -> Unit) {
+    Card(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(state.label("next", "الصلاة القادمة"), color = Dim, fontSize = 12.sp)
+                Text(next?.name ?: "—", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(next?.time ?: "", fontSize = 14.sp)
+                if (next != null) {
+                    Text(
+                        "${state.label("in", "بعد")} ${countdown(next.at - now, state.arabic)}",
+                        color = Green,
+                        fontSize = 12.sp,
+                    )
+                }
+            }
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp)) {
+                CircularProgressIndicator(
+                    progress = waitProgress(state, next, now),
+                    indicatorColor = Green,
+                    trackColor = Track,
+                    strokeWidth = 4.dp,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Text("☀", color = Green, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+/** Today's prayers: «صلّيت» on any prayer whose time has started. */
+@Composable
+private fun PrayerScreen(state: WatchState, store: WatchStore, now: Long, buzz: (Boolean) -> Unit) {
+    val next = nextPrayer(state, now)
+    ScalingLazyColumn(modifier = Modifier.fillMaxSize()) {
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(state.label("next", "الصلاة القادمة"), color = Green, fontSize = 12.sp)
+                Text(next?.let { "${it.name} ${it.time}" } ?: "—", fontWeight = FontWeight.Bold)
+                Text(
+                    next?.let { countdown(it.at - now, state.arabic) } ?: "",
+                    color = Gold,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        val qada = state.day.qada
+        if (qada != null) {
+            item { Text("${state.label("qada", "القضاء")}: $qada", color = Orange, fontSize = 12.sp) }
+        }
+        state.prayers.forEach { prayer ->
+            item {
+                val started = prayer.at <= now
+                val pending = prayer.key in state.prayersPending
+                Chip(
+                    onClick = {
+                        if (!prayer.done && started && !pending) {
+                            store.markPrayed(prayer)
+                            buzz(false)
+                        }
+                    },
+                    enabled = prayer.done || started,
+                    label = { Text(prayer.name, maxLines = 1) },
+                    secondaryLabel = {
+                        Text(
+                            if (prayer.done || !started) prayer.time
+                            else "${prayer.time} · ${state.label("prayed", "صلّيت")}?",
+                            maxLines = 1,
+                        )
+                    },
+                    icon = {
+                        Text(
+                            when {
+                                prayer.done -> "✓"
+                                pending -> "…"
+                                else -> "○"
+                            },
+                            color = if (prayer.done) Green else Dim,
+                            fontSize = 18.sp,
+                        )
+                    },
+                    colors = if (prayer.done) {
+                        ChipDefaults.chipColors(backgroundColor = Color(0xFF153826))
+                    } else {
+                        ChipDefaults.secondaryChipColors()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+/** Today's wird and «أتممت الورد». */
+@Composable
+private fun WirdScreen(state: WatchState, store: WatchStore, buzz: (Boolean) -> Unit) {
+    val w = state.wird
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 24.dp),
+    ) {
+        if (!w.known) {
+            Text(state.label("noPhone", "افتح ثوابتي على الهاتف"), color = Dim, textAlign = TextAlign.Center)
+            return@Column
+        }
+        Text(w.title.ifEmpty { state.label("wird", "الورد") }, color = Green, fontSize = 13.sp)
+        Text(w.range, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(if (w.done) w.status else w.pending, color = if (w.done) Green else Gold, fontSize = 13.sp)
+        Spacer(Modifier.height(10.dp))
+        if (!w.done) {
+            Button(
+                onClick = { store.markWirdDone(); buzz(true) },
+                enabled = !state.wirdPending,
+                colors = ButtonDefaults.buttonColors(backgroundColor = Green),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Text(state.label("wirdDone", "أتممت الورد"), color = Color.Black, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Share of the wait from the previous prayer to [next] that has passed. */
+private fun waitProgress(state: WatchState, next: Prayer?, now: Long): Float {
+    if (next == null) return 0f
+    val previous = state.prayers.lastOrNull { it.at <= now }?.at ?: return 0f
+    val span = (next.at - previous).coerceAtLeast(1)
+    return ((now - previous).toFloat() / span).coerceIn(0f, 1f)
 }
 
 /**
@@ -311,46 +578,6 @@ private fun UmrahScreen(state: WatchState, store: WatchStore, buzz: (Boolean) ->
     }
 }
 
-/** Next prayer with a live countdown. */
-@Composable
-private fun PrayerScreen(state: WatchState) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
-    val next = nextPrayer(state, now)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-    ) {
-        if (next == null) {
-            Text(state.label("noPhone", "افتح ثوابتي على الهاتف"), color = Dim, textAlign = TextAlign.Center)
-            return@Column
-        }
-        Text(state.label("next", "الصلاة القادمة"), color = Green, fontSize = 13.sp)
-        Text(next.name, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text(next.time, fontSize = 18.sp)
-        Text(
-            "${state.label("in", "بعد")} ${countdown(next.at - now, state.arabic)}",
-            color = Gold,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            state.prayers.joinToString("  ") { if (it.done) "✓${it.name}" else it.name },
-            color = Dim,
-            fontSize = 10.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-        )
-    }
-}
-
 private fun nextPrayer(state: WatchState, now: Long): Prayer? =
     state.prayers.firstOrNull { it.at > now } ?: state.tomorrow?.takeIf { it.at > now }
 
@@ -364,4 +591,4 @@ private fun countdown(ms: Long, arabic: Boolean): String {
 }
 
 private fun digits(value: Int, arabic: Boolean): String =
-    if (arabic) value.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("") else value.toString()
+    if (arabic) value.toString().map { if (it in '0'..'9') "٠١٢٣٤٥٦٧٨٩"[it - '0'] else it }.joinToString("") else value.toString()
