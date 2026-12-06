@@ -53,7 +53,7 @@
   "witr": "الوتر",
   "rakats": "ركعات",
   "sunnah": "سنة",
-  "sunnah_status": "حالة السنة",
+  "sunnah_status": "نوع الصلاة",
   "sunnah_prayer": "صلاة سنة",
   "fard_prayer": "صلاة فريضة",
   "preferred_duas": "الأدعية المستحبة",
@@ -561,5 +561,7 @@
   "prayer_alerts_on": "فُعّلت تنبيهات الصلاة",
   "prayer_alerts_blocked": "اسمح للتطبيق بالإشعارات أولًا",
   "prayer_alert_am": "ص",
-  "prayer_alert_pm": "م"
+  "prayer_alert_pm": "م",
+  "settings_device_section": "الجهاز والبيانات",
+  "dhikr_alt_recitation": "صوت آخر"
 }

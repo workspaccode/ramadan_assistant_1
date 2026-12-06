@@ -1,13 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
+
+/// Today's Hijri date with the month name, e.g. «٢٧ جمادى الآخرة ١٤٤٨».
+String hijriDateLabel(BuildContext context, [HijriCalendar? date]) {
+  final day = date ?? HijriCalendar.now();
+  // The hijri package keeps its language globally; restore it afterwards.
+  final previous = HijriCalendar.language;
+  try {
+    HijriCalendar.setLocal(context.locale.languageCode == 'en' ? 'en' : 'ar');
+    return context.digits(day.toFormat('dd MMMM yyyy'));
+  } finally {
+    HijriCalendar.setLocal(previous);
+  }
+}
 
 /// Shared visual language from report/ui/new. The app name remains Tawabti.
 class SakinaColors {
   static Color hero(BuildContext context) => HSLColor.fromColor(
     context.primaryColor,
   ).withLightness(context.isDark ? 0.16 : 0.20).toColor();
-  static Color mint(BuildContext context) => context.ramadanTheme.background2;
+  /// The tinted fill for chips, badges and the selected row: mint in light,
+  /// a raised green tint in dark (where background2 is a sunken near-black).
+  static Color mint(BuildContext context) =>
+      context.colorScheme.surfaceContainerHighest;
+
+  /// Brand gold. A fill and a mark on the hero; never text on a light surface.
   static Color gold(BuildContext context) => context.ramadanTheme.accent;
+
+  /// Secondary text and icons on [hero] (≥ 5.8:1 in every palette).
+  static const onHeroMuted = Color(0xCCFFFFFF);
+
+  /// Text and icons on a [gold] fill (9.6:1).
+  static const onGold = Color(0xFF3D2E00);
   static Color tintForeground(
     BuildContext context,
     Color preferred,
@@ -57,6 +82,25 @@ class SakinaCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
     ),
+  );
+}
+
+/// A tool or row icon: the palette's primary on its tint, one accent family
+/// across the app instead of a colour per feature.
+class SakinaIconChip extends StatelessWidget {
+  const SakinaIconChip(this.icon, {super.key, this.size = 36});
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: SakinaColors.mint(context),
+      shape: BoxShape.circle,
+    ),
+    child: Icon(icon, color: context.primaryColor, size: size * .56),
   );
 }
 

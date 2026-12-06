@@ -421,7 +421,7 @@ abstract class AppLocalizations {
   /// No description provided for @sunnah_status.
   ///
   /// In en, this message translates to:
-  /// **'Sunnah Status'**
+  /// **'Prayer type'**
   String get sunnah_status;
 
   /// No description provided for @sunnah_prayer.
@@ -3375,6 +3375,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PM'**
   String get prayer_alert_pm;
+
+  /// No description provided for @settings_device_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Device & data'**
+  String get settings_device_section;
+
+  /// No description provided for @dhikr_alt_recitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Another recitation'**
+  String get dhikr_alt_recitation;
 }
 
 class _AppLocalizationsDelegate

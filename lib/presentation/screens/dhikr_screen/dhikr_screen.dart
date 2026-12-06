@@ -15,6 +15,10 @@ class DhikrScreen extends StatefulWidget {
 }
 
 class _DhikrScreenState extends State<DhikrScreen> {
+  /// Second recordings of the same words, labelled so they don't read as
+  /// duplicates.
+  static const _alternateRecordings = {'salawat_2', 'subhanallah_2'};
+
   static const _storageKey = 'dhikr_library_counts';
   final Map<String, int> _counts = {};
   SharedPreferences? _preferences;
@@ -257,7 +261,7 @@ class _DhikrScreenState extends State<DhikrScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${dhikrs.length} ${context.loc.ui_saved_dhikr}',
+                  '${context.digits(dhikrs.length)} ${context.loc.ui_saved_dhikr}',
                   style: context.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
@@ -314,31 +318,33 @@ class _DhikrScreenState extends State<DhikrScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: context.ramadanTheme.secondary,
-                          shape: BoxShape.circle,
-                        ),
+                  // The category only helps in «All»; a filtered list
+                  // already says it. Alternate recordings of the same words
+                  // are told apart instead of looking like duplicates.
+                  if (_category == null || _alternateRecordings.contains(id))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (_category == null)
+                            Text(
+                              _categoryName(dhikr['category'] ?? 'Dua'),
+                              style: context.textTheme.titleSmall?.copyWith(
+                                color: context.ramadanTheme.secondary,
+                              ),
+                            ),
+                          if (_alternateRecordings.contains(id))
+                            SakinaBadge(
+                              context.loc.dhikr_alt_recitation,
+                              icon: Icons.graphic_eq_rounded,
+                            ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _categoryName(dhikr['category'] ?? 'Dua'),
-                          style: context.textTheme.titleSmall,
-                        ),
-                      ),
-                      SakinaBadge(
-                        '${_counts[id] ?? 0}',
-                        gold: true,
-                        icon: Icons.check_rounded,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                    ),
+                  const SizedBox(height: 8),
                   Text(
                     text,
                     textAlign: TextAlign.center,
@@ -354,12 +360,23 @@ class _DhikrScreenState extends State<DhikrScreen> {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      FilledButton.icon(
-                        onPressed: _preferences == null
-                            ? null
-                            : () => _count(id),
-                        icon: const Icon(Icons.check_rounded, size: 18),
-                        label: Text('${'times'.tr()} ${_counts[id] ?? 0}'),
+                      // Tap to record one more recitation; the label is
+                      // the running count.
+                      Tooltip(
+                        message: 'times'.tr(),
+                        child: FilledButton.tonalIcon(
+                          onPressed: _preferences == null
+                              ? null
+                              : () => _count(id),
+                          icon: const Icon(Icons.add_rounded, size: 20),
+                          // «٠» alone reads as a stray dot: name the
+                          // action until there is a count.
+                          label: Text(
+                            (_counts[id] ?? 0) == 0
+                                ? 'tap_to_count'.tr()
+                                : context.digits(_counts[id]),
+                          ),
+                        ),
                       ),
                       IconButton(
                         tooltip: context.loc.ui_copy,

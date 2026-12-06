@@ -241,7 +241,6 @@ class UpdateDetailsDialog extends StatelessWidget {
             color: Color(0xFFD4AF37),
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
           ),
         ),
       ],

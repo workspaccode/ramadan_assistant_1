@@ -9,8 +9,9 @@ import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih
 class TasbihNightView extends StatelessWidget {
   const TasbihNightView({super.key});
 
-  static const _dim = Color(0xFF14594F);
-  static const _dimmer = Color(0xFF2A4D47);
+  // Dim, yet readable on black: the large count at 4:1, small text at 5:1.
+  static const _dim = Color(0xFF1F7A6B);
+  static const _dimmer = Color(0xFF3B8A7C);
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(

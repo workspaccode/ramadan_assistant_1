@@ -448,7 +448,6 @@ class _RoundView extends StatelessWidget {
 }
 
 const _gold = Color(0xFFC9A227);
-const _goldDeep = Color(0xFFA57C1B);
 
 /// Top-down mataf: seven segments around the Kaaba, filled as rounds are
 /// completed, counter-clockwise from the Black Stone corner.
@@ -470,6 +469,11 @@ class _TawafRing extends StatelessWidget {
                 track: context.ramadanTheme.borderColor,
                 marker: context.primaryColor,
                 surface: Theme.of(context).colorScheme.surface,
+                // One gold family that still reads as a graphic (≥ 3:1):
+                // gold text colour on white, the brand gold on dark.
+                lap: context.isDark
+                    ? context.ramadanTheme.accent
+                    : context.ramadanTheme.secondary,
               ),
             ),
           ),
@@ -490,11 +494,13 @@ class _TawafRingPainter extends CustomPainter {
     required this.track,
     required this.marker,
     required this.surface,
+    required this.lap,
   });
   final int done;
   final Color track;
   final Color marker;
   final Color surface;
+  final Color lap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -521,7 +527,7 @@ class _TawafRingPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke
-          ..color = _gold,
+          ..color = lap,
       );
     }
     final gap = Paint()
@@ -556,7 +562,10 @@ class _TawafRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TawafRingPainter old) =>
-      old.done != done || old.track != track || old.marker != marker;
+      old.done != done ||
+      old.track != track ||
+      old.marker != marker ||
+      old.lap != lap;
 }
 
 /// Safa at the top, Marwa at the bottom; odd laps walk down to Marwa.
@@ -648,7 +657,7 @@ class _SaiTrack extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${i + 1} · ${t(i.isEven ? 'sa_dir_safa_marwa' : 'sa_dir_marwa_safa')}',
+                            '${context.digits(i + 1)} · ${t(i.isEven ? 'sa_dir_safa_marwa' : 'sa_dir_marwa_safa')}',
                             style: TextStyle(
                               fontWeight: i == done ? FontWeight.w700 : null,
                               color: i > done
@@ -768,13 +777,13 @@ class _RoundDots extends StatelessWidget {
                     ),
                   ),
                   child: i < done
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_rounded,
                           size: 18,
-                          color: Colors.white,
+                          color: context.onPrimaryColor,
                         )
                       : Text(
-                          '${i + 1}',
+                          context.digits(i + 1),
                           style: TextStyle(
                             fontWeight: i == done ? FontWeight.w700 : null,
                           ),
@@ -920,15 +929,10 @@ class _BottomAction extends StatelessWidget {
               child: Material(
                 borderRadius: BorderRadius.circular(24),
                 clipBehavior: Clip.antiAlias,
+                // Brand gold with dark ink: white on gold read at 2.4:1.
                 child: Ink(
                   height: 80,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [_gold, _goldDeep],
-                    ),
-                  ),
+                  color: SakinaColors.gold(context),
                   child: InkWell(
                     onTap: _press,
                     child: Center(
@@ -936,9 +940,8 @@ class _BottomAction extends StatelessWidget {
                         child: Text(
                           label,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
+                          style: context.textTheme.headlineLarge?.copyWith(
+                            color: SakinaColors.onGold,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

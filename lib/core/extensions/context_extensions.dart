@@ -56,6 +56,33 @@ extension ContextExtensions on BuildContext {
   // Safe Area
   double get paddingTop => MediaQuery.paddingOf(this).top;
   double get paddingBottom => MediaQuery.paddingOf(this).bottom;
+
+  /// [value] written with the digits of the active language, so numbers
+  /// match the times `DateFormat` already prints (٥:٢٤ ص).
+  String digits(Object? value) =>
+      localizeDigits('${value ?? ''}', locale.languageCode);
+
+  /// A whole-number percentage: ٣٦٪ in Arabic, 36% elsewhere.
+  String percent(num fraction) {
+    final value = digits((fraction * 100).round());
+    return locale.languageCode == 'ar' ? '$value٪' : '$value%';
+  }
+}
+
+/// Arabic-Indic digits (٠–٩) in Arabic and Western digits (0–9) elsewhere,
+/// whichever form [text] arrived in (the hijri package prints Arabic-Indic
+/// for Urdu too). Idempotent.
+String localizeDigits(String text, String languageCode) {
+  if (languageCode == 'ar') {
+    return text.replaceAllMapped(
+      RegExp('[0-9]'),
+      (m) => '٠١٢٣٤٥٦٧٨٩'[m[0]!.codeUnitAt(0) - 0x30],
+    );
+  }
+  return text.replaceAllMapped(
+    RegExp('[٠-٩]'),
+    (m) => '${m[0]!.codeUnitAt(0) - 0x660}',
+  );
 }
 
 extension StringTranslateExtension on String {

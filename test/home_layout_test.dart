@@ -194,7 +194,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await select('الرئيسية');
     await select('الأذكار');
-    expect(find.text('مرات 1'), findsOneWidget);
+    // The first card's count button now reads «١».
+    expect(
+      find.descendant(
+        of: find.byType(FilledButton).first,
+        matching: find.text('١'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

@@ -103,13 +103,15 @@ class TodayCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  loc.home_tap_prayer,
-                  style: context.textTheme.bodySmall,
+              // Teach the gesture until it has been used today.
+              if (state.prayedCount == 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    loc.home_tap_prayer,
+                    style: context.textTheme.bodySmall,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -119,7 +121,6 @@ class TodayCard extends StatelessWidget {
             final tiles = [
               _Tile(
                 icon: Icons.menu_book_outlined,
-                color: const Color(0xFF34C759),
                 value: plan == null
                     ? '—'
                     : wirdDone
@@ -130,7 +131,6 @@ class TodayCard extends StatelessWidget {
               ),
               _Tile(
                 icon: Icons.layers_outlined,
-                color: const Color(0xFFFF9500),
                 value: worship == null || !worship.ledgerInitialized
                     ? loc.home_qada_setup
                     : _n(context, worship.totalRemaining),
@@ -139,7 +139,6 @@ class TodayCard extends StatelessWidget {
               ),
               _Tile(
                 icon: Icons.touch_app_outlined,
-                color: const Color(0xFF00B3AA),
                 value: _n(context, state.tasbihSaved + tasbihCurrent),
                 label: loc.home_tasbih_today,
                 onTap: onOpenTasbih,
@@ -210,7 +209,7 @@ class TodayCard extends StatelessWidget {
           title: event.title,
           time: _time(context, at),
           kind: _Kind.event,
-          trailing: event.meetUrl == null ? null : 'Meet',
+          trailingIcon: event.meetUrl == null ? null : Icons.videocam_outlined,
           onTap: onOpenPlanner,
         ),
       );
@@ -268,6 +267,7 @@ class _Entry {
     required this.kind,
     required this.onTap,
     this.trailing,
+    this.trailingIcon,
     this.semanticsChecked,
   });
   final DateTime at;
@@ -276,6 +276,7 @@ class _Entry {
   final _Kind kind;
   final VoidCallback onTap;
   final String? trailing;
+  final IconData? trailingIcon;
   final bool? semanticsChecked;
 }
 
@@ -291,13 +292,15 @@ class _Row extends StatelessWidget {
         entry.kind == _Kind.prayer ||
         entry.kind == _Kind.next ||
         entry.kind == _Kind.prayed;
+    // Filled = done or a fixed appointment; a ring = still ahead.
     final dot = switch (entry.kind) {
       _Kind.prayed || _Kind.wirdDone => primary,
       _Kind.next => theme.accent,
-      _Kind.event => const Color(0xFF007AFF),
-      _Kind.wird => const Color(0xFF34C759),
-      _Kind.prayer => theme.borderColor,
+      _Kind.event => theme.info,
+      _Kind.wird => theme.secondary,
+      _Kind.prayer => theme.textDim,
     };
+    final hollow = entry.kind == _Kind.prayer || entry.kind == _Kind.wird;
     final emphasized = entry.kind == _Kind.next;
     return Semantics(
       button: true,
@@ -316,7 +319,7 @@ class _Row extends StatelessWidget {
                     width: emphasized ? 14 : 11,
                     height: emphasized ? 14 : 11,
                     decoration: BoxDecoration(
-                      color: dot,
+                      color: hollow ? theme.cardSurface : dot,
                       shape: BoxShape.circle,
                       border: emphasized
                           ? Border.all(
@@ -324,6 +327,8 @@ class _Row extends StatelessWidget {
                               width: 3,
                               strokeAlign: BorderSide.strokeAlignOutside,
                             )
+                          : hollow
+                          ? Border.all(color: dot, width: 2)
                           : null,
                     ),
                   ),
@@ -349,6 +354,13 @@ class _Row extends StatelessWidget {
                   text: context.loc.home_prayed,
                   color: primary,
                   check: true,
+                )
+              else if (entry.trailingIcon != null)
+                Icon(
+                  entry.trailingIcon,
+                  size: 18,
+                  color: theme.info,
+                  semanticLabel: 'Meet',
                 )
               else if (entry.trailing != null)
                 _Pill(
@@ -448,13 +460,11 @@ class _NowLine extends StatelessWidget {
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.icon,
-    required this.color,
     required this.value,
     required this.label,
     required this.onTap,
   });
   final IconData icon;
-  final Color color;
   final String value;
   final String label;
   final VoidCallback onTap;
@@ -473,8 +483,8 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 6),
+            SakinaIconChip(icon),
+            const SizedBox(height: 8),
             Text(
               value,
               textAlign: TextAlign.center,

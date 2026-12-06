@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
+import 'package:ramadan_assistant/core/navigation/feature_routes.dart';
 import 'package:ramadan_assistant/presentation/blocs/language_bloc.dart';
 import 'package:ramadan_assistant/presentation/blocs/language_event.dart';
 import 'package:ramadan_assistant/presentation/blocs/language_state.dart';
@@ -26,22 +27,11 @@ class SettingsScreenContent extends StatelessWidget {
 
     return BlocBuilder<SettingsScreenBloc, SettingsScreenState>(
       builder: (context, state) {
+        // A pushed page: back returns to the tab it came from, so no tab
+        // bar here (it highlighted «Prayers» while showing settings).
         return Scaffold(
-          bottomNavigationBar: const SakinaBottomBar(selectedIndex: 1),
           backgroundColor: context.backgroundColor,
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: isRamadan
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0xFF2E7D32).withValues(alpha: 0.05),
-                        const Color(0xFF4CAF50).withValues(alpha: 0.02),
-                      ],
-                    )
-                  : null,
-            ),
+          body: SizedBox.expand(
             child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -58,6 +48,7 @@ class SettingsScreenContent extends StatelessWidget {
                         _buildNotificationsSection(context, state),
                         _buildHijriSection(context, state),
                         _buildPrayerSection(context, state),
+                        _buildDeviceSection(context),
                         _buildAdminSection(context, state),
                         _buildFooter(context),
                         const SizedBox(height: 40),
@@ -263,6 +254,40 @@ class SettingsScreenContent extends StatelessWidget {
     );
   }
 
+  /// Home-screen shortcuts and on-device data: utilities, not daily tools.
+  Widget _buildDeviceSection(BuildContext context) {
+    Widget tile(String title, IconData icon, Widget Function() page) =>
+        SakinaSettingsTile(
+          leading: SakinaIconChip(icon),
+          title: Text(title),
+          trailing: Icon(
+            Icons.chevron_right,
+            textDirection: Directionality.of(context),
+            color: context.ramadanTheme.textDim,
+            size: 20,
+          ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => page()),
+          ),
+        );
+    return SakinaSettingsSection(
+      header: Text(context.loc.settings_device_section),
+      children: [
+        tile(
+          context.loc.features_shortcuts,
+          Icons.add_to_home_screen_outlined,
+          FeatureRoutes.shortcuts,
+        ),
+        tile(
+          context.loc.features_local_data,
+          Icons.phone_android_outlined,
+          FeatureRoutes.localData,
+        ),
+      ],
+    );
+  }
+
   Widget _buildHijriSection(BuildContext context, SettingsScreenLoaded state) {
     return SakinaSettingsSection(
       header: Text('hijri_calendar'.tr().toUpperCase()),
@@ -297,7 +322,7 @@ class SettingsScreenContent extends StatelessWidget {
       children: [
         SakinaSettingsTile(
           title: Text('font_size'.tr()),
-          additionalInfo: Text('${(state.fontSizeMultiplier * 100).toInt()}%'),
+          additionalInfo: Text(context.percent(state.fontSizeMultiplier)),
           subtitle: SizedBox(
             width: double.infinity,
             child: CupertinoSlider(
@@ -516,11 +541,8 @@ class SettingsScreenContent extends StatelessWidget {
     return SakinaSettingsTile(
       title: Text(title),
       subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
-      trailing: CupertinoSwitch(
-        value: value,
-        onChanged: onChanged,
-        activeTrackColor: context.primaryColor,
-      ),
+      // The themed Material switch: its off state has an outline.
+      trailing: Switch(value: value, onChanged: onChanged),
     );
   }
 

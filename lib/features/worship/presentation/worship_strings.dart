@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../../../core/extensions/context_extensions.dart';
 
 String worshipText(
   BuildContext context,
@@ -10,7 +11,8 @@ String worshipText(
   for (final entry in args.entries) {
     text = text.replaceAll('{${entry.key}}', '${entry.value}');
   }
-  return text;
+  // Digits in the copy and in the arguments alike (الشوط ٤ من ٧).
+  return localizeDigits(text, language);
 }
 
 const worshipCopy = <String, Map<String, String>>{

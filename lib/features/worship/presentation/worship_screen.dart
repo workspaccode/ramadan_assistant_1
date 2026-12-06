@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../presentation/widgets/sakina_ui.dart';
 import '../domain/worship_models.dart';
@@ -115,8 +116,12 @@ class _WorshipScreenState extends State<WorshipScreen>
                     children: [
                       Expanded(
                         child: Text(
-                          state.snapshot!.day,
-                          style: context.textTheme.bodyMedium,
+                          context.digits(
+                            DateFormat.yMMMMEEEEd(
+                              context.locale.languageCode,
+                            ).format(DateTime.parse(state.snapshot!.day)),
+                          ),
+                          style: context.textTheme.titleSmall,
                         ),
                       ),
                       IconButton(
@@ -393,27 +398,22 @@ class _WorshipScreenState extends State<WorshipScreen>
                 icon: const Icon(Icons.open_in_new),
                 label: Text(worshipText(context, 'worship_open_reader')),
               ),
-              const SizedBox(height: 10),
-              FilledButton.tonalIcon(
-                onPressed:
-                    state.busy ||
-                        completion != null ||
-                        snapshot.day !=
-                            worshipDay(widget.cubit.repository.clock())
-                    ? null
-                    : widget.cubit.completeWird,
-                icon: Icon(
-                  completion != null ? Icons.check_circle : Icons.check_rounded,
-                ),
-                label: Text(
-                  worshipText(
-                    context,
-                    completion != null
-                        ? 'worship_completed'
-                        : 'worship_confirm_reading',
+              // Once done, the «done» badge above says so; no disabled twin.
+              if (completion == null) ...[
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed:
+                      state.busy ||
+                          snapshot.day !=
+                              worshipDay(widget.cubit.repository.clock())
+                      ? null
+                      : widget.cubit.completeWird,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(
+                    worshipText(context, 'worship_confirm_reading'),
                   ),
                 ),
-              ),
+              ],
               if (plan.reminderMinute != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -688,13 +688,14 @@ class _PageCells extends StatelessWidget {
             height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: done ? primary : primary.withValues(alpha: .08),
+              // Tonal either way: these are page numbers, not buttons.
+              color: primary.withValues(alpha: done ? .18 : .08),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              '${((start - 1 + i) % 604) + 1}',
+              context.digits(((start - 1 + i) % 604) + 1),
               style: context.textTheme.labelSmall?.copyWith(
-                color: done ? context.onPrimaryColor : primary,
+                color: primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -731,7 +732,7 @@ class _KhatmaCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${(fraction * 100).round()}%',
+                context.percent(fraction),
                 style: context.textTheme.titleSmall?.copyWith(
                   color: context.primaryColor,
                 ),

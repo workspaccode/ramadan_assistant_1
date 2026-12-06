@@ -60,7 +60,7 @@
   "witr": "Witr",
   "rakats": "Rakats",
   "sunnah": "Sunnah",
-  "sunnah_status": "Sunnah Status",
+  "sunnah_status": "Prayer type",
   "sunnah_prayer": "Sunnah Prayer",
   "fard_prayer": "Fard Prayer",
   "preferred_duas": "Preferred Duas",
@@ -673,5 +673,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settings_device_section": "Device & data",
+  "dhikr_alt_recitation": "Another recitation"
 }

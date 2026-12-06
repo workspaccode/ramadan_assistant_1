@@ -173,7 +173,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sunnah => 'سنت';
 
   @override
-  String get sunnah_status => 'سنت کی صورتحال';
+  String get sunnah_status => 'نماز کی قسم';
 
   @override
   String get sunnah_prayer => 'سنت نماز';
@@ -1772,4 +1772,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get prayer_alert_pm => 'PM';
+
+  @override
+  String get settings_device_section => 'ڈیوائس اور ڈیٹا';
+
+  @override
+  String get dhikr_alt_recitation => 'دوسری آواز';
 }

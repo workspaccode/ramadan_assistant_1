@@ -173,7 +173,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sunnah => 'سنة';
 
   @override
-  String get sunnah_status => 'حالة السنة';
+  String get sunnah_status => 'نوع الصلاة';
 
   @override
   String get sunnah_prayer => 'صلاة سنة';
@@ -1762,4 +1762,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayer_alert_pm => 'م';
+
+  @override
+  String get settings_device_section => 'الجهاز والبيانات';
+
+  @override
+  String get dhikr_alt_recitation => 'صوت آخر';
 }

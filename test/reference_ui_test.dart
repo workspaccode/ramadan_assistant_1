@@ -196,7 +196,7 @@ void main() {
               });
             }
             if (page == 'tasbih') {
-              await tester.tap(find.text('12').first);
+              await tester.tap(find.text(locale == 'ar' ? '١٢' : '12').first);
               await tester.pump();
               expect(tasbih.state.count, 13);
             }

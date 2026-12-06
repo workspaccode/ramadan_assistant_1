@@ -167,6 +167,6 @@ void main() {
     await tester.tap(find.text('ابدأ الطواف'));
     await tester.pumpAndSettle();
     expect(data.saved.stage, UmrahStage.tawaf);
-    expect(find.text('الشوط 1 من 7'), findsWidgets);
+    expect(find.text('الشوط ١ من ٧'), findsWidgets);
   });
 }

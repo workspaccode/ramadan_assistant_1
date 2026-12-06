@@ -52,7 +52,7 @@
   "witr": "وتر",
   "rakats": "رکعت",
   "sunnah": "سنت",
-  "sunnah_status": "سنت کی صورتحال",
+  "sunnah_status": "نماز کی قسم",
   "sunnah_prayer": "سنت نماز",
   "fard_prayer": "فرض نماز",
   "preferred_duas": "پسندیدہ دعائیں",
@@ -559,5 +559,7 @@
   "prayer_alerts_on": "نماز کی یاد دہانیاں فعال ہیں",
   "prayer_alerts_blocked": "پہلے ایپ کو اطلاعات کی اجازت دیں",
   "prayer_alert_am": "AM",
-  "prayer_alert_pm": "PM"
+  "prayer_alert_pm": "PM",
+  "settings_device_section": "ڈیوائس اور ڈیٹا",
+  "dhikr_alt_recitation": "دوسری آواز"
 }

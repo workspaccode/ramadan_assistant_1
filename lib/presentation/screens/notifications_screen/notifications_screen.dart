@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/services/preferences_service.dart';
 import 'package:ramadan_assistant/presentation/screens/update_screen/update_screen.dart';
@@ -228,51 +229,45 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     switch (category) {
       case 'instant_update':
-        categoryColor = const Color(0xFF00BFA5);
+        categoryColor = theme.primary;
         categoryIcon = Icons.bolt_rounded;
         break;
       case 'manual_update':
-        categoryColor = const Color(0xFFFF9100);
+        categoryColor = theme.primary;
         categoryIcon = Icons.storefront_rounded;
         break;
       case 'maintenance':
-        categoryColor = const Color(0xFFFF5252);
+        categoryColor = theme.warning;
         categoryIcon = Icons.settings_suggest_rounded;
         break;
       case 'greeting':
-        categoryColor = const Color(0xFFE040FB);
+        categoryColor = theme.primary;
         categoryIcon = Icons.auto_awesome_rounded;
         break;
       case 'exclusive':
-        categoryColor = const Color(0xFFFFD600);
+        categoryColor = theme.primary;
         categoryIcon = Icons.star_rounded;
         break;
       default:
-        categoryColor = const Color(0xFF448AFF);
+        categoryColor = theme.primary;
         categoryIcon = Icons.notifications_active_rounded;
     }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
+      // The shared card: white, thin border, 16 px corners; the category
+      // is told by its icon and label, not by a colour stripe.
       decoration: BoxDecoration(
         color: theme.cardSurface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.borderColor),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Left color accent
-              Container(width: 6, color: categoryColor),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -296,14 +291,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   color: categoryColor,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5,
                                 ),
                               ),
                             ],
                           ),
                           if (timestamp != null)
                             Text(
-                              _formatTime(timestamp),
+                              _formatTime(context, timestamp),
                               style: TextStyle(
                                 color: theme.textDim,
                                 fontSize: 11,
@@ -389,13 +383,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  String _formatTime(DateTime time) {
+  String _formatTime(BuildContext context, DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
     if (diff.inMinutes < 1) return 'now'.tr();
-    if (diff.inMinutes < 60) return '${diff.inMinutes} ${'minutes'.tr()}';
-    if (diff.inHours < 24) return '${diff.inHours} ${'hour'.tr()}';
-    return '${time.day}/${time.month}/${time.year}';
+    if (diff.inMinutes < 60) {
+      return context.digits('${diff.inMinutes} ${'minutes'.tr()}');
+    }
+    if (diff.inHours < 24) {
+      return context.digits('${diff.inHours} ${'hour'.tr()}');
+    }
+    return context.digits(
+      DateFormat.yMMMd(context.locale.languageCode).format(time),
+    );
   }
 
   void _showClearConfirmation(BuildContext context) {
