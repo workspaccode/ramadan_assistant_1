@@ -754,7 +754,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get category_all => 'سب';
 
   @override
-  String get category_auto_update => 'فوری اپڈیٹس';
+  String get category_auto_update => 'خودکار اپڈیٹس';
+
+  @override
+  String get category_instant_update => 'فوری اپڈیٹس';
 
   @override
   String get category_manual_update => 'اسٹور اپڈیٹس';
@@ -1775,6 +1778,62 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get settings_device_section => 'ڈیوائس اور ڈیٹا';
+
+  @override
+  String get notifications_clear => 'ریکارڈ صاف کریں';
+
+  @override
+  String get notifications_clear_confirm =>
+      'کیا آپ اطلاعات کا پورا ریکارڈ صاف کرنا چاہتے ہیں؟';
+
+  @override
+  String get notifications_untitled => 'نئی اطلاع';
+
+  @override
+  String get shortcuts_pins_title => 'شارٹ کٹ آئیکنز';
+
+  @override
+  String notifications_minutes_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منٹ پہلے',
+      one: 'ایک منٹ پہلے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifications_hours_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count گھنٹے پہلے',
+      one: 'ایک گھنٹہ پہلے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count گھنٹے',
+      one: '1 گھنٹہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منٹ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dhikr_alt_recitation => 'دوسری آواز';

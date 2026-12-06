@@ -1528,6 +1528,12 @@ abstract class AppLocalizations {
   /// **'Auto Updates'**
   String get category_auto_update;
 
+  /// No description provided for @category_instant_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Updates'**
+  String get category_instant_update;
+
   /// No description provided for @category_manual_update.
   ///
   /// In en, this message translates to:
@@ -3381,6 +3387,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device & data'**
   String get settings_device_section;
+
+  /// No description provided for @notifications_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get notifications_clear;
+
+  /// No description provided for @notifications_clear_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the whole notification history?'**
+  String get notifications_clear_confirm;
+
+  /// No description provided for @notifications_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'New notification'**
+  String get notifications_untitled;
+
+  /// No description provided for @shortcuts_pins_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut icons'**
+  String get shortcuts_pins_title;
+
+  /// No description provided for @notifications_minutes_ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String notifications_minutes_ago(int count);
+
+  /// No description provided for @notifications_hours_ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String notifications_hours_ago(int count);
+
+  /// No description provided for @duration_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String duration_hours(int count);
+
+  /// No description provided for @duration_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String duration_minutes(int count);
 
   /// No description provided for @dhikr_alt_recitation.
   ///

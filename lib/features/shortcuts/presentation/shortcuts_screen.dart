@@ -53,12 +53,13 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
       AppShortcut.library: context.loc.features_library,
       AppShortcut.umrah: umrahText(context, 'title'),
     };
+    // The same icons as the bottom bar and the home tools list.
     const icons = [
       Icons.touch_app_outlined,
       Icons.access_time_rounded,
-      Icons.bookmark_outline_rounded,
+      Icons.menu_book_outlined,
       Icons.calendar_month_outlined,
-      Icons.library_books_outlined,
+      Icons.local_library_outlined,
       Icons.mosque_outlined,
     ];
     return Scaffold(
@@ -68,12 +69,17 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             const HomeWidgetsSection(),
-            const SizedBox(height: 16),
+            // Parallel to the widgets heading above.
+            Text(
+              context.loc.shortcuts_pins_title,
+              style: context.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
             Text(
               context.loc.features_shortcuts_intro,
-              style: context.textTheme.bodyMedium,
+              style: context.textTheme.bodySmall,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
             FutureBuilder<bool>(
               future: _supported,
               builder: (context, snapshot) {
@@ -100,21 +106,22 @@ class _ShortcutsScreenState extends State<ShortcutsScreen> {
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      for (final shortcut in AppShortcut.values)
+                      for (final shortcut in AppShortcut.values) ...[
+                        if (shortcut.index > 0)
+                          const Divider(height: 1, indent: 68),
                         ListTile(
                           minTileHeight: 64,
-                          leading: Icon(
-                            icons[shortcut.index],
-                            color: context.primaryColor,
-                          ),
+                          leading: SakinaIconChip(icons[shortcut.index]),
                           title: Text(labels[shortcut]!),
-                          trailing: const Icon(
+                          trailing: Icon(
                             Icons.add_to_home_screen_outlined,
+                            color: context.ramadanTheme.textDim,
                           ),
                           onTap: _busy
                               ? null
                               : () => _pin(shortcut, labels[shortcut]!),
                         ),
+                      ],
                     ],
                   ),
                 );

@@ -522,12 +522,17 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
 
     final hours = difference.inHours;
     final minutes = difference.inMinutes % 60;
+    if (hours == 0 && minutes == 0) return 'now'.tr();
 
-    if (hours > 0) {
-      return context.digits('$hours ${'hours'.tr()} $minutes ${'minutes'.tr()}');
-    } else {
-      return context.digits('$minutes ${'minutes'.tr()}');
-    }
+    // Plural forms («ساعتان و١٥ دقيقة», not «٢ ساعات ١٥ دقائق»); a zero
+    // part is left out.
+    final parts = [
+      if (hours > 0) context.loc.duration_hours(hours),
+      if (minutes > 0) context.loc.duration_minutes(minutes),
+    ];
+    return context.digits(
+      parts.join(context.locale.languageCode == 'ar' ? ' و' : ' '),
+    );
   }
 
   @override

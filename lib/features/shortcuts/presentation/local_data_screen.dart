@@ -30,21 +30,27 @@ class _LocalDataScreenState extends State<LocalDataScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           SakinaCard(
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.phone_android_outlined,
-                  color: context.primaryColor,
-                  size: 32,
+                const SakinaIconChip(Icons.phone_android_outlined, size: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.loc.features_on_device,
+                        style: context.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.loc.features_local_intro,
+                        style: context.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  context.loc.features_on_device,
-                  style: context.textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Text(context.loc.features_local_intro),
               ],
             ),
           ),
@@ -74,15 +80,23 @@ class _LocalDataScreenState extends State<LocalDataScreen> {
                   ],
                 );
               }
+              // The label leads; the count is the value beside it.
               return SakinaCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      '${snapshot.data!.length}',
-                      style: context.textTheme.headlineMedium,
+                    Expanded(
+                      child: Text(
+                        context.loc.features_pending_label,
+                        style: context.textTheme.bodyMedium,
+                      ),
                     ),
-                    Text(context.loc.features_pending_label),
+                    const SizedBox(width: 12),
+                    Text(
+                      context.digits(snapshot.data!.length),
+                      style: context.textTheme.headlineSmall?.copyWith(
+                        color: context.primaryColor,
+                      ),
+                    ),
                   ],
                 ),
               );

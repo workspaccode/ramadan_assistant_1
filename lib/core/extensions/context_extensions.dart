@@ -608,6 +608,8 @@ class AppLocalizationsLookup {
         return instance.category_all;
       case 'category_auto_update':
         return instance.category_auto_update;
+      case 'category_instant_update':
+        return instance.category_instant_update;
       case 'category_manual_update':
         return instance.category_manual_update;
       case 'category_maintenance':

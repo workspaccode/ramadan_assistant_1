@@ -760,6 +760,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category_auto_update => 'Auto Updates';
 
   @override
+  String get category_instant_update => 'Instant Updates';
+
+  @override
   String get category_manual_update => 'Store Updates';
 
   @override
@@ -1782,6 +1785,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_device_section => 'Device & data';
+
+  @override
+  String get notifications_clear => 'Clear history';
+
+  @override
+  String get notifications_clear_confirm =>
+      'Clear the whole notification history?';
+
+  @override
+  String get notifications_untitled => 'New notification';
+
+  @override
+  String get shortcuts_pins_title => 'Shortcut icons';
+
+  @override
+  String notifications_minutes_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifications_hours_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dhikr_alt_recitation => 'Another recitation';

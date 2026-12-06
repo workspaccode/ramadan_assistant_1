@@ -496,10 +496,16 @@ class AppTheme {
         showCheckmark: false,
         side: BorderSide.none,
         shape: const StadiumBorder(),
+        // A selected chip is filled with primary, so its label turns
+        // onPrimary; without this it was primary on primary.
         labelStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 13 * fontSizeMultiplier,
-          color: ext.primary,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.onPrimary
+                : ext.primary,
+          ),
         ),
       ),
 

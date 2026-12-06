@@ -750,6 +750,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get category_auto_update => 'التحديثات التلقائية';
 
   @override
+  String get category_instant_update => 'التحديثات الفورية';
+
+  @override
   String get category_manual_update => 'التحديثات اليدوية';
 
   @override
@@ -1765,6 +1768,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_device_section => 'الجهاز والبيانات';
+
+  @override
+  String get notifications_clear => 'مسح السجل';
+
+  @override
+  String get notifications_clear_confirm =>
+      'هل تريد مسح سجل الإشعارات بالكامل؟';
+
+  @override
+  String get notifications_untitled => 'إشعار جديد';
+
+  @override
+  String get shortcuts_pins_title => 'أيقونات الاختصار';
+
+  @override
+  String notifications_minutes_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count دقيقة',
+      few: 'منذ $count دقائق',
+      two: 'منذ دقيقتين',
+      one: 'منذ دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifications_hours_ago(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count ساعة',
+      few: 'منذ $count ساعات',
+      two: 'منذ ساعتين',
+      one: 'منذ ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duration_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get dhikr_alt_recitation => 'صوت آخر';

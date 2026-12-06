@@ -314,6 +314,7 @@
   "close_btn": "Close",
   "category_all": "All",
   "category_auto_update": "Auto Updates",
+  "category_instant_update": "Instant Updates",
   "category_manual_update": "Store Updates",
   "category_maintenance": "Maintenance",
   "category_greeting": "Greetings",
@@ -675,5 +676,17 @@
     }
   },
   "settings_device_section": "Device & data",
+  "notifications_clear": "Clear history",
+  "notifications_clear_confirm": "Clear the whole notification history?",
+  "notifications_untitled": "New notification",
+  "shortcuts_pins_title": "Shortcut icons",
+  "notifications_minutes_ago": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@notifications_minutes_ago": {"placeholders": {"count": {"type": "int"}}},
+  "notifications_hours_ago": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@notifications_hours_ago": {"placeholders": {"count": {"type": "int"}}},
+  "duration_hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@duration_hours": {"placeholders": {"count": {"type": "int"}}},
+  "duration_minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@duration_minutes": {"placeholders": {"count": {"type": "int"}}},
   "dhikr_alt_recitation": "Another recitation"
 }

@@ -237,7 +237,8 @@
   "update_now_btn": "ابھی اپ ڈیٹ کریں",
   "close_btn": "بند کریں",
   "category_all": "سب",
-  "category_auto_update": "فوری اپڈیٹس",
+  "category_auto_update": "خودکار اپڈیٹس",
+  "category_instant_update": "فوری اپڈیٹس",
   "category_manual_update": "اسٹور اپڈیٹس",
   "category_maintenance": "دیکھ بھال",
   "category_greeting": "مبارکباد",
@@ -561,5 +562,13 @@
   "prayer_alert_am": "AM",
   "prayer_alert_pm": "PM",
   "settings_device_section": "ڈیوائس اور ڈیٹا",
+  "notifications_clear": "ریکارڈ صاف کریں",
+  "notifications_clear_confirm": "کیا آپ اطلاعات کا پورا ریکارڈ صاف کرنا چاہتے ہیں؟",
+  "notifications_untitled": "نئی اطلاع",
+  "shortcuts_pins_title": "شارٹ کٹ آئیکنز",
+  "notifications_minutes_ago": "{count, plural, =1{ایک منٹ پہلے} other{{count} منٹ پہلے}}",
+  "notifications_hours_ago": "{count, plural, =1{ایک گھنٹہ پہلے} other{{count} گھنٹے پہلے}}",
+  "duration_hours": "{count, plural, =1{1 گھنٹہ} other{{count} گھنٹے}}",
+  "duration_minutes": "{count, plural, other{{count} منٹ}}",
   "dhikr_alt_recitation": "دوسری آواز"
 }
