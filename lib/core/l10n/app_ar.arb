@@ -53,7 +53,7 @@
   "witr": "الوتر",
   "rakats": "ركعات",
   "sunnah": "سنة",
-  "sunnah_status": "حالة السنة",
+  "sunnah_status": "نوع الصلاة",
   "sunnah_prayer": "صلاة سنة",
   "fard_prayer": "صلاة فريضة",
   "preferred_duas": "الأدعية المستحبة",
@@ -561,5 +561,15 @@
   "prayer_alerts_on": "فُعّلت تنبيهات الصلاة",
   "prayer_alerts_blocked": "اسمح للتطبيق بالإشعارات أولًا",
   "prayer_alert_am": "ص",
-  "prayer_alert_pm": "م"
+  "prayer_alert_pm": "م",
+  "settings_device_section": "الجهاز والبيانات",
+  "notifications_clear": "مسح السجل",
+  "notifications_clear_confirm": "هل تريد مسح سجل الإشعارات بالكامل؟",
+  "notifications_untitled": "إشعار جديد",
+  "shortcuts_pins_title": "أيقونات الاختصار",
+  "notifications_minutes_ago": "{count, plural, =1{منذ دقيقة} =2{منذ دقيقتين} few{منذ {count} دقائق} other{منذ {count} دقيقة}}",
+  "notifications_hours_ago": "{count, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {count} ساعات} other{منذ {count} ساعة}}",
+  "duration_hours": "{count, plural, =1{ساعة} =2{ساعتان} few{{count} ساعات} other{{count} ساعة}}",
+  "duration_minutes": "{count, plural, =1{دقيقة} =2{دقيقتان} few{{count} دقائق} other{{count} دقيقة}}",
+  "dhikr_alt_recitation": "صوت آخر"
 }

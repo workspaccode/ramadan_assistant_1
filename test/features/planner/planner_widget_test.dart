@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/planner/presentation/planner_screen.dart';
 import 'planner_cubit_test.dart'
@@ -22,7 +23,7 @@ Widget app(
     debugShowCheckedModeBanner: false,
     locale: locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     theme: dark
         ? AppTheme.getDarkTheme(locale)
         : AppTheme.getLightTheme(locale),
@@ -114,6 +115,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Start and end fields read as one button each', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(app(MemoryPlanner()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    for (final label in ['Starts', 'Ends']) {
+      final node = tester.getSemantics(find.text(label));
+      // Label and value merged into the one node.
+      expect(node.label, startsWith(label));
+      expect(node.label.length, greaterThan(label.length + 4));
+      expect(
+        node,
+        isSemantics(
+          isButton: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+    }
+    semantics.dispose();
+  });
+
   for (final language in ['ar', 'en', 'ur']) {
     testWidgets('Planner $language at 320px and large text has no overflow', (
       tester,
@@ -141,6 +165,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     for (final dark in [false, true]) {
+      // A fresh navigator each pass: the last pass ended on the form.
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         app(MemoryPlanner(), language: 'ar', dark: dark, capture: true),
       );
@@ -156,6 +182,18 @@ void main() {
         );
         await path.parent.create(recursive: true);
         await path.writeAsBytes(bytes!.buffer.asUint8List());
+        image.dispose();
+      });
+      expect(tester.takeException(), isNull);
+      // The add form, as it opens from the floating button.
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        await File(
+          'D:/saas/ramadan_assistant/report/ui/planner/planner-form-${dark ? 'dark' : 'light'}.png',
+        ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
       expect(tester.takeException(), isNull);

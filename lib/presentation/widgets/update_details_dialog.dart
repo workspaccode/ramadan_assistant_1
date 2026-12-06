@@ -1,6 +1,6 @@
-
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
+import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class UpdateDetailsDialog extends StatelessWidget {
   final Map<String, dynamic> updateData;
@@ -42,7 +42,8 @@ class UpdateDetailsDialog extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 500),
         decoration: BoxDecoration(
-          color: const Color(0xFF0A1628),
+          // The app's hero surface instead of an unrelated navy.
+          color: SakinaColors.hero(context),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           boxShadow: [
@@ -63,7 +64,7 @@ class UpdateDetailsDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFD4AF37).withValues(alpha: 0.15),
+                    SakinaColors.gold(context).withValues(alpha: 0.15),
                     Colors.transparent,
                   ],
                   begin: Alignment.topCenter,
@@ -79,14 +80,16 @@ class UpdateDetailsDialog extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFFD4AF37).withValues(alpha: 0.1),
+                      color: SakinaColors.gold(context).withValues(alpha: 0.1),
                       border: Border.all(
-                        color: const Color(0xFFD4AF37).withValues(alpha: 0.3),
+                        color: SakinaColors.gold(
+                          context,
+                        ).withValues(alpha: 0.3),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.rocket_launch,
-                      color: Color(0xFFD4AF37),
+                      color: SakinaColors.gold(context),
                       size: 32,
                     ),
                   ),
@@ -104,7 +107,8 @@ class UpdateDetailsDialog extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'v$version ${patch.isNotEmpty ? " (Patch #$patch)" : ""}',
+                        // Kept left to right inside RTL text.
+                        '\u2066v$version${patch.isNotEmpty ? ' (Patch #$patch)' : ''}\u2069',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 14,
@@ -143,7 +147,7 @@ class UpdateDetailsDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       ...features.map(
-                        (f) => _buildListItem(f, Colors.greenAccent),
+                        (f) => _buildListItem(f, SakinaColors.gold(context)),
                       ),
                       const SizedBox(height: 24),
                     ],
@@ -155,7 +159,9 @@ class UpdateDetailsDialog extends StatelessWidget {
                         Icons.bug_report_rounded,
                       ),
                       const SizedBox(height: 12),
-                      ...fixes.map((f) => _buildListItem(f, Colors.blueAccent)),
+                      ...fixes.map(
+                        (f) => _buildListItem(f, SakinaColors.onHeroMuted),
+                      ),
                     ],
                   ],
                 ),
@@ -199,8 +205,8 @@ class UpdateDetailsDialog extends StatelessWidget {
                           onUpdateTap!();
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD4AF37),
-                          foregroundColor: const Color(0xFF0A1628),
+                          backgroundColor: SakinaColors.gold(context),
+                          foregroundColor: SakinaColors.onGold,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -233,15 +239,14 @@ class UpdateDetailsDialog extends StatelessWidget {
   ) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFFD4AF37), size: 20),
+        Icon(icon, color: SakinaColors.gold(context), size: 20),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFFD4AF37),
+          style: TextStyle(
+            color: SakinaColors.gold(context),
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
           ),
         ),
       ],
@@ -250,7 +255,7 @@ class UpdateDetailsDialog extends StatelessWidget {
 
   Widget _buildListItem(String text, Color bulletColor) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4),
+      padding: const EdgeInsetsDirectional.only(bottom: 8, start: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -270,7 +275,7 @@ class UpdateDetailsDialog extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.7),
+                color: SakinaColors.onHeroMuted,
                 fontSize: 15,
                 height: 1.4,
               ),

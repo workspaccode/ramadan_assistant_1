@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../presentation/widgets/sakina_ui.dart';
 import '../domain/worship_models.dart';
@@ -115,8 +116,12 @@ class _WorshipScreenState extends State<WorshipScreen>
                     children: [
                       Expanded(
                         child: Text(
-                          state.snapshot!.day,
-                          style: context.textTheme.bodyMedium,
+                          context.digits(
+                            DateFormat.yMMMMEEEEd(
+                              context.locale.languageCode,
+                            ).format(DateTime.parse(state.snapshot!.day)),
+                          ),
+                          style: context.textTheme.titleSmall,
                         ),
                       ),
                       IconButton(
@@ -263,12 +268,37 @@ class _WorshipScreenState extends State<WorshipScreen>
         .toList(),
   );
 
+  /// One row per item inside a single card, split by hairlines: the shared
+  /// list shape of the worship tabs, instead of a card per item.
+  Widget _rows(List<Widget> rows) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i > 0) const Divider(height: 1, indent: 0),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: rows[i],
+        ),
+      ],
+    ],
+  );
+
   Widget _today(WorshipState state) {
     final snapshot = state.snapshot!;
+    final theme = context.ramadanTheme;
+    // «Not recorded» is the absence of an answer, so it is shown as no
+    // selection; tapping the chosen answer again clears it.
+    final style = SegmentedButton.styleFrom(
+      selectedBackgroundColor: theme.primary,
+      selectedForegroundColor: context.onPrimaryColor,
+      foregroundColor: theme.primary,
+      side: BorderSide(color: theme.primary.withValues(alpha: .4)),
+      minimumSize: const Size(0, 48),
+    );
     return _list([
       SakinaCard(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               worshipText(
@@ -276,59 +306,61 @@ class _WorshipScreenState extends State<WorshipScreen>
                 'worship_today_progress',
                 args: {'count': snapshot.completedPrayers},
               ),
-              style: context.textTheme.titleLarge,
+              style: context.textTheme.titleMedium,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             LinearProgressIndicator(
               value: snapshot.completedPrayers / 5,
               minHeight: 8,
               borderRadius: BorderRadius.circular(8),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            _rows([
+              for (final prayer in ObligatoryPrayer.values)
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    Text(
+                      worshipText(context, 'worship_${prayer.name}'),
+                      style: context.textTheme.titleMedium,
+                    ),
+                    SegmentedButton<PrayerStatus>(
+                      style: style,
+                      showSelectedIcon: false,
+                      emptySelectionAllowed: true,
+                      segments: [
+                        for (final status in [
+                          PrayerStatus.completed,
+                          PrayerStatus.missed,
+                        ])
+                          ButtonSegment(
+                            value: status,
+                            label: Text(
+                              worshipText(context, 'worship_${status.name}'),
+                            ),
+                          ),
+                      ],
+                      selected: {
+                        if (snapshot.status(prayer) != PrayerStatus.pending)
+                          snapshot.status(prayer),
+                      },
+                      onSelectionChanged: state.busy
+                          ? null
+                          : (selected) => widget.cubit.recordPrayer(
+                              prayer,
+                              selected.isEmpty
+                                  ? PrayerStatus.pending
+                                  : selected.first,
+                            ),
+                    ),
+                  ],
+                ),
+            ]),
           ],
         ),
-      ),
-      for (final prayer in ObligatoryPrayer.values)
-        SakinaCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                worshipText(context, 'worship_${prayer.name}'),
-                style: context.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final status in PrayerStatus.values)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: ChoiceChip(
-                        label: Text(
-                          worshipText(context, 'worship_${status.name}'),
-                        ),
-                        selected: snapshot.status(prayer) == status,
-                        selectedColor: context.primaryColor,
-                        labelStyle: TextStyle(
-                          color: snapshot.status(prayer) == status
-                              ? context.onPrimaryColor
-                              : context.primaryColor,
-                        ),
-                        onSelected: state.busy
-                            ? null
-                            : (_) => widget.cubit.recordPrayer(prayer, status),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      Text(
-        worshipText(context, 'worship_manual_hint'),
-        style: context.textTheme.bodySmall,
       ),
     ]);
   }
@@ -393,27 +425,20 @@ class _WorshipScreenState extends State<WorshipScreen>
                 icon: const Icon(Icons.open_in_new),
                 label: Text(worshipText(context, 'worship_open_reader')),
               ),
-              const SizedBox(height: 10),
-              FilledButton.tonalIcon(
-                onPressed:
-                    state.busy ||
-                        completion != null ||
-                        snapshot.day !=
-                            worshipDay(widget.cubit.repository.clock())
-                    ? null
-                    : widget.cubit.completeWird,
-                icon: Icon(
-                  completion != null ? Icons.check_circle : Icons.check_rounded,
+              // Once done, the «done» badge above says so; no disabled twin.
+              if (completion == null) ...[
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed:
+                      state.busy ||
+                          snapshot.day !=
+                              worshipDay(widget.cubit.repository.clock())
+                      ? null
+                      : widget.cubit.completeWird,
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(worshipText(context, 'worship_confirm_reading')),
                 ),
-                label: Text(
-                  worshipText(
-                    context,
-                    completion != null
-                        ? 'worship_completed'
-                        : 'worship_confirm_reading',
-                  ),
-                ),
-              ),
+              ],
               if (plan.reminderMinute != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -449,28 +474,35 @@ class _WorshipScreenState extends State<WorshipScreen>
       label: Text(worshipText(context, 'worship_add_voluntary')),
     ),
     if (state.snapshot!.voluntary.isEmpty)
-      SakinaCard(child: Text(worshipText(context, 'worship_no_logs'))),
-    for (final log in state.snapshot!.voluntary)
+      SakinaCard(child: Text(worshipText(context, 'worship_no_logs')))
+    else
+      // The logs are the selected day's, already named in the header.
       SakinaCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              worshipText(context, 'worship_${log.kind.name}'),
-              style: context.textTheme.titleMedium,
-            ),
-            if (log.kind != VoluntaryWorship.fasting)
-              Text(
-                worshipText(
-                  context,
-                  'worship_units_value',
-                  args: {'count': log.units},
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: _rows([
+          for (final log in state.snapshot!.voluntary)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  worshipText(context, 'worship_${log.kind.name}'),
+                  style: context.textTheme.titleMedium,
                 ),
-              ),
-            Text(log.day, style: context.textTheme.bodySmall),
-            if (log.note.isNotEmpty) Text(log.note),
-          ],
-        ),
+                if (log.kind != VoluntaryWorship.fasting)
+                  Text(
+                    worshipText(
+                      context,
+                      'worship_units_value',
+                      args: {'count': log.units},
+                    ),
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.ramadanTheme.textSecondary,
+                    ),
+                  ),
+                if (log.note.isNotEmpty) Text(log.note),
+              ],
+            ),
+        ]),
       ),
   ]);
 
@@ -480,109 +512,138 @@ class _WorshipScreenState extends State<WorshipScreen>
       SakinaCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(worshipText(context, 'worship_qada_hint')),
-            const SizedBox(height: 16),
-            if (!snapshot.ledgerInitialized)
-              FilledButton.icon(
-                onPressed: state.busy
-                    ? null
-                    : () => _sheet(_OpeningSheet(cubit: widget.cubit)),
-                icon: const Icon(Icons.edit_note),
-                label: Text(worshipText(context, 'worship_opening')),
-              )
-            else
-              Text(
-                worshipText(
-                  context,
-                  'worship_remaining',
-                  args: {'count': snapshot.totalRemaining},
-                ),
-                style: context.textTheme.headlineSmall,
-              ),
-          ],
+          // Before setup the hint is the instruction; after it, the total
+          // leads and the hint stays below as the disclaimer it is.
+          children: snapshot.ledgerInitialized
+              ? [
+                  Text(
+                    worshipText(
+                      context,
+                      'worship_remaining',
+                      args: {'count': snapshot.totalRemaining},
+                    ),
+                    style: context.textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    worshipText(context, 'worship_qada_hint'),
+                    style: context.textTheme.bodySmall,
+                  ),
+                ]
+              : [
+                  Text(worshipText(context, 'worship_qada_hint')),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: state.busy
+                        ? null
+                        : () => _sheet(_OpeningSheet(cubit: widget.cubit)),
+                    icon: const Icon(Icons.edit_note),
+                    label: Text(worshipText(context, 'worship_opening')),
+                  ),
+                ],
         ),
       ),
       if (snapshot.ledgerInitialized)
-        for (final prayer in ObligatoryPrayer.values)
-          SakinaCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  worshipText(context, 'worship_${prayer.name}'),
-                  style: context.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  worshipText(
-                    context,
-                    'worship_remaining',
-                    args: {'count': snapshot.remaining(prayer)},
-                  ),
-                  style: context.textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: state.busy || snapshot.remaining(prayer) == 0
-                          ? null
-                          : () => _sheet(
-                              _LedgerSheet(
-                                cubit: widget.cubit,
-                                prayer: prayer,
-                                adjustment: false,
-                              ),
-                            ),
-                      icon: const Icon(Icons.done),
-                      label: Text(worshipText(context, 'worship_pay')),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: state.busy
-                          ? null
-                          : () => _sheet(
-                              _LedgerSheet(
-                                cubit: widget.cubit,
-                                prayer: prayer,
-                                adjustment: true,
-                              ),
-                            ),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text(worshipText(context, 'worship_adjust')),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-      if (snapshot.ledger.isNotEmpty)
-        Text(
-          worshipText(context, 'worship_history'),
-          style: context.textTheme.titleLarge,
-        ),
-      for (final event in snapshot.ledger)
         SakinaCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${worshipText(context, 'worship_${event.prayer.name}')} · ${worshipText(context, switch (event.kind) {
-                  LedgerKind.opening => 'worship_opening_event',
-                  LedgerKind.payment => 'worship_payment',
-                  LedgerKind.adjustment => 'worship_adjustment',
-                })}',
-                style: context.textTheme.titleMedium,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: _rows([
+            for (final prayer in ObligatoryPrayer.values)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The prayer leads; its count is the quieter detail.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Text(
+                        worshipText(context, 'worship_${prayer.name}'),
+                        style: context.textTheme.titleMedium,
+                      ),
+                      Text(
+                        worshipText(
+                          context,
+                          'worship_remaining',
+                          args: {'count': snapshot.remaining(prayer)},
+                        ),
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: context.ramadanTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: state.busy || snapshot.remaining(prayer) == 0
+                            ? null
+                            : () => _sheet(
+                                _LedgerSheet(
+                                  cubit: widget.cubit,
+                                  prayer: prayer,
+                                  adjustment: false,
+                                ),
+                              ),
+                        icon: const Icon(Icons.done),
+                        label: Text(worshipText(context, 'worship_pay')),
+                      ),
+                      TextButton.icon(
+                        onPressed: state.busy
+                            ? null
+                            : () => _sheet(
+                                _LedgerSheet(
+                                  cubit: widget.cubit,
+                                  prayer: prayer,
+                                  adjustment: true,
+                                ),
+                              ),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text(worshipText(context, 'worship_adjust')),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              Text(
-                '${event.delta > 0 ? '+' : ''}${event.delta} · ${worshipDay(event.createdAt.toLocal())}',
-              ),
-              if (event.note.isNotEmpty) Text(event.note),
-            ],
-          ),
+          ]),
         ),
+      if (snapshot.ledger.isNotEmpty) ...[
+        SakinaSectionTitle(worshipText(context, 'worship_history')),
+        SakinaCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: _rows([
+            for (final event in snapshot.ledger)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${worshipText(context, 'worship_${event.prayer.name}')} · ${worshipText(context, switch (event.kind) {
+                      LedgerKind.opening => 'worship_opening_event',
+                      LedgerKind.payment => 'worship_payment',
+                      LedgerKind.adjustment => 'worship_adjustment',
+                    })}',
+                    style: context.textTheme.titleSmall,
+                  ),
+                  Text(
+                    context.digits(
+                      // Isolated left to right, so the sign stays before
+                      // the number inside right-to-left text.
+                      '\u2066${event.delta > 0 ? '+' : ''}${event.delta}\u2069 · '
+                      '${DateFormat.yMMMd(context.locale.languageCode).format(event.createdAt.toLocal())}',
+                    ),
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.ramadanTheme.textSecondary,
+                    ),
+                  ),
+                  if (event.note.isNotEmpty) Text(event.note),
+                ],
+              ),
+          ]),
+        ),
+      ],
     ]);
   }
 }
@@ -688,13 +749,14 @@ class _PageCells extends StatelessWidget {
             height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: done ? primary : primary.withValues(alpha: .08),
+              // Tonal either way: these are page numbers, not buttons.
+              color: primary.withValues(alpha: done ? .18 : .08),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              '${((start - 1 + i) % 604) + 1}',
+              context.digits(((start - 1 + i) % 604) + 1),
               style: context.textTheme.labelSmall?.copyWith(
-                color: done ? context.onPrimaryColor : primary,
+                color: primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -731,7 +793,7 @@ class _KhatmaCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${(fraction * 100).round()}%',
+                context.percent(fraction),
                 style: context.textTheme.titleSmall?.copyWith(
                   color: context.primaryColor,
                 ),

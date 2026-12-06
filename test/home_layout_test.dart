@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/presentation/screens/main_screen/normal_home_content.dart';
 import 'package:ramadan_assistant/presentation/screens/main_screen/main_screen.dart';
@@ -62,6 +63,10 @@ void main() {
           final font = FontLoader('Cairo')
             ..addFont(rootBundle.load('assets/fonts/Cairo.ttf'));
           await font.load();
+          // The theme's fallback for glyphs Cairo lacks (ﷺ).
+          final amiri = FontLoader('AmiriQuran')
+            ..addFont(rootBundle.load('assets/fonts/AmiriQuran-Regular.ttf'));
+          await amiri.load();
           final icons = FontLoader('MaterialIcons')
             ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
           await icons.load();
@@ -87,7 +92,7 @@ void main() {
               child: MaterialApp(
                 locale: Locale(locale),
                 supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: appLocalizationsDelegates,
                 theme: dark
                     ? AppTheme.getDarkTheme(Locale(locale))
                     : AppTheme.getLightTheme(Locale(locale)),
@@ -162,7 +167,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('ar'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: AppTheme.getLightTheme(const Locale('ar')),
           home: Builder(
             builder: (context) {
@@ -194,7 +199,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await select('الرئيسية');
     await select('الأذكار');
-    expect(find.text('مرات 1'), findsOneWidget);
+    // The first card's count button now reads «١».
+    expect(
+      find.descendant(
+        of: find.byType(FilledButton).first,
+        matching: find.text('١'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

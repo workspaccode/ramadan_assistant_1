@@ -16,9 +16,7 @@ import 'package:ramadan_assistant/presentation/screens/main_screen/widgets/rotat
 import 'package:ramadan_assistant/presentation/screens/notifications_screen/notifications_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
-import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/prayer_times_screen.dart';
 import 'package:ramadan_assistant/presentation/screens/settings_screen/settings_screen.dart';
-import 'package:ramadan_assistant/presentation/screens/tasbih_screen/tasbih_screen.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_strings.dart';
 import 'package:ramadan_assistant/core/platform/home_widgets.dart';
 import 'package:ramadan_assistant/features/home/home_day_cubit.dart';
@@ -291,12 +289,8 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                   _buildToday(context),
                   const SizedBox(height: 24),
 
-                  _buildSectionHeader(
-                    context,
-                    context.loc.ui_daily_tools,
-                    Icons.grid_view_rounded,
-                  ),
-                  const SizedBox(height: 16),
+                  SakinaSectionTitle(context.loc.ui_daily_tools),
+                  const SizedBox(height: 12),
                   _buildFeaturesGrid(context),
                   const SizedBox(height: 24),
                   const RotatingHadithCard(),
@@ -330,14 +324,6 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           : SystemUiOverlayStyle.dark,
       automaticallyImplyLeading: false,
       titleSpacing: 20,
-      leading: IconButton(
-        tooltip: 'location'.tr(),
-        icon: const Icon(Icons.location_on_outlined),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const SettingsScreen()),
-        ),
-      ),
       title: Text(context.loc.ui_brand, style: context.textTheme.titleLarge),
       actions: [
         FutureBuilder<int>(
@@ -383,7 +369,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                   style: context.textTheme.bodySmall,
                 ),
                 Text(
-                  '${today.hDay} / ${today.hMonth} / ${today.hYear}',
+                  hijriDateLabel(context, today),
                   style: context.textTheme.bodySmall?.copyWith(
                     color: theme.secondary,
                   ),
@@ -406,17 +392,16 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           final progress = _calculateProgress(state.prayerTimes);
 
           final remaining = nextPrayer.time.difference(DateTime.now());
-          final timeLeft =
-              '${remaining.inHours.toString().padLeft(2, '0')}:${(remaining.inMinutes % 60).toString().padLeft(2, '0')}';
+          final timeLeft = context.digits(
+            '${remaining.inHours.toString().padLeft(2, '0')}:${(remaining.inMinutes % 60).toString().padLeft(2, '0')}',
+          );
           return Material(
             color: SakinaColors.hero(context),
             borderRadius: BorderRadius.circular(20),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PrayerTimesScreen()),
-              ),
+              // The prayers tab, not a second copy of it.
+              onTap: () => AppTabNavigation.select(context, 1),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -428,12 +413,19 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                           child: Text(
                             'next_prayer'.tr(),
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFFCEE8DC),
+                              color: SakinaColors.onHeroMuted,
                             ),
                           ),
                         ),
+                        // The same icon the prayers list uses for it.
                         Icon(
-                          Icons.wb_twilight_rounded,
+                          switch (nextPrayer.name) {
+                            'dhuhr' => Icons.wb_sunny_outlined,
+                            'asr' => Icons.wb_sunny_rounded,
+                            'maghrib' => Icons.nightlight_outlined,
+                            'isha' => Icons.bedtime_outlined,
+                            _ => Icons.wb_twilight_rounded,
+                          },
                           color: theme.accent,
                           size: 24,
                         ),
@@ -467,14 +459,14 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                         const Icon(
                           Icons.location_on_outlined,
                           size: 16,
-                          color: Color(0xFFCEE8DC),
+                          color: SakinaColors.onHeroMuted,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             state.locationName,
                             style: context.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFFCEE8DC),
+                              color: SakinaColors.onHeroMuted,
                             ),
                           ),
                         ),
@@ -567,173 +559,55 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
     );
   }
 
-  Widget _buildSectionHeader(
-    BuildContext context,
-    String title,
-    IconData icon,
-  ) {
-    final theme = context.ramadanTheme;
-    return Row(
-      children: [
-        Icon(icon, color: theme.primary, size: 24),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
+  /// The tools that are not tabs: one grouped list, the same shape as
+  /// settings, so labels wrap freely on small phones and large text.
   Widget _buildFeaturesGrid(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final features = <Widget>[
-      _buildFeatureCard(
-        context,
-        'tasbih'.tr(),
-        Icons.touch_app_rounded,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const TasbihScreen()),
-        ),
-      ),
-      _buildFeatureCard(
-        context,
+    final tools = <(String, IconData, Widget Function())>[
+      (
         context.loc.features_worship,
-        Icons.bookmark_outline_rounded,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.worship()),
-        ),
+        Icons.menu_book_outlined,
+        FeatureRoutes.worship,
       ),
-      _buildFeatureCard(
-        context,
+      (
         context.loc.features_planner,
         Icons.calendar_month_outlined,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.planner()),
-        ),
+        FeatureRoutes.planner,
       ),
-      _buildFeatureCard(
-        context,
-        umrahText(context, 'title'),
-        Icons.mosque_outlined,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.umrah()),
-        ),
-      ),
-      _buildFeatureCard(
-        context,
+      (umrahText(context, 'title'), Icons.mosque_outlined, FeatureRoutes.umrah),
+      (
         context.loc.features_library,
-        Icons.auto_stories_outlined,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.library()),
-        ),
-      ),
-      _buildFeatureCard(
-        context,
-        context.loc.features_shortcuts,
-        Icons.add_to_home_screen_outlined,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.shortcuts()),
-        ),
-      ),
-      _buildFeatureCard(
-        context,
-        context.loc.features_local_data,
-        Icons.phone_android_outlined,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => FeatureRoutes.localData()),
-        ),
+        Icons.local_library_outlined,
+        FeatureRoutes.library,
       ),
     ];
-    return Column(
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth < 310 || scale > 1.4) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  features[0],
-                  const SizedBox(height: 12),
-                  features[1],
-                ],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: features[0]),
-                const SizedBox(width: 12),
-                Expanded(child: features[1]),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        ...features.skip(2),
-      ],
-    );
-  }
-
-  Widget _buildFeatureCard(
-    BuildContext context,
-    String title,
-    IconData icon,
-    VoidCallback onTap,
-  ) {
-    final theme = context.ramadanTheme;
-    final featured =
-        icon == Icons.menu_book_rounded || icon == Icons.touch_app_rounded;
-    if (!featured) {
-      return ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        minTileHeight: 64,
-        leading: Icon(icon, color: theme.primary, size: 24),
-        title: Text(title, style: context.textTheme.titleMedium),
-        trailing: Icon(
-          Icons.chevron_right,
-          textDirection: Directionality.of(context),
-          color: theme.textDim,
-          size: 20,
-        ),
-        onTap: onTap,
-      );
-    }
-    return Material(
-      color: theme.cardSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.borderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: theme.primary, size: 28),
-              const SizedBox(height: 16),
-              Text(title, style: context.textTheme.titleMedium),
-            ],
-          ),
-        ),
+    return SakinaCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var i = 0; i < tools.length; i++) ...[
+            SakinaSettingsTile(
+              leading: SakinaIconChip(tools[i].$2),
+              title: Text(
+                tools[i].$1,
+                style: context.textTheme.titleMedium,
+              ),
+              trailing: Icon(
+                Icons.chevron_right,
+                textDirection: Directionality.of(context),
+                color: context.ramadanTheme.textDim,
+                size: 20,
+              ),
+              onTap: () => _openAndRefresh(tools[i].$3()),
+            ),
+            if (i < tools.length - 1)
+              Divider(
+                height: 1,
+                indent: 64,
+                endIndent: 16,
+                color: context.ramadanTheme.borderColor,
+              ),
+          ],
+        ],
       ),
     );
   }

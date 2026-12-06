@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
@@ -161,7 +162,7 @@ void main() {
                   locale: Locale(locale),
                   supportedLocales: AppLocalizations.supportedLocales,
                   localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
+                      appLocalizationsDelegates,
                   theme: dark
                       ? AppTheme.getDarkTheme(Locale(locale))
                       : AppTheme.getLightTheme(Locale(locale)),

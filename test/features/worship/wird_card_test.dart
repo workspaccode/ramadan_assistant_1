@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
@@ -51,7 +53,7 @@ void main() {
             MaterialApp(
               locale: Locale(locale),
               supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               theme: dark
                   ? AppTheme.getDarkTheme(Locale(locale))
                   : AppTheme.getLightTheme(Locale(locale)),
@@ -76,9 +78,9 @@ void main() {
           expect(tester.takeException(), isNull);
 
           // Ten numbered cells from 242 and the khatma at page 241 (40%).
-          expect(find.text('242'), findsOneWidget);
-          expect(find.text('251'), findsOneWidget);
-          expect(find.text('40%'), findsOneWidget);
+          expect(find.text(localizeDigits('242', locale)), findsOneWidget);
+          expect(find.text(localizeDigits('251', locale)), findsOneWidget);
+          expect(find.text(locale == 'ar' ? '٤٠٪' : '40%'), findsOneWidget);
 
           final confirm = find.text(copy['worship_confirm_reading']!);
           await tester.ensureVisible(confirm);
@@ -91,7 +93,7 @@ void main() {
           final saved = await tester.runAsync(repository.load);
           expect(saved!.completion?.pages, 10);
           // After confirming, the khatma reaches page 251 (42%).
-          expect(find.text('42%'), findsOneWidget);
+          expect(find.text(locale == 'ar' ? '٤٢٪' : '42%'), findsOneWidget);
 
           if (locale == 'ar' &&
               scale == 1 &&

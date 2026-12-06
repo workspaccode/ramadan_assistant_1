@@ -8,6 +8,9 @@ import 'ramadan_theme_extension.dart';
 class AppTheme {
   AppTheme._();
 
+  /// Glyphs Cairo lacks, such as the honorific ﷺ, come from Amiri Quran.
+  static const fontFallback = [AppTextStyles.fontAmiriQuran];
+
   // ─── iOS System Colors ────────────────────────────────────────
   static const Color iosSystemGreen = Color(0xFF34C759);
   static const Color iosSystemRed = Color(0xFFFF3B30);
@@ -40,17 +43,17 @@ class AppTheme {
 
   static const _darkMidnight = RamadanThemeExtension(
     primary: Color(0xFFC0C0C0),
-    secondary: Color(0xFF001F3F),
+    secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
     background2: Color(0xFF1C1C1E),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFFC0C0C0),
+    success: Color(0xFFC0C0C0),
+    error: Color(0xFFFF938A),
+    warning: Color(0xFFEAB678),
+    info: Color(0xFFA2C7D8),
+    accent: Color(0xFFFFD85A),
     textPrimary: Colors.white,
     textSecondary: Color(0xFFB2BDB4),
     textDim: Color(0xFF969F99),
@@ -58,17 +61,17 @@ class AppTheme {
 
   static const _darkDesert = RamadanThemeExtension(
     primary: Color(0xFFC2B280),
-    secondary: Color(0xFF800000),
+    secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
     background2: Color(0xFF1C1C1E),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFFC2B280),
+    success: Color(0xFFC2B280),
+    error: Color(0xFFFF938A),
+    warning: Color(0xFFEAB678),
+    info: Color(0xFFA2C7D8),
+    accent: Color(0xFFFFD85A),
     textPrimary: Colors.white,
     textSecondary: Color(0xFFB2BDB4),
     textDim: Color(0xFF969F99),
@@ -76,17 +79,17 @@ class AppTheme {
 
   static const _darkOcean = RamadanThemeExtension(
     primary: Color(0xFF2EC4B6),
-    secondary: Color(0xFF0D4F6B),
+    secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
     background2: Color(0xFF1C1C1E),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFF2EC4B6),
+    success: Color(0xFF2EC4B6),
+    error: Color(0xFFFF938A),
+    warning: Color(0xFFEAB678),
+    info: Color(0xFFA2C7D8),
+    accent: Color(0xFFFFD85A),
     textPrimary: Colors.white,
     textSecondary: Color(0xFFB2BDB4),
     textDim: Color(0xFF969F99),
@@ -114,56 +117,56 @@ class AppTheme {
 
   static const _lightMidnight = RamadanThemeExtension(
     primary: Color(0xFF001F3F),
-    secondary: Color(0xFFC0C0C0),
+    secondary: Color(0xFF806016),
     background: Color(0xFFF2F2F7),
-    background2: Color(0xFFFFFFFF),
+    background2: Color(0xFFE6E9EC),
     cardSurface: Color(0xFFFFFFFF),
     glassSurface: Color(0x1A000000),
     borderColor: Color(0xFFE5E5EA),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFF001F3F),
+    success: Color(0xFF001F3F),
+    error: Color(0xFFB83B36),
+    warning: Color(0xFFAA6226),
+    info: Color(0xFF386D86),
+    accent: Color(0xFFFFD85A),
     textPrimary: Color(0xFF1C1C1E),
     textSecondary: Color(0xFF59645C),
-    textDim: Color(0xFF637167),
+    textDim: Color(0xFF5C6A60),
   );
 
   static const _lightDesert = RamadanThemeExtension(
     primary: Color(0xFF800000),
-    secondary: Color(0xFFC2B280),
+    secondary: Color(0xFF806016),
     background: Color(0xFFF2F2F7),
-    background2: Color(0xFFFFFFFF),
+    background2: Color(0xFFF2E6E6),
     cardSurface: Color(0xFFFFFFFF),
     glassSurface: Color(0x1A000000),
     borderColor: Color(0xFFE5E5EA),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFF800000),
+    success: Color(0xFF800000),
+    error: Color(0xFFB83B36),
+    warning: Color(0xFFAA6226),
+    info: Color(0xFF386D86),
+    accent: Color(0xFFFFD85A),
     textPrimary: Color(0xFF1C1C1E),
     textSecondary: Color(0xFF59645C),
-    textDim: Color(0xFF637167),
+    textDim: Color(0xFF5C6A60),
   );
 
   static const _lightOcean = RamadanThemeExtension(
     primary: Color(0xFF0D4F6B),
-    secondary: Color(0xFF2EC4B6),
+    secondary: Color(0xFF806016),
     background: Color(0xFFF2F2F7),
-    background2: Color(0xFFFFFFFF),
+    background2: Color(0xFFE7EDF0),
     cardSurface: Color(0xFFFFFFFF),
     glassSurface: Color(0x1A000000),
     borderColor: Color(0xFFE5E5EA),
-    success: Color(0xFF34C759),
-    error: Color(0xFFFF3B30),
-    warning: Color(0xFFFF9500),
-    info: Color(0xFF007AFF),
-    accent: Color(0xFF0D4F6B),
+    success: Color(0xFF0D4F6B),
+    error: Color(0xFFB83B36),
+    warning: Color(0xFFAA6226),
+    info: Color(0xFF386D86),
+    accent: Color(0xFFFFD85A),
     textPrimary: Color(0xFF1C1C1E),
     textSecondary: Color(0xFF59645C),
-    textDim: Color(0xFF637167),
+    textDim: Color(0xFF5C6A60),
   );
 
   // ─── Palette Info (for Settings UI) ──────────────────────────
@@ -294,14 +297,21 @@ class AppTheme {
       onSecondaryContainer: ext.secondary,
       surface: ext.cardSurface,
       onSurface: ext.textPrimary,
+      // A raised fill that stays visible on dark cards too.
       surfaceContainerHighest: isDarkMode
-          ? const Color(0xFF2C2C2E)
-          : const Color(0xFFE5E5EA),
+          ? Color.alphaBlend(ext.primary.withValues(alpha: .14), ext.cardSurface)
+          : ext.background2,
       error: ext.error,
-      onError: Colors.white,
+      // Dark text on the light dark-mode error red (7.97:1); white there
+      // would be 2.14:1.
+      onError: isDarkMode ? const Color(0xFF3B0907) : Colors.white,
       outline: ext.borderColor,
       outlineVariant: ext.borderColor.withValues(alpha: 0.5),
     );
+
+    // Tinted fills (chips, fields, tracks): background2 is a near-black
+    // sunken tone in dark mode, so raise it instead.
+    final tonal = colorScheme.surfaceContainerHighest;
 
     return ThemeData(
       useMaterial3: true,
@@ -311,6 +321,7 @@ class AppTheme {
       scaffoldBackgroundColor: ext.background,
       cardColor: ext.cardSurface,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       textTheme: textTheme,
       extensions: [ext],
       cupertinoOverrideTheme: getCupertinoTheme(
@@ -350,7 +361,6 @@ class AppTheme {
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.41,
           color: ext.textPrimary,
         ),
         iconTheme: IconThemeData(color: ext.primary, size: 22),
@@ -459,27 +469,43 @@ class AppTheme {
       ),
 
       // ─── Switch ───────────────────────────────────────────────
+      // Off state keeps a visible outline and thumb (M3), so a switch reads
+      // as a control before it is turned on.
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.all(Colors.white),
-        trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return ext.primary;
-          return isDarkMode
-              ? Colors.white.withValues(alpha: 0.15)
-              : const Color(0xFFE9E9EB);
-        }),
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colorScheme.onPrimary
+              : ext.textDim,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? ext.primary
+              : tonal,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : ext.textDim,
+        ),
+        trackOutlineWidth: WidgetStateProperty.all(2),
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: ext.background2,
+        backgroundColor: tonal,
         selectedColor: ext.primary,
         showCheckmark: false,
         side: BorderSide.none,
         shape: const StadiumBorder(),
+        // A selected chip is filled with primary, so its label turns
+        // onPrimary; without this it was primary on primary.
         labelStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 13 * fontSizeMultiplier,
-          color: ext.primary,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.onPrimary
+                : ext.primary,
+          ),
         ),
       ),
 
@@ -515,7 +541,8 @@ class AppTheme {
       // ─── Input ────────────────────────────────────────────────
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: ext.cardSurface,
+        // A tinted field reads as a field on the white canvas.
+        fillColor: tonal,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
@@ -579,13 +606,14 @@ class AppTheme {
       // ─── SnackBar ─────────────────────────────────────────────
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDarkMode
-            ? const Color(0xFF2C2C2E)
-            : const Color(0xFF1C1C1E),
+            ? const Color(0xFF26302A)
+            : HSLColor.fromColor(ext.primary).withLightness(.20).toColor(),
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 14 * fontSizeMultiplier,
           color: Colors.white,
         ),
+        actionTextColor: ext.accent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         behavior: SnackBarBehavior.floating,
       ),
@@ -594,12 +622,8 @@ class AppTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: ext.primary,
         linearMinHeight: 4,
-        linearTrackColor: isDarkMode
-            ? Colors.white.withValues(alpha: 0.1)
-            : const Color(0xFFE5E5EA),
-        circularTrackColor: isDarkMode
-            ? Colors.white.withValues(alpha: 0.1)
-            : const Color(0xFFE5E5EA),
+        linearTrackColor: tonal,
+        circularTrackColor: tonal,
       ),
 
       // ─── FAB ──────────────────────────────────────────────────
@@ -619,14 +643,15 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) return ext.primary;
           return Colors.transparent;
         }),
-        checkColor: WidgetStateProperty.all(Colors.white),
+        checkColor: WidgetStateProperty.all(colorScheme.onPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         side: BorderSide(color: ext.textDim, width: 1.5),
       ),
 
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
-      splashColor: Colors.transparent,
+      // Quiet, but visible: every tap needs feedback.
+      splashFactory: InkRipple.splashFactory,
+      highlightColor: ext.primary.withValues(alpha: isDarkMode ? .10 : .06),
+      splashColor: ext.primary.withValues(alpha: isDarkMode ? .14 : .10),
 
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
@@ -647,52 +672,46 @@ class AppTheme {
     required Color textSecondary,
     double multiplier = 1.0,
   }) {
-    TextStyle make(
-      double size,
-      FontWeight weight,
-      Color color, {
-      double? letterSpacing,
-    }) {
+    // No tracking: Arabic letters join, and Cairo is spaced for Latin.
+    // Cairo lacks ﷺ (U+FDFA); the bundled Amiri Quran font has it.
+    TextStyle make(double size, FontWeight weight, Color color) {
       return TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
         fontSize: size * multiplier,
         fontWeight: weight,
         color: color,
-        letterSpacing: letterSpacing,
       );
     }
 
     return base.copyWith(
-      displayLarge: make(34, FontWeight.w700, textPrimary, letterSpacing: 0.37),
+      displayLarge: make(34, FontWeight.w700, textPrimary),
       displayMedium: make(
         28,
         FontWeight.w700,
         textPrimary,
-        letterSpacing: 0.36,
       ),
-      displaySmall: make(24, FontWeight.w700, textPrimary, letterSpacing: 0.35),
+      displaySmall: make(24, FontWeight.w700, textPrimary),
       headlineLarge: make(
         22,
         FontWeight.w700,
         textPrimary,
-        letterSpacing: 0.35,
       ),
       headlineMedium: make(
         20,
         FontWeight.w600,
         textPrimary,
-        letterSpacing: 0.38,
       ),
       headlineSmall: make(18, FontWeight.w600, textPrimary),
-      titleLarge: make(17, FontWeight.w600, textPrimary, letterSpacing: -0.41),
+      titleLarge: make(17, FontWeight.w600, textPrimary),
       titleMedium: make(15, FontWeight.w600, textPrimary),
       titleSmall: make(13, FontWeight.w600, textPrimary),
-      bodyLarge: make(17, FontWeight.w400, textPrimary, letterSpacing: -0.41),
-      bodyMedium: make(15, FontWeight.w400, textPrimary, letterSpacing: -0.24),
-      bodySmall: make(13, FontWeight.w400, textSecondary, letterSpacing: -0.08),
+      bodyLarge: make(17, FontWeight.w400, textPrimary),
+      bodyMedium: make(15, FontWeight.w400, textPrimary),
+      bodySmall: make(13, FontWeight.w400, textSecondary),
       labelLarge: make(15, FontWeight.w600, textPrimary),
       labelMedium: make(12, FontWeight.w500, textSecondary),
-      labelSmall: make(11, FontWeight.w400, textSecondary, letterSpacing: 0.07),
+      labelSmall: make(11, FontWeight.w400, textSecondary),
     );
   }
 
@@ -721,7 +740,6 @@ class AppTheme {
           fontFamily: fontFamily,
           fontSize: 34 * fontSizeMultiplier,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.37,
           color: textColor,
         ),
         navTitleTextStyle: TextStyle(
@@ -733,7 +751,6 @@ class AppTheme {
         textStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
-          letterSpacing: -0.41,
           color: textColor,
         ),
         actionTextStyle: TextStyle(

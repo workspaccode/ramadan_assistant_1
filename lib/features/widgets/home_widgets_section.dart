@@ -70,7 +70,8 @@ class _HomeWidgetsSectionState extends State<HomeWidgetsSection> {
 
   @override
   Widget build(BuildContext context) {
-    // Widgets exist only on Android; elsewhere the plugin reports nothing.
+    // Widgets exist only on Android; elsewhere the plugin reports nothing,
+    // and the section takes no room at all (its bottom gap included).
     if (_device == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,6 +90,8 @@ class _HomeWidgetsSectionState extends State<HomeWidgetsSection> {
           ),
           const SizedBox(height: 10),
         ],
+        // With the last row's 10, a 24 gap before what follows.
+        const SizedBox(height: 14),
       ],
     );
   }

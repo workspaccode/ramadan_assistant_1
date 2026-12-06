@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../../../core/extensions/context_extensions.dart';
 
 String umrahText(
   BuildContext context,
@@ -17,7 +18,8 @@ String umrahTextFor(
   for (final entry in args.entries) {
     text = text.replaceAll('{${entry.key}}', '${entry.value}');
   }
-  return text;
+  // Digits in the copy and in the arguments alike (الشوط ٤ من ٧).
+  return localizeDigits(text, language);
 }
 
 /// Supplications are quoted in Arabic in every language; only the guidance

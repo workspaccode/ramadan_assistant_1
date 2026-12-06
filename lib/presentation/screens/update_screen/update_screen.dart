@@ -351,13 +351,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 0.1),
+              color: context.primaryColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               size: 64,
-              color: Colors.green,
+              color: context.primaryColor,
             ),
           ),
           const SizedBox(height: 32),
@@ -405,13 +405,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.teal.withValues(alpha: 0.1),
+              color: context.primaryColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.verified_rounded,
               size: 64,
-              color: Colors.teal,
+              color: context.primaryColor,
             ),
           ),
           const SizedBox(height: 32),
@@ -448,13 +448,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.redAccent.withValues(alpha: 0.1),
+              color: context.errorColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.error_outline_rounded,
               size: 64,
-              color: Colors.redAccent,
+              color: context.errorColor,
             ),
           ),
           const SizedBox(height: 32),

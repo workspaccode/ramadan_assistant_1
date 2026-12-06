@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
@@ -62,13 +63,17 @@ void main() {
           for (final prayer in ObligatoryPrayer.values) prayer: 2,
         });
         await repository.addVoluntary(VoluntaryWorship.nightPrayer, 4);
+        await repository.recordPrayer(
+          ObligatoryPrayer.fajr,
+          PrayerStatus.completed,
+        );
         addTearDown(cubit.close);
         addTearDown(database.close);
         await tester.pumpWidget(
           MaterialApp(
             locale: Locale(locale),
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             theme: dark
                 ? AppTheme.getDarkTheme(Locale(locale))
                 : AppTheme.getLightTheme(Locale(locale)),
@@ -87,22 +92,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await captureTab('today');
-        await tester.scrollUntilVisible(
-          find.byType(ChoiceChip).first,
-          120,
-          scrollable: find
-              .descendant(
-                of: find.byType(ListView).first,
-                matching: find.byType(Scrollable),
-              )
-              .first,
+        final segmented = tester.widget<SegmentedButton<PrayerStatus>>(
+          find.byType(SegmentedButton<PrayerStatus>).first,
         );
-        await tester.pumpAndSettle();
-        final chip = tester
-            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-            .firstWhere((chip) => chip.selected);
-        final foreground = chip.labelStyle!.color!.computeLuminance();
-        final background = chip.selectedColor!.computeLuminance();
+        expect(segmented.selected, {PrayerStatus.completed});
+        final selected = {WidgetState.selected};
+        final foreground = segmented.style!.foregroundColor!
+            .resolve(selected)!
+            .computeLuminance();
+        final background = segmented.style!.backgroundColor!
+            .resolve(selected)!
+            .computeLuminance();
         final contrast =
             ((foreground > background ? foreground : background) + .05) /
             ((foreground < background ? foreground : background) + .05);

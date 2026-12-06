@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
+import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 /// One prayer on the day's arc.
 class SunArcPoint {
@@ -66,9 +68,14 @@ class SunArc extends StatelessWidget {
                 onDone: scheme.onPrimary,
                 pending: dark ? scheme.surfaceContainerHighest : scheme.surface,
                 pendingIcon: scheme.onSurfaceVariant,
-                sun: const Color(0xFFF5A623),
+                // Brand gold for the sun; its time label uses the readable
+                // gold text colour (the fill colour is 1.4:1 on white).
+                sun: context.ramadanTheme.accent,
+                sunText: context.ramadanTheme.secondary,
+                onSun: SakinaColors.onGold,
                 dawn: dark ? const Color(0xFF6C8CD5) : const Color(0xFF5B7BC9),
-                night: dark ? const Color(0xFF2B3A67) : const Color(0xFF9DB0E0),
+                // Below the horizon: the palette's own tint, not a blue patch.
+                night: scheme.surfaceContainerHighest,
               ),
               label: text.labelSmall!.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -97,11 +104,13 @@ class _ArcColors {
     required this.pending,
     required this.pendingIcon,
     required this.sun,
+    required this.sunText,
+    required this.onSun,
     required this.dawn,
     required this.night,
   });
   final Color horizon, track, done, onDone, pending, pendingIcon;
-  final Color sun, dawn, night;
+  final Color sun, sunText, onSun, dawn, night;
 
   @override
   bool operator ==(Object other) =>
@@ -111,10 +120,13 @@ class _ArcColors {
       other.done == done &&
       other.pending == pending &&
       other.sun == sun &&
+      other.sunText == sunText &&
+      other.onSun == onSun &&
       other.night == night;
 
   @override
-  int get hashCode => Object.hash(horizon, track, done, pending, sun, night);
+  int get hashCode =>
+      Object.hash(horizon, track, done, pending, sun, sunText, onSun, night);
 }
 
 class _SunArcPainter extends CustomPainter {
@@ -369,7 +381,12 @@ class _SunArcPainter extends CustomPainter {
           fontFamily: icon.fontFamily,
           package: icon.fontPackage,
           fontSize: 15,
-          color: point.done || point.next ? colors.onDone : colors.pendingIcon,
+          // Dark ink on the gold sun (white read at 1.4:1).
+          color: point.done
+              ? colors.onDone
+              : point.next
+              ? colors.onSun
+              : colors.pendingIcon,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -395,7 +412,7 @@ class _SunArcPainter extends CustomPainter {
                 TextSpan(
                   text: '\n${point.timeLabel}',
                   style: label.copyWith(
-                    color: point.next ? colors.sun : null,
+                    color: point.next ? colors.sunText : null,
                     fontWeight: point.next ? FontWeight.w700 : null,
                   ),
                 ),

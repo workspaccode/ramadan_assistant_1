@@ -9,6 +9,7 @@ import 'package:ramadan_assistant/core/di/service_locator.dart';
 import 'package:ramadan_assistant/core/persistence/auto_sync_service.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/services/background_task_service.dart';
 import 'package:alarm/alarm.dart';
 import 'package:ramadan_assistant/core/services/dua_service.dart';
@@ -312,8 +313,7 @@ class MyApp extends StatelessWidget {
                         ? ThemeMode.dark
                         : ThemeMode.light,
                     navigatorKey: NotificationActionHandler.navigatorKey,
-                    localizationsDelegates:
-                        AppLocalizations.localizationsDelegates,
+                    localizationsDelegates: appLocalizationsDelegates,
                     supportedLocales: AppLocalizations.supportedLocales,
                     locale: activeLocale,
                     home: Builder(

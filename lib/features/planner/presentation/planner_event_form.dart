@@ -139,6 +139,40 @@ class _PlannerEventFormState extends State<PlannerEventForm> {
     }
   }
 
+  /// A tappable field shaped like the form's text inputs: label, value and
+  /// a clock, instead of a tall outlined button. One button node for screen
+  /// readers (label and value merged), and the ink sits above the opaque
+  /// fill so the ripple and the focus highlight stay visible.
+  Widget _timeField(String label, String value, VoidCallback onTap) =>
+      MergeSemantics(
+        child: Semantics(
+          button: true,
+          enabled: !_saving,
+          child: Stack(
+            children: [
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: label,
+                  enabled: !_saving,
+                  suffixIcon: const Icon(Icons.schedule_rounded),
+                ),
+                child: Text(context.digits(value)),
+              ),
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: _saving ? null : onTap,
+                    // The theme's input border radius.
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => BlocBuilder<PlannerCubit, PlannerState>(
     builder: (context, state) {
@@ -166,6 +200,17 @@ class _PlannerEventFormState extends State<PlannerEventForm> {
                         controller: _title,
                         enabled: !_saving,
                         maxLength: 160,
+                        // The count appears only near the limit, in the
+                        // locale's digits.
+                        buildCounter:
+                            (
+                              context, {
+                              required currentLength,
+                              required isFocused,
+                              maxLength,
+                            }) => currentLength < 140
+                            ? null
+                            : Text(context.digits('$currentLength/$maxLength')),
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
                           labelText: context.loc.planner_title_label,
@@ -176,28 +221,16 @@ class _PlannerEventFormState extends State<PlannerEventForm> {
                             : null,
                       ),
                       const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: _saving ? null : () => _pickTime(true),
-                        icon: const Icon(Icons.schedule),
-                        label: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(context.loc.planner_start_label),
-                            Text(format.format(_start)),
-                          ],
-                        ),
+                      _timeField(
+                        context.loc.planner_start_label,
+                        format.format(_start),
+                        () => _pickTime(true),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: _saving ? null : () => _pickTime(false),
-                        icon: const Icon(Icons.schedule_outlined),
-                        label: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(context.loc.planner_end_label),
-                            Text(format.format(_end)),
-                          ],
-                        ),
+                      _timeField(
+                        context.loc.planner_end_label,
+                        format.format(_end),
+                        () => _pickTime(false),
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<int>(
@@ -279,7 +312,10 @@ class _PlannerEventFormState extends State<PlannerEventForm> {
                             : null,
                       ),
                       const SizedBox(height: 12),
-                      Text(context.loc.planner_meet_manual_hint),
+                      Text(
+                        context.loc.planner_meet_manual_hint,
+                        style: context.textTheme.bodySmall,
+                      ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _saving

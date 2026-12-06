@@ -165,13 +165,13 @@ class _TasbihViewState extends State<TasbihView> {
                         runSpacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          SakinaBadge(
-                            context.loc.ui_session,
-                            icon: Icons.loop_rounded,
+                          Text(
+                            'target'.tr(),
+                            style: context.textTheme.bodySmall,
                           ),
                           ...[33, 100].map(
                             (target) => ChoiceChip(
-                              label: Text('$target'),
+                              label: Text(context.digits(target)),
                               labelStyle: context.textTheme.labelMedium
                                   ?.copyWith(
                                     color: state.target == target
@@ -186,12 +186,7 @@ class _TasbihViewState extends State<TasbihView> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.loc.ui_selected_dhikr,
-                        style: context.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       Text(
                         state.currentDhikr.tr(),
                         textAlign: TextAlign.center,
@@ -250,17 +245,6 @@ class _TasbihViewState extends State<TasbihView> {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                Text(
-                                                  'tap_to_count'.tr(),
-                                                  style: context
-                                                      .textTheme
-                                                      .bodySmall
-                                                      ?.copyWith(
-                                                        color: const Color(
-                                                          0xFFCCE8DB,
-                                                        ),
-                                                      ),
-                                                ),
                                                 Padding(
                                                   padding:
                                                       const EdgeInsets.symmetric(
@@ -269,7 +253,9 @@ class _TasbihViewState extends State<TasbihView> {
                                                   child: FittedBox(
                                                     fit: BoxFit.scaleDown,
                                                     child: Text(
-                                                      '${state.count}',
+                                                      context.digits(
+                                                        state.count,
+                                                      ),
                                                       style: const TextStyle(
                                                         fontSize: 72,
                                                         fontWeight:
@@ -280,14 +266,12 @@ class _TasbihViewState extends State<TasbihView> {
                                                   ),
                                                 ),
                                                 Text(
-                                                  '${'target'.tr()} ${state.target}',
+                                                  '${'target'.tr()} ${context.digits(state.target)}',
                                                   style: context
                                                       .textTheme
                                                       .bodySmall
                                                       ?.copyWith(
-                                                        color: const Color(
-                                                          0xFFCCE8DB,
-                                                        ),
+                                                        color: SakinaColors.onHeroMuted,
                                                       ),
                                                 ),
                                               ],
@@ -304,19 +288,12 @@ class _TasbihViewState extends State<TasbihView> {
                         },
                       ),
                       const SizedBox(height: 20),
-                      Wrap(
-                        spacing: 24,
-                        runSpacing: 8,
-                        children: [
-                          Text(
-                            '${context.loc.ui_remaining}: ${math.max(0, state.target - state.count)}',
-                            style: context.textTheme.bodySmall,
-                          ),
-                          SakinaBadge(
-                            '${(progress * 100).round()}%',
-                            gold: true,
-                          ),
-                        ],
+                      Text(
+                        '${context.loc.ui_remaining}: ${context.digits(math.max(0, state.target - state.count))}  ·  ${context.percent(progress)}',
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: context.ramadanTheme.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -481,7 +458,7 @@ class _TasbihViewState extends State<TasbihView> {
             children: [
               Text(title, style: context.textTheme.bodySmall),
               const SizedBox(height: 4),
-              Text('$value', style: context.textTheme.headlineLarge),
+              Text(context.digits(value), style: context.textTheme.headlineLarge),
             ],
           ),
         ),
