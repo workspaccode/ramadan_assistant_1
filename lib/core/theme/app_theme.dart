@@ -302,7 +302,9 @@ class AppTheme {
           ? Color.alphaBlend(ext.primary.withValues(alpha: .14), ext.cardSurface)
           : ext.background2,
       error: ext.error,
-      onError: Colors.white,
+      // Dark text on the light dark-mode error red (7.97:1); white there
+      // would be 2.14:1.
+      onError: isDarkMode ? const Color(0xFF3B0907) : Colors.white,
       outline: ext.borderColor,
       outlineVariant: ext.borderColor.withValues(alpha: 0.5),
     );

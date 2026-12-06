@@ -61,9 +61,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             Text(
               context.loc.library_intro,
               // Secondary, like the planner's one-line hint.
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.ramadanTheme.textSecondary,
-              ),
+              style: context.textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
             TextField(

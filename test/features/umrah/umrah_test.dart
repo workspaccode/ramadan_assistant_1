@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
@@ -157,7 +158,7 @@ void main() {
       MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: AppTheme.getLightTheme(const Locale('ar')),
         home: BlocProvider.value(value: cubit, child: const UmrahScreen()),
       ),

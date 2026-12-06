@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/services/personal_alarm_service.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
@@ -34,7 +35,7 @@ class _AlarmPort implements PlannerAlarmPort {
 Widget _app({GlobalKey<NavigatorState>? navigatorKey, String language = 'en',
   double scale = 1, Widget? home}) => MaterialApp(navigatorKey: navigatorKey,
   locale: Locale(language), supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   theme: AppTheme.getLightTheme(Locale(language)),
   builder: (context, child) {
     AppLocalizationsLookup.init(context);

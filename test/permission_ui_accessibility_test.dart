@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/core/theme/ramadan_theme_extension.dart';
 import 'package:ramadan_assistant/core/utils/permission_flow.dart';
@@ -28,7 +29,7 @@ class _Settings extends Cubit<SettingsScreenState>
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('ar'),
   supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   theme: AppTheme.getLightTheme(const Locale('ar')),
   home: Builder(
     builder: (context) {

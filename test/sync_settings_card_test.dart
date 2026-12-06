@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/auto_sync_service.dart';
 import 'package:ramadan_assistant/core/persistence/prefs_sync_endpoint.dart';
 import 'package:ramadan_assistant/core/persistence/sync_gateway.dart';
@@ -13,7 +14,7 @@ import 'auto_sync_service_test.dart' as fakes;
 Widget _app(Widget child, String language) => MaterialApp(
   locale: Locale(language),
   supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   theme: AppTheme.getLightTheme(Locale(language)),
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );

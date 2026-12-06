@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/umrah/domain/umrah_models.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_cubit.dart';
@@ -63,7 +64,7 @@ void main() {
               MaterialApp(
                 locale: Locale(locale),
                 supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: appLocalizationsDelegates,
                 theme: dark
                     ? AppTheme.getDarkTheme(Locale(locale))
                     : AppTheme.getLightTheme(Locale(locale)),

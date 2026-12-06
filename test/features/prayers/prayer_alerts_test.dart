@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/prayers/prayer_alerts.dart';
 import 'package:ramadan_assistant/features/prayers/prayer_alerts_card.dart';
@@ -106,7 +107,7 @@ void main() {
             MaterialApp(
               locale: Locale(locale),
               supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               theme: AppTheme.getLightTheme(Locale(locale)),
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(
@@ -155,7 +156,7 @@ void main() {
         MaterialApp(
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: AppTheme.getLightTheme(const Locale('en')),
           home: Builder(
             builder: (context) {

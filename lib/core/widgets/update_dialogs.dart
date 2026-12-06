@@ -20,7 +20,7 @@ Future<bool> showUpdateDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.system_update, color: Colors.teal, size: 28),
+            Icon(Icons.system_update, color: context.primaryColor, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -132,9 +132,9 @@ Future<void> showForceUpdateDialog(BuildContext context) async {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.warning_amber_rounded,
-              color: Colors.redAccent,
+              color: context.errorColor,
               size: 28,
             ),
             const SizedBox(width: 12),
@@ -156,7 +156,10 @@ Future<void> showForceUpdateDialog(BuildContext context) async {
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.errorColor,
+              foregroundColor: context.colorScheme.onError,
+            ),
             child: Text('ok'.tr()),
           ),
         ],
@@ -216,7 +219,7 @@ Future<void> showRestartDialog(BuildContext context) async {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.restart_alt, color: Colors.teal, size: 28),
+            Icon(Icons.restart_alt, color: context.primaryColor, size: 28),
             const SizedBox(width: 12),
             Text('restart'.tr()),
           ],
@@ -246,7 +249,7 @@ Future<void> showNoUpdateDialog(BuildContext context) async {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Colors.green, size: 28),
+            Icon(Icons.check_circle, color: context.primaryColor, size: 28),
             const SizedBox(width: 12),
             Text('no_update_found'.tr()),
           ],
@@ -276,7 +279,7 @@ Future<void> showErrorDialog(BuildContext context, String error) async {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 28),
+            Icon(Icons.error_outline, color: context.errorColor, size: 28),
             const SizedBox(width: 12),
             Text('error_occurred'.tr()),
           ],
@@ -306,7 +309,7 @@ Future<void> showUpdateCompleteDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.celebration, color: Colors.amber, size: 28),
+            Icon(Icons.celebration, color: context.ramadanTheme.secondary, size: 28),
             const SizedBox(width: 12),
             Text('update_completed'.tr()),
           ],
