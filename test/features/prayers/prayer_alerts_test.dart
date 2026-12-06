@@ -67,7 +67,6 @@ void main() {
       language: 'ar',
       names: {},
       now: 'حان الآن وقت {name}',
-      soon: '{name} بعد {minutes} دقيقة',
       prayed: 'صلّيت',
       am: 'ص',
       pm: 'م',
@@ -80,6 +79,40 @@ void main() {
     )!;
     expect(back.names[ObligatoryPrayer.asr], 'Asr');
     expect(back.time(DateTime(2026, 1, 1, 12, 0)), '12:00 PM');
+  });
+
+  test('heads-up title agrees with its number in every language', () {
+    PrayerAlertTexts textsIn(String language) => PrayerAlertTexts(
+      language: language,
+      names: const {},
+      now: '',
+      prayed: '',
+      am: '',
+      pm: '',
+    );
+    final ar = textsIn('ar');
+    // 3–10 take the plural, 11 and up the singular.
+    expect(ar.soonTitle('العصر', 10), 'العصر بعد ١٠ دقائق');
+    expect(ar.soonTitle('العصر', 15), 'العصر بعد ١٥ دقيقة');
+    expect(ar.soonTitle('العصر', 30), 'العصر بعد ٣٠ دقيقة');
+    expect(ar.soonTitle('العصر', 1), 'العصر بعد دقيقة');
+    expect(ar.soonTitle('العصر', 2), 'العصر بعد دقيقتين');
+    expect(textsIn('en').soonTitle('Asr', 10), 'Asr in 10 minutes');
+    expect(textsIn('en').soonTitle('Asr', 1), 'Asr in 1 minute');
+    expect(textsIn('ur').soonTitle('عصر', 15), 'عصر 15 منٹ میں');
+    // An unknown language falls back to English rather than throwing.
+    expect(textsIn('xx').soonTitle('Asr', 30), 'Asr in 30 minutes');
+    for (final minutes in PrayerAlerts.earlyChoices.where((m) => m > 0)) {
+      expect(ar.soonTitle('العصر', minutes), isNot(contains('{')));
+    }
+  });
+
+  test('texts saved by an older version still load', () {
+    final old = PrayerAlertTexts.fromJson(
+      '{"language":"ar","names":{"asr":"العصر"},"now":"حان الآن وقت {name}",'
+      '"soon":"{name} بعد {minutes} دقيقة","prayed":"صلّيت","am":"ص","pm":"م"}',
+    )!;
+    expect(old.soonTitle('العصر', 10), 'العصر بعد ١٠ دقائق');
   });
 
   group('PrayerAlertsCard', () {

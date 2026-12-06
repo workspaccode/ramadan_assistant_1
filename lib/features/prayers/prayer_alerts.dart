@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/persistence/document_store.dart';
 import '../../core/persistence/drift_document_store.dart';
 import '../../core/services/prayer_service.dart';
@@ -20,7 +22,6 @@ class PrayerAlertTexts {
     required this.language,
     required this.names,
     required this.now,
-    required this.soon,
     required this.prayed,
     required this.am,
     required this.pm,
@@ -31,9 +32,6 @@ class PrayerAlertTexts {
 
   /// "حان الآن وقت {name}".
   final String now;
-
-  /// "{name} بعد {minutes} دقيقة".
-  final String soon;
   final String prayed;
   final String am, pm;
 
@@ -41,7 +39,6 @@ class PrayerAlertTexts {
     'language': language,
     'names': {for (final e in names.entries) e.key.name: e.value},
     'now': now,
-    'soon': soon,
     'prayed': prayed,
     'am': am,
     'pm': pm,
@@ -58,8 +55,9 @@ class PrayerAlertTexts {
           for (final p in ObligatoryPrayer.values)
             p: names[p.name] as String? ?? p.name,
         },
+        // Texts saved by older versions also carry a 'soon' template; the
+        // heads-up title is now resolved by [soonTitle] instead.
         now: map['now'] as String,
-        soon: map['soon'] as String,
         prayed: map['prayed'] as String,
         am: map['am'] as String,
         pm: map['pm'] as String,
@@ -67,6 +65,19 @@ class PrayerAlertTexts {
     } catch (_) {
       return null;
     }
+  }
+
+  /// The heads-up title, «العصر بعد ١٠ دقائق»: an ICU plural resolved
+  /// here, as a saved template with a `{minutes}` slot cannot agree with
+  /// its number. Needs no BuildContext, so it works in the background task.
+  String soonTitle(String name, int minutes) {
+    final locale = AppLocalizations.supportedLocales.firstWhere(
+      (l) => l.languageCode == language,
+      orElse: () => const Locale('en'),
+    );
+    return digits(
+      lookupAppLocalizations(locale).prayer_alert_soon(minutes, name),
+    );
   }
 
   String time(DateTime t) {
@@ -227,9 +238,7 @@ class PrayerAlerts {
             id: alert.id,
             channelKey: channelKey,
             title: alert.early
-                ? texts.soon
-                      .replaceAll('{name}', name)
-                      .replaceAll('{minutes}', texts.digits('$early'))
+                ? texts.soonTitle(name, early)
                 : texts.now.replaceAll('{name}', name),
             body: texts.time(alert.prayerTime),
             category: NotificationCategory.Reminder,

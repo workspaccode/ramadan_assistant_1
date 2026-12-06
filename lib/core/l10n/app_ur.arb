@@ -554,7 +554,7 @@
   "prayer_alerts_at_time": "وقت پر",
   "prayer_alerts_minutes_before": "{minutes} منٹ پہلے",
   "prayer_alert_now": "{name} کا وقت ہو گیا",
-  "prayer_alert_soon": "{name} {minutes} منٹ میں",
+  "prayer_alert_soon": "{minutes, plural, other{{name} {minutes} منٹ میں}}",
   "prayer_alert_prayed": "نماز پڑھ لی",
   "prayer_alerts_on": "نماز کی یاد دہانیاں فعال ہیں",
   "prayer_alerts_blocked": "پہلے ایپ کو اطلاعات کی اجازت دیں",

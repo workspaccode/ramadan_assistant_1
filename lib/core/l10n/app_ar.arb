@@ -556,7 +556,7 @@
   "prayer_alerts_at_time": "عند الوقت",
   "prayer_alerts_minutes_before": "قبل {minutes} د",
   "prayer_alert_now": "حان الآن وقت {name}",
-  "prayer_alert_soon": "{name} بعد {minutes} دقيقة",
+  "prayer_alert_soon": "{minutes, plural, =1{{name} بعد دقيقة} =2{{name} بعد دقيقتين} few{{name} بعد {minutes} دقائق} other{{name} بعد {minutes} دقيقة}}",
   "prayer_alert_prayed": "صلّيت",
   "prayer_alerts_on": "فُعّلت تنبيهات الصلاة",
   "prayer_alerts_blocked": "اسمح للتطبيق بالإشعارات أولًا",
