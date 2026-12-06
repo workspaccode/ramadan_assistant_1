@@ -74,7 +74,8 @@ class SunArc extends StatelessWidget {
                 sunText: context.ramadanTheme.secondary,
                 onSun: SakinaColors.onGold,
                 dawn: dark ? const Color(0xFF6C8CD5) : const Color(0xFF5B7BC9),
-                night: dark ? const Color(0xFF2B3A67) : const Color(0xFF9DB0E0),
+                // Below the horizon: the palette's own tint, not a blue patch.
+                night: scheme.surfaceContainerHighest,
               ),
               label: text.labelSmall!.copyWith(
                 color: scheme.onSurfaceVariant,

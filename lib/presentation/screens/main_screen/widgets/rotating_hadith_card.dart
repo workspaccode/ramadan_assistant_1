@@ -61,7 +61,7 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.secondary.withValues(alpha: context.isDark ? 0.10 : 0.06),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.secondary.withValues(alpha: 0.16)),
       ),
       child: Column(
@@ -75,10 +75,8 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
               Flexible(
                 child: Text(
                   'daily_hadith'.tr(),
-                  style: TextStyle(
+                  style: context.textTheme.titleMedium?.copyWith(
                     color: theme.primary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
@@ -88,22 +86,17 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
           Text(
             content,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 18,
-              height: 1.6,
+            // Theme style: follows the font-size setting and carries the
+            // fallback font for ﷺ.
+            style: context.textTheme.bodyLarge?.copyWith(
+              height: 1.8,
               fontWeight: lang == 'ar' ? FontWeight.w500 : FontWeight.normal,
-              fontFamily: 'Cairo',
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            hadith.source,
-            style: TextStyle(
-              color: theme.textSecondary,
-              fontSize: 12,
-              fontStyle: FontStyle.italic,
-            ),
+            context.digits(hadith.source),
+            style: context.textTheme.bodySmall,
           ),
         ],
       ),

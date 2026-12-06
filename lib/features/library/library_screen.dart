@@ -49,7 +49,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   (_mediaKind == null ||
                       item.media.any((media) => media.kind == _mediaKind)) &&
                   (_query.isEmpty ||
-                      '${item.title(locale)} ${item.text(locale)} ${item.source}'
+                      '${item.title(locale)} ${item.text(locale)} ${item.source} ${librarySourceLabel(context, item.source)}'
                           .toLowerCase()
                           .contains(_query.toLowerCase())),
             )
@@ -60,7 +60,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           children: [
             Text(
               context.loc.library_intro,
-              style: context.textTheme.bodyMedium,
+              // Secondary, like the planner's one-line hint.
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.ramadanTheme.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -80,55 +83,74 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ChoiceChip(
-                  label: Text(context.loc.ui_all),
-                  labelStyle: _chipStyle(context, _kind == null),
-                  selected: _kind == null,
-                  onSelected: (_) => setState(() => _kind = null),
-                ),
-                ChoiceChip(
-                  label: Text(context.loc.library_companions),
-                  labelStyle: _chipStyle(
-                    context,
-                    _kind == LibraryKind.companion,
-                  ),
-                  selected: _kind == LibraryKind.companion,
-                  onSelected: (_) =>
-                      setState(() => _kind = LibraryKind.companion),
-                ),
-                ChoiceChip(
-                  label: Text(context.loc.library_short_hadith),
-                  labelStyle: _chipStyle(context, _kind == LibraryKind.hadith),
-                  selected: _kind == LibraryKind.hadith,
-                  onSelected: (_) => setState(() => _kind = LibraryKind.hadith),
-                ),
-                FilterChip(
-                  label: Text(context.loc.library_favorites),
-                  labelStyle: _chipStyle(context, _favorites),
-                  avatar: const Icon(Icons.favorite_border_rounded, size: 18),
-                  selected: _favorites,
-                  onSelected: (value) => setState(() => _favorites = value),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final kind in LibraryMediaKind.values)
-                  FilterChip(
-                    label: Text(libraryMediaLabel(context, kind)),
-                    labelStyle: _chipStyle(context, _mediaKind == kind),
-                    selected: _mediaKind == kind,
-                    onSelected: (value) =>
-                        setState(() => _mediaKind = value ? kind : null),
-                  ),
-              ],
+            // One scrolling row of filters (like the adhkar tab) instead of
+            // three wrapped rows: what to read, then how it is presented.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final chip in <Widget>[
+                    ChoiceChip(
+                      label: Text(context.loc.ui_all),
+                      labelStyle: _chipStyle(context, _kind == null),
+                      selected: _kind == null,
+                      onSelected: (_) => setState(() => _kind = null),
+                    ),
+                    ChoiceChip(
+                      label: Text(context.loc.library_companions),
+                      labelStyle: _chipStyle(
+                        context,
+                        _kind == LibraryKind.companion,
+                      ),
+                      selected: _kind == LibraryKind.companion,
+                      onSelected: (_) =>
+                          setState(() => _kind = LibraryKind.companion),
+                    ),
+                    ChoiceChip(
+                      label: Text(context.loc.library_short_hadith),
+                      labelStyle: _chipStyle(
+                        context,
+                        _kind == LibraryKind.hadith,
+                      ),
+                      selected: _kind == LibraryKind.hadith,
+                      onSelected: (_) =>
+                          setState(() => _kind = LibraryKind.hadith),
+                    ),
+                    FilterChip(
+                      label: Text(context.loc.library_favorites),
+                      labelStyle: _chipStyle(context, _favorites),
+                      avatar: Icon(
+                        _favorites
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 18,
+                        color: _favorites
+                            ? context.onPrimaryColor
+                            : context.primaryColor,
+                      ),
+                      selected: _favorites,
+                      onSelected: (value) => setState(() => _favorites = value),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 24,
+                      color: context.ramadanTheme.borderColor,
+                    ),
+                    for (final kind in LibraryMediaKind.values)
+                      FilterChip(
+                        label: Text(libraryMediaLabel(context, kind)),
+                        labelStyle: _chipStyle(context, _mediaKind == kind),
+                        selected: _mediaKind == kind,
+                        onSelected: (value) =>
+                            setState(() => _mediaKind = value ? kind : null),
+                      ),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: chip,
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             const SizedBox(height: 4),
@@ -242,7 +264,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Text(item.source, style: context.textTheme.bodySmall),
+                          Text(
+                            librarySourceLabel(context, item.source),
+                            style: context.textTheme.bodySmall,
+                          ),
                           if (item.media.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Wrap(
@@ -268,6 +293,25 @@ class _LibraryScreenState extends State<LibraryScreen> {
       },
     ),
   );
+}
+
+/// A hadith reference in the reader's language: the collection's name is
+/// translated (the stored source stays as written) and digits follow the
+/// language. Unknown sources, such as ones users add, are only re-digited.
+String librarySourceLabel(BuildContext context, String source) {
+  const names = {
+    'ar': {'Sahih al-Bukhari': 'صحيح البخاري', 'Sahih Muslim': 'صحيح مسلم'},
+    'ur': {'Sahih al-Bukhari': 'صحیح بخاری', 'Sahih Muslim': 'صحیح مسلم'},
+  };
+  var label = source;
+  for (final entry
+      in (names[context.locale.languageCode] ?? const {}).entries) {
+    if (label.startsWith(entry.key)) {
+      label = entry.value + label.substring(entry.key.length);
+      break;
+    }
+  }
+  return context.digits(label);
 }
 
 String libraryMediaLabel(BuildContext context, LibraryMediaKind kind) =>

@@ -128,34 +128,28 @@ class _PlannerViewState extends State<_PlannerView> {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.all(16),
+                // Room under the last card for the floating «add» button.
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 sliver: SliverList.list(
                   children: [
-                    SakinaCard(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.calendar_month_rounded,
-                            color: context.primaryColor,
-                            size: 32,
+                    // The app bar already names the page; keep only the
+                    // privacy note, as a quiet line.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 16,
+                          color: context.ramadanTheme.textSecondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.loc.planner_local_hint,
+                            style: context.textTheme.bodySmall,
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.loc.planner_title,
-                                  style: context.textTheme.titleLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(context.loc.planner_local_hint),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -281,15 +275,12 @@ class _PlannerViewState extends State<_PlannerView> {
                               style: context.textTheme.titleMedium,
                             ),
                             const SizedBox(height: 8),
+                            // The floating «add» button is the one action;
+                            // a second copy here sat right under it.
                             Text(
                               context.loc.planner_empty_body,
                               textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              onPressed: state.busy ? null : _edit,
-                              icon: const Icon(Icons.add),
-                              label: Text(context.loc.planner_add_event),
+                              style: context.textTheme.bodySmall,
                             ),
                           ],
                         ),

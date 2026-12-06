@@ -469,11 +469,15 @@ class _TawafRing extends StatelessWidget {
                 track: context.ramadanTheme.borderColor,
                 marker: context.primaryColor,
                 surface: Theme.of(context).colorScheme.surface,
-                // One gold family that still reads as a graphic (≥ 3:1):
-                // gold text colour on white, the brand gold on dark.
+                // One gold family that still reads as a graphic (≥ 3:1 on
+                // white and against the unfinished laps); brand gold on dark.
                 lap: context.isDark
                     ? context.ramadanTheme.accent
-                    : context.ramadanTheme.secondary,
+                    : Color.lerp(
+                        context.ramadanTheme.secondary,
+                        context.ramadanTheme.accent,
+                        .3,
+                      )!,
               ),
             ),
           ),

@@ -417,8 +417,15 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                             ),
                           ),
                         ),
+                        // The same icon the prayers list uses for it.
                         Icon(
-                          Icons.wb_twilight_rounded,
+                          switch (nextPrayer.name) {
+                            'dhuhr' => Icons.wb_sunny_outlined,
+                            'asr' => Icons.wb_sunny_rounded,
+                            'maghrib' => Icons.nightlight_outlined,
+                            'isha' => Icons.bedtime_outlined,
+                            _ => Icons.wb_twilight_rounded,
+                          },
                           color: theme.accent,
                           size: 24,
                         ),

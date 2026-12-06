@@ -7,7 +7,7 @@ import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 import 'library_cubit.dart';
 import 'library_models.dart';
 import 'library_playback.dart';
-import 'library_screen.dart' show libraryMediaLabel;
+import 'library_screen.dart' show libraryMediaLabel, librarySourceLabel;
 import 'library_video_player.dart';
 
 class LibraryReadingScreen extends StatefulWidget {
@@ -169,7 +169,10 @@ class _LibraryReadingScreenState extends State<LibraryReadingScreen>
               ),
             ),
             const SizedBox(height: 12),
-            Text(item.source, style: context.textTheme.bodySmall),
+            Text(
+              librarySourceLabel(context, item.source),
+              style: context.textTheme.bodySmall,
+            ),
             TextButton.icon(
               onPressed: () => _openLink(item.sourceUrl),
               icon: const Icon(Icons.open_in_new_rounded),

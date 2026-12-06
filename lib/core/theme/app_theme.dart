@@ -8,6 +8,9 @@ import 'ramadan_theme_extension.dart';
 class AppTheme {
   AppTheme._();
 
+  /// Glyphs Cairo lacks, such as the honorific ﷺ, come from Amiri Quran.
+  static const fontFallback = [AppTextStyles.fontAmiriQuran];
+
   // ─── iOS System Colors ────────────────────────────────────────
   static const Color iosSystemGreen = Color(0xFF34C759);
   static const Color iosSystemRed = Color(0xFFFF3B30);
@@ -316,6 +319,7 @@ class AppTheme {
       scaffoldBackgroundColor: ext.background,
       cardColor: ext.cardSurface,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       textTheme: textTheme,
       extensions: [ext],
       cupertinoOverrideTheme: getCupertinoTheme(
@@ -661,9 +665,11 @@ class AppTheme {
     double multiplier = 1.0,
   }) {
     // No tracking: Arabic letters join, and Cairo is spaced for Latin.
+    // Cairo lacks ﷺ (U+FDFA); the bundled Amiri Quran font has it.
     TextStyle make(double size, FontWeight weight, Color color) {
       return TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
         fontSize: size * multiplier,
         fontWeight: weight,
         color: color,
