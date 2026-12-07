@@ -144,14 +144,21 @@ class _TasbihViewState extends State<TasbihView> {
           ),
         ],
       ),
-      bottomNavigationBar: const SakinaBottomBar(selectedIndex: 3),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(context, selectedIndex: 3),
       body: BlocBuilder<TasbihBloc, TasbihState>(
         builder: (context, state) {
           final progress = state.target <= 0
               ? 0.0
               : (state.count / state.target).clamp(0.0, 1.0);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            // Clears the floating tab bar.
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               // The whole card is one big tap target: count without looking.
               GestureDetector(
@@ -677,12 +684,6 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                   ? theme.primary.withValues(alpha: 0.1)
                                   : theme.cardSurface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected
-                                    ? theme.primary
-                                    : theme.borderColor,
-                                width: isSelected ? 2 : 1,
-                              ),
                             ),
                             child: Row(
                               children: [
@@ -754,10 +755,9 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                   ? theme.primary
                                   : theme.cardSurface,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: theme.borderColor),
                             ),
                             child: Text(
-                              '$count',
+                              context.digits('$count'),
                               style: TextStyle(
                                 color: isSelected
                                     ? context.onPrimaryColor
@@ -779,11 +779,6 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                               ? theme.primary.withValues(alpha: 0.1)
                               : theme.cardSurface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _isCustomTarget
-                                ? theme.primary
-                                : theme.borderColor,
-                          ),
                         ),
                         child: Row(
                           children: [

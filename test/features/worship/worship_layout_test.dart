@@ -15,6 +15,7 @@ import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_cubit.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_screen.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_strings.dart';
+import '../../support/real_shadows.dart';
 
 void main() {
   for (final locale in ['ar', 'en', 'ur']) {
@@ -38,6 +39,7 @@ void main() {
         final boundary = GlobalKey();
         Future<void> captureTab(String name) async {
           if (!capture) return;
+          await showRealShadows(tester);
           await tester.runAsync(() async {
             final rendered =
                 boundary.currentContext!.findRenderObject()!
@@ -53,6 +55,7 @@ void main() {
             await file.writeAsBytes(bytes!.buffer.asUint8List());
             image.dispose();
           });
+          await hideRealShadows(tester);
         }
 
         final database = AppDatabase.forTesting(NativeDatabase.memory());

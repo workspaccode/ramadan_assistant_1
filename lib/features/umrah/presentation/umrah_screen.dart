@@ -815,7 +815,7 @@ class _GuideCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SakinaCard(
-    borderColor: highlight ? context.primaryColor : null,
+    highlight: highlight,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -916,9 +916,10 @@ class _BottomAction extends StatelessWidget {
   }
 
   @override
+  // No slab: the gold capsule floats on the page background, like an iOS
+  // bottom toolbar.
   Widget build(BuildContext context) => Material(
-    elevation: 6,
-    color: Theme.of(context).colorScheme.surface,
+    color: Theme.of(context).scaffoldBackgroundColor,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -931,7 +932,7 @@ class _BottomAction extends StatelessWidget {
               button: true,
               label: label,
               child: Material(
-                borderRadius: BorderRadius.circular(24),
+                shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 // Brand gold with dark ink: white on gold read at 2.4:1.
                 child: Ink(

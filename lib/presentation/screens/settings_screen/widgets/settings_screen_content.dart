@@ -348,7 +348,6 @@ class SettingsScreenContent extends StatelessWidget {
             decoration: BoxDecoration(
               color: theme.primary.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.primary.withValues(alpha: 0.2)),
             ),
             child: Text(
               'font_size_preview'.tr(),
@@ -542,7 +541,7 @@ class SettingsScreenContent extends StatelessWidget {
       title: Text(title),
       subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
       // The themed Material switch: its off state has an outline.
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: Switch.adaptive(value: value, onChanged: onChanged),
     );
   }
 

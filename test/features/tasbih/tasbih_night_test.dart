@@ -14,6 +14,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/data/local/database/app_database.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/widgets/tasbih_night_view.dart';
+import '../../support/real_shadows.dart';
 
 void main() {
   testWidgets('night mode: any tap counts, undo takes one back', (
@@ -78,6 +79,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     if (const bool.fromEnvironment('CAPTURE_UI')) {
+      await showRealShadows(tester);
       await tester.runAsync(() async {
         final render =
             boundary.currentContext!.findRenderObject()!
@@ -89,6 +91,7 @@ void main() {
         await file.writeAsBytes(png!.buffer.asUint8List());
         image.dispose();
       });
+      await hideRealShadows(tester);
     }
   });
 }

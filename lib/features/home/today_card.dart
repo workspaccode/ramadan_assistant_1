@@ -470,13 +470,8 @@ class _Tile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.ramadanTheme.cardSurface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: context.ramadanTheme.borderColor),
-    ),
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => SakinaCard(
+    padding: EdgeInsets.zero,
     child: InkWell(
       onTap: onTap,
       child: Padding(

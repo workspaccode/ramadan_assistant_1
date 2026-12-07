@@ -123,7 +123,7 @@ class _PrayerAlertsCardState extends State<PrayerAlertsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SwitchListTile(
+          SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             secondary: Icon(
               Icons.watch_outlined,

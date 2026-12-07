@@ -10,6 +10,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/planner/presentation/planner_screen.dart';
 import 'planner_cubit_test.dart'
     show MemoryPlanner, FakeReminders, FakeCalendar, FakeLinks;
+import '../../support/real_shadows.dart';
 
 Widget app(
   MemoryPlanner repository, {
@@ -174,6 +175,7 @@ void main() {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(const Key('capture')),
       );
+      await showRealShadows(tester);
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -184,10 +186,12 @@ void main() {
         await path.writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
+      await hideRealShadows(tester);
       expect(tester.takeException(), isNull);
       // The add form, as it opens from the floating button.
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
+      await showRealShadows(tester);
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -196,6 +200,7 @@ void main() {
         ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
+      await hideRealShadows(tester);
       expect(tester.takeException(), isNull);
     }
   });

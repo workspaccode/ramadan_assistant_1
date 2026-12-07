@@ -20,6 +20,7 @@ import 'package:ramadan_assistant/features/worship/data/worship_repository.dart'
 import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/widgets/prayer_times_content.dart';
+import '../../support/real_shadows.dart';
 
 /// The prayer screen with the sun arc and «صلّيت» circles, backed by the
 /// real worship store in memory.
@@ -112,6 +113,7 @@ void main() {
           if (locale == 'ar' &&
               scale == 1 &&
               const bool.fromEnvironment('CAPTURE_UI')) {
+            await showRealShadows(tester);
             await tester.runAsync(() async {
               final render =
                   boundary.currentContext!.findRenderObject()!
@@ -127,6 +129,7 @@ void main() {
               await file.writeAsBytes(png!.buffer.asUint8List());
               image.dispose();
             });
+            await hideRealShadows(tester);
           }
 
           // Tapping the row itself still opens the prayer details.

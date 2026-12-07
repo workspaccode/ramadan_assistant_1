@@ -13,6 +13,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/widgets/home_widgets_section.dart';
 import 'package:ramadan_assistant/features/widgets/widget_pin.dart';
 import 'package:tawabti_widgets/tawabti_widgets.dart';
+import '../../support/real_shadows.dart';
 
 /// A phone whose launcher behaves as told.
 class FakePhone implements WidgetPinPort {
@@ -279,6 +280,7 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
+            await showRealShadows(tester);
             await tester.runAsync(() async {
               final render =
                   boundary.currentContext!.findRenderObject()!
@@ -296,6 +298,7 @@ void main() {
               await file.writeAsBytes(png!.buffer.asUint8List());
               image.dispose();
             });
+            await hideRealShadows(tester);
           }
         }
       }

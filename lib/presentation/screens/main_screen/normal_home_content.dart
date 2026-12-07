@@ -264,7 +264,8 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
 
     return Scaffold(
       backgroundColor: context.backgroundColor,
-      bottomNavigationBar: const SakinaBottomBar(),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(context),
       // Keeps scrolled content out from under the status bar.
       body: SafeArea(
         bottom: false,

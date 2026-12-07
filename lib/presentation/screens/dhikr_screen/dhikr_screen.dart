@@ -191,9 +191,16 @@ class _DhikrScreenState extends State<DhikrScreen> {
         title: Text(context.loc.ui_adhkar_library),
         automaticallyImplyLeading: !AppShellScope.contains(context),
       ),
-      bottomNavigationBar: const SakinaBottomBar(selectedIndex: 2),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(context, selectedIndex: 2),
       body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        // Clears the floating tab bar.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         itemCount: dhikrs.length + 1,
         itemBuilder: (context, index) {

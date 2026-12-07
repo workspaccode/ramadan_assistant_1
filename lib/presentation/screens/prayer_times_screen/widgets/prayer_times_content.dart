@@ -344,7 +344,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                         decoration: BoxDecoration(
                           color: theme.cardSurface,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: theme.borderColor),
+                          boxShadow: sakinaCardShadow(context),
                         ),
                         child: Text(
                           dua,
@@ -376,9 +376,9 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.05),
+        color: context.ramadanTheme.cardSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.1)),
+        boxShadow: sakinaCardShadow(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,7 +403,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
       decoration: BoxDecoration(
         color: theme.cardSurface,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: theme.borderColor.withValues(alpha: 0.1)),
+        boxShadow: sakinaCardShadow(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -579,7 +579,13 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        // Clears the floating tab bar.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           // Where and which day, together, above the hero.
           Wrap(

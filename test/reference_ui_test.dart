@@ -26,6 +26,7 @@ import 'package:ramadan_assistant/presentation/screens/settings_screen/widgets/s
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/widgets/prayer_times_content.dart';
 import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
+import 'support/real_shadows.dart';
 
 class _Tasbih extends Cubit<TasbihState> implements TasbihBloc {
   @override
@@ -180,6 +181,7 @@ void main() {
             if (locale == 'ar' &&
                 scale == 1 &&
                 const bool.fromEnvironment('CAPTURE_UI')) {
+              await showRealShadows(tester);
               await tester.runAsync(() async {
                 final render =
                     boundary.currentContext!.findRenderObject()!
@@ -195,6 +197,7 @@ void main() {
                 await file.writeAsBytes(png!.buffer.asUint8List());
                 image.dispose();
               });
+              await hideRealShadows(tester);
             }
             if (page == 'tasbih') {
               await tester.tap(find.text(locale == 'ar' ? '١٢' : '12').first);

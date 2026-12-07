@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/data/models/hadith_presets.dart';
+import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class RotatingHadithCard extends StatefulWidget {
   const RotatingHadithCard({super.key});
@@ -56,13 +57,13 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
         content = hadith.translation;
     }
 
-    return Container(
-      width: double.infinity,
+    // A warm white card: the gold tint over the card surface, not over the
+    // grey page, where it turned muddy.
+    return SakinaCard(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.secondary.withValues(alpha: context.isDark ? 0.10 : 0.06),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.secondary.withValues(alpha: 0.16)),
+      color: Color.alphaBlend(
+        theme.secondary.withValues(alpha: context.isDark ? .08 : .06),
+        theme.cardSurface,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,

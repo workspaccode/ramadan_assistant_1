@@ -102,6 +102,10 @@ class _WorshipScreenState extends State<WorshipScreen>
               TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
+                // Keeps the capsule indicator off the screen edge and
+                // shorter than the tab's touch area.
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                indicatorPadding: const EdgeInsets.symmetric(vertical: 6),
                 tabs: [
                   Tab(text: worshipText(context, 'worship_today')),
                   Tab(text: worshipText(context, 'worship_wird')),
@@ -292,7 +296,8 @@ class _WorshipScreenState extends State<WorshipScreen>
       selectedBackgroundColor: theme.primary,
       selectedForegroundColor: context.onPrimaryColor,
       foregroundColor: theme.primary,
-      side: BorderSide(color: theme.primary.withValues(alpha: .4)),
+      // An iOS segmented control: a tinted track, no outline.
+      backgroundColor: context.colorScheme.surfaceContainerHighest,
       minimumSize: const Size(0, 48),
     );
     return _list([
@@ -951,7 +956,7 @@ class _PlanSheetState extends _EditorState<_PlanSheet> {
             .toList(),
         onChanged: saving ? null : (value) => setState(() => appId = value),
       ),
-      SwitchListTile(
+      SwitchListTile.adaptive(
         contentPadding: EdgeInsets.zero,
         title: Text(worshipText(context, 'worship_overlay')),
         subtitle: Text(worshipText(context, 'worship_overlay_hint')),
@@ -959,14 +964,14 @@ class _PlanSheetState extends _EditorState<_PlanSheet> {
         onChanged: saving ? null : _toggleOverlay,
       ),
       if (overlay)
-        SwitchListTile(
+        SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
           title: Text(worshipText(context, 'worship_overlay_autohide')),
           subtitle: Text(worshipText(context, 'worship_overlay_autohide_hint')),
           value: autoHide,
           onChanged: saving ? null : _toggleAutoHide,
         ),
-      SwitchListTile(
+      SwitchListTile.adaptive(
         contentPadding: EdgeInsets.zero,
         title: Text(worshipText(context, 'worship_reminder')),
         value: reminder != null,

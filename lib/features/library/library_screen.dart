@@ -202,13 +202,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
             for (final item in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Material(
-                  color: context.ramadanTheme.cardSurface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: context.ramadanTheme.borderColor),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                child: SakinaCard(
+                  padding: EdgeInsets.zero,
                   child: InkWell(
                     onTap: () {
                       final cubit = context.read<LibraryCubit>();

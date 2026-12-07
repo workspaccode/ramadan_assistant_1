@@ -222,9 +222,6 @@ class _UpdateScreenState extends State<UpdateScreen> {
             decoration: BoxDecoration(
               color: theme.cardSurface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: theme.borderColor.withValues(alpha: 0.1),
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

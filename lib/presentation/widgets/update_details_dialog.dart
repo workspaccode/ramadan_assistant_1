@@ -45,7 +45,6 @@ class UpdateDetailsDialog extends StatelessWidget {
           // The app's hero surface instead of an unrelated navy.
           color: SakinaColors.hero(context),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.2),
@@ -80,12 +79,7 @@ class UpdateDetailsDialog extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: SakinaColors.gold(context).withValues(alpha: 0.1),
-                      border: Border.all(
-                        color: SakinaColors.gold(
-                          context,
-                        ).withValues(alpha: 0.3),
-                      ),
+                      color: SakinaColors.gold(context).withValues(alpha: 0.14),
                     ),
                     child: Icon(
                       Icons.rocket_launch,
@@ -178,12 +172,8 @@ class UpdateDetailsDialog extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
-                        ),
+                        backgroundColor: Colors.white.withValues(alpha: 0.10),
+                        shape: const StadiumBorder(),
                       ),
                       child: Text(
                         'close_btn'.tr(),
@@ -208,9 +198,7 @@ class UpdateDetailsDialog extends StatelessWidget {
                           backgroundColor: SakinaColors.gold(context),
                           foregroundColor: SakinaColors.onGold,
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                          shape: const StadiumBorder(),
                           elevation: 0,
                         ),
                         child: Text(

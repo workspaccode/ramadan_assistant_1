@@ -17,7 +17,6 @@ Future<bool> showUpdateDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.system_update, color: context.primaryColor, size: 28),
@@ -129,7 +128,6 @@ Future<void> showForceUpdateDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(
@@ -181,7 +179,6 @@ Future<void> showProgressDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -216,7 +213,6 @@ Future<void> showRestartDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.restart_alt, color: context.primaryColor, size: 28),
@@ -246,7 +242,6 @@ Future<void> showNoUpdateDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.check_circle, color: context.primaryColor, size: 28),
@@ -276,7 +271,6 @@ Future<void> showErrorDialog(BuildContext context, String error) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.error_outline, color: context.errorColor, size: 28),
@@ -306,7 +300,6 @@ Future<void> showUpdateCompleteDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.celebration, color: context.ramadanTheme.secondary, size: 28),

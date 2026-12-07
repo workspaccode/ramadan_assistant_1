@@ -28,7 +28,8 @@ class AppTheme {
     secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
     background2: Color(0xFF101411),
-    cardSurface: Color(0xFF151A17),
+    // Raised off the black canvas so a card needs no outline.
+    cardSurface: Color(0xFF1A201C),
     glassSurface: Color(0x1A9CD5AD),
     borderColor: Color(0xFF303C33),
     success: Color(0xFF9CD5AD),
@@ -45,7 +46,7 @@ class AppTheme {
     primary: Color(0xFFC0C0C0),
     secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
-    background2: Color(0xFF1C1C1E),
+    background2: Color(0xFF111113),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
@@ -63,7 +64,7 @@ class AppTheme {
     primary: Color(0xFFC2B280),
     secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
-    background2: Color(0xFF1C1C1E),
+    background2: Color(0xFF111113),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
@@ -81,7 +82,7 @@ class AppTheme {
     primary: Color(0xFF2EC4B6),
     secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
-    background2: Color(0xFF1C1C1E),
+    background2: Color(0xFF111113),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0x1AFFFFFF),
     borderColor: Color(0xFF2C2C2E),
@@ -100,7 +101,9 @@ class AppTheme {
   static const _lightEmerald = RamadanThemeExtension(
     primary: Color(0xFF0B5844),
     secondary: Color(0xFF806016),
-    background: Color(0xFFFFFFFF),
+    // iOS grouped background with a trace of the palette's green: white
+    // cards sit on it without an outline.
+    background: Color(0xFFF1F4F2),
     background2: Color(0xFFE1F4E9),
     cardSurface: Color(0xFFFFFFFF),
     glassSurface: Color(0x1426734D),
@@ -315,6 +318,11 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // iOS behaviour on every device: Cupertino switches (through
+      // Switch.adaptive), bouncing scroll, the chevron back button and the
+      // iOS text-selection controls.
+      platform: TargetPlatform.iOS,
+      adaptations: [_IosSwitchAdaptation(ext.primary)],
       brightness: isDarkMode ? Brightness.dark : Brightness.light,
       primaryColor: ext.primary,
       colorScheme: colorScheme,
@@ -344,8 +352,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: ext.borderColor, width: 0.5),
+          borderRadius: BorderRadius.circular(24),
         ),
       ),
 
@@ -355,7 +362,7 @@ class AppTheme {
         foregroundColor: ext.textPrimary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
@@ -395,10 +402,14 @@ class AppTheme {
       ),
 
       // ─── Bottom Sheet ─────────────────────────────────────────
+      // Grouped background in light, so white cards inside need no outline;
+      // a lifted near-black in dark, below the card tone.
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: ext.background2,
+        backgroundColor: isDarkMode ? ext.background2 : ext.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         showDragHandle: true,
         dragHandleColor: ext.textDim,
@@ -408,7 +419,8 @@ class AppTheme {
       // ─── Dialog ───────────────────────────────────────────────
       dialogTheme: DialogThemeData(
         backgroundColor: ext.cardSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
@@ -424,12 +436,25 @@ class AppTheme {
           foregroundColor: colorScheme.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+          shape: const StadiumBorder(),
           textStyle: TextStyle(
             fontFamily: fontFamily,
             fontSize: 17 * fontSizeMultiplier,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+
+      // ─── Filled Button ────────────────────────────────────────
+      // Capsules, as on iOS.
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: const StadiumBorder(),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 15 * fontSizeMultiplier,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -440,9 +465,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: ext.primary,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          shape: const StadiumBorder(),
           textStyle: TextStyle(
             fontFamily: fontFamily,
             fontSize: 17 * fontSizeMultiplier,
@@ -452,14 +475,16 @@ class AppTheme {
       ),
 
       // ─── Outlined Button ──────────────────────────────────────
+      // No outline: a secondary action is a tinted capsule.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ext.primary,
-          side: BorderSide(color: ext.primary.withValues(alpha: 0.3)),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+          backgroundColor: tonal,
+          disabledBackgroundColor: tonal.withValues(alpha: .5),
+          side: BorderSide.none,
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          shape: const StadiumBorder(),
           textStyle: TextStyle(
             fontFamily: fontFamily,
             fontSize: 15 * fontSizeMultiplier,
@@ -509,11 +534,30 @@ class AppTheme {
         ),
       ),
 
+      // ─── Segmented Button ─────────────────────────────────────
+      // An iOS segmented control: a tinted capsule track with no outline,
+      // the chosen segment filled.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? ext.primary : tonal,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.onPrimary
+                : ext.primary,
+          ),
+        ),
+      ),
+
       // ─── List Tile ────────────────────────────────────────────
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         minVerticalPadding: 12,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
@@ -541,29 +585,40 @@ class AppTheme {
       // ─── Input ────────────────────────────────────────────────
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        // A tinted field reads as a field on the white canvas.
-        fillColor: tonal,
+        // A tinted field reads as a field on a white card. No outline, even
+        // when focused: the fill deepens instead, as in iOS search fields.
+        fillColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.focused)
+              ? Color.alphaBlend(ext.primary.withValues(alpha: .04), tonal)
+              : tonal,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: ext.primary, width: 1),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
         ),
+        // textSecondary, not textDim: textDim on the focused dark fill was
+        // 3.6:1.
         hintStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
           fontWeight: FontWeight.w400,
-          color: ext.textDim,
+          color: ext.textSecondary,
         ),
       ),
 
@@ -571,8 +626,10 @@ class AppTheme {
       tabBarTheme: TabBarThemeData(
         labelColor: ext.primary,
         unselectedLabelColor: ext.textSecondary,
-        indicatorColor: ext.primary,
-        indicatorSize: TabBarIndicatorSize.label,
+        // A tinted capsule behind the chosen tab, not an underline.
+        indicator: ShapeDecoration(color: tonal, shape: const StadiumBorder()),
+        indicatorSize: TabBarIndicatorSize.tab,
+        splashBorderRadius: BorderRadius.circular(100),
         labelStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 13 * fontSizeMultiplier,
@@ -614,7 +671,8 @@ class AppTheme {
           color: Colors.white,
         ),
         actionTextColor: ext.accent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         behavior: SnackBarBehavior.floating,
       ),
 
@@ -631,7 +689,8 @@ class AppTheme {
         backgroundColor: ext.primary,
         foregroundColor: colorScheme.onPrimary,
         elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        highlightElevation: 3,
+        shape: const StadiumBorder(),
       ),
 
       // ─── Icons ────────────────────────────────────────────────
@@ -763,6 +822,31 @@ class AppTheme {
           fontSize: 10 * fontSizeMultiplier,
           color: textColor,
         ),
+      ),
+    );
+  }
+}
+
+// ─── iOS Switch ───────────────────────────────────────────────────
+
+/// Switch.adaptive draws a Cupertino switch here (the theme's platform is
+/// iOS). Flutter drops the Material switch theme for it and turns it iOS
+/// green; this keeps the white thumb and grey off track but turns it the
+/// palette's colour when on.
+class _IosSwitchAdaptation extends Adaptation<SwitchThemeData> {
+  const _IosSwitchAdaptation(this.onColor);
+
+  final Color onColor;
+
+  @override
+  SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) {
+    if (theme.platform != TargetPlatform.iOS &&
+        theme.platform != TargetPlatform.macOS) {
+      return defaultValue;
+    }
+    return SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? onColor : null,
       ),
     );
   }
