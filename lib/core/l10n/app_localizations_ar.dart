@@ -1261,7 +1261,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String worship_today_progress(Object count) {
-    return 'سجّلت إتمام $count من 5 صلوات';
+    return 'صلّيت $count من 5 صلوات';
   }
 
   @override
@@ -1272,7 +1272,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get worship_pending => 'لم تُسجّل';
 
   @override
-  String get worship_completed => 'أتممتها';
+  String get worship_completed => 'تم';
 
   @override
   String get worship_missed => 'فاتتني';

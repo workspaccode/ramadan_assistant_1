@@ -1275,7 +1275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String worship_today_progress(Object count) {
-    return '$count of 5 prayers recorded complete';
+    return 'Prayed $count of 5';
   }
 
   @override
@@ -1286,7 +1286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get worship_pending => 'Not recorded';
 
   @override
-  String get worship_completed => 'Completed';
+  String get worship_completed => 'Done';
 
   @override
   String get worship_missed => 'Missed';
@@ -1766,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get prayer_alert_prayed => 'I prayed';
+  String get prayer_alert_prayed => 'Prayed';
 
   @override
   String get prayer_alerts_on => 'Prayer alerts are on';
