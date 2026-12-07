@@ -3343,8 +3343,8 @@ abstract class AppLocalizations {
   /// No description provided for @prayer_alert_soon.
   ///
   /// In en, this message translates to:
-  /// **'{name} in {minutes} minutes'**
-  String prayer_alert_soon(Object minutes, Object name);
+  /// **'{minutes, plural, =1{{name} in 1 minute} other{{name} in {minutes} minutes}}'**
+  String prayer_alert_soon(int minutes, String name);
 
   /// No description provided for @prayer_alert_prayed.
   ///

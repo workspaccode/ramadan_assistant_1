@@ -15,7 +15,6 @@ PrayerAlertTexts prayerAlertTextsOf(BuildContext context) {
     language: context.locale.languageCode,
     names: {for (final p in ObligatoryPrayer.values) p: p.name.tr()},
     now: loc.prayer_alert_now('{name}'),
-    soon: loc.prayer_alert_soon('{minutes}', '{name}'),
     prayed: loc.prayer_alert_prayed,
     am: loc.prayer_alert_am,
     pm: loc.prayer_alert_pm,

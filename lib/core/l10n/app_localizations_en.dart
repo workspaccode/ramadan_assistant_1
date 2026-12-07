@@ -1761,8 +1761,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prayer_alert_soon(Object minutes, Object name) {
-    return '$name in $minutes minutes';
+  String prayer_alert_soon(int minutes, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$name in $minutes minutes',
+      one: '$name in 1 minute',
+    );
+    return '$_temp0';
   }
 
   @override
