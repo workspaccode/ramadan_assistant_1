@@ -371,9 +371,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                 ),
                 Text(
                   hijriDateLabel(context, today),
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: theme.secondary,
-                  ),
+                  style: context.textTheme.bodySmall,
                 ),
               ],
             ),
@@ -427,7 +425,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                             'isha' => Icons.bedtime_outlined,
                             _ => Icons.wb_twilight_rounded,
                           },
-                          color: theme.accent,
+                          color: SakinaColors.onHeroMuted,
                           size: 24,
                         ),
                       ],
@@ -486,8 +484,9 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                     const SizedBox(height: 12),
                     Text(
                       '${context.loc.ui_remaining}  $timeLeft',
+                      // The progress bar is the hero's one gold element.
                       style: context.textTheme.bodySmall?.copyWith(
-                        color: theme.accent,
+                        color: SakinaColors.onHeroMuted,
                       ),
                     ),
                   ],
@@ -500,8 +499,9 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           return Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: theme.background2,
-              borderRadius: BorderRadius.circular(24),
+              color: theme.cardSurface,
+              borderRadius: BorderRadius.circular(kSakinaCardRadius),
+              boxShadow: sakinaCardShadow(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,8 +544,9 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
         return Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: theme.background2,
-            borderRadius: BorderRadius.circular(24),
+            color: theme.cardSurface,
+            borderRadius: BorderRadius.circular(kSakinaCardRadius),
+            boxShadow: sakinaCardShadow(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -595,7 +596,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
               trailing: Icon(
                 Icons.chevron_right,
                 textDirection: Directionality.of(context),
-                color: context.ramadanTheme.textDim,
+                color: SakinaColors.chevron(context),
                 size: 20,
               ),
               onTap: () => _openAndRefresh(tools[i].$3()),

@@ -57,28 +57,24 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
         content = hadith.translation;
     }
 
-    // A warm white card: the gold tint over the card surface, not over the
-    // grey page, where it turned muddy.
     return SakinaCard(
       padding: const EdgeInsets.all(24),
-      color: Color.alphaBlend(
-        theme.secondary.withValues(alpha: context.isDark ? .08 : .06),
-        theme.cardSurface,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.format_quote_rounded, color: theme.primary, size: 28),
+              Icon(
+                Icons.format_quote_rounded,
+                color: theme.textSecondary,
+                size: 28,
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   'daily_hadith'.tr(),
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: theme.primary,
-                  ),
+                  style: context.textTheme.titleMedium,
                 ),
               ),
             ],
@@ -96,7 +92,12 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
           ),
           const SizedBox(height: 16),
           Text(
-            context.digits(hadith.source),
+            switch (hadith.source) {
+              'Sahih Bukhari & Muslim' =>
+                context.loc.hadith_source_bukhari_muslim,
+              'Sahih Bukhari' => context.loc.hadith_source_bukhari,
+              final other => other,
+            },
             style: context.textTheme.bodySmall,
           ),
         ],

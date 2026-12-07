@@ -424,7 +424,7 @@ class _RoundView extends StatelessWidget {
                 Text(
                   card.subtitle!,
                   style: context.textTheme.titleSmall?.copyWith(
-                    color: context.primaryColor,
+                    color: context.ramadanTheme.textSecondary,
                   ),
                 ),
               const SizedBox(height: 12),
@@ -469,15 +469,8 @@ class _TawafRing extends StatelessWidget {
                 track: context.ramadanTheme.borderColor,
                 marker: context.primaryColor,
                 surface: Theme.of(context).colorScheme.surface,
-                // One gold family that still reads as a graphic (≥ 3:1 on
-                // white and against the unfinished laps); brand gold on dark.
-                lap: context.isDark
-                    ? context.ramadanTheme.accent
-                    : Color.lerp(
-                        context.ramadanTheme.secondary,
-                        context.ramadanTheme.accent,
-                        .3,
-                      )!,
+                // Progress takes the one tint, like every other progress.
+                lap: context.primaryColor,
               ),
             ),
           ),
@@ -823,7 +816,7 @@ class _GuideCardView extends StatelessWidget {
           Text(
             card.subtitle!,
             style: context.textTheme.labelLarge?.copyWith(
-              color: context.primaryColor,
+              color: context.ramadanTheme.textSecondary,
             ),
           ),
         if (showHeading)
@@ -934,10 +927,11 @@ class _BottomAction extends StatelessWidget {
               child: Material(
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
-                // Brand gold with dark ink: white on gold read at 2.4:1.
+                // The screen's one prominent action: the tint, as every
+                // primary button in the app.
                 child: Ink(
                   height: 80,
-                  color: SakinaColors.gold(context),
+                  color: context.primaryColor,
                   child: InkWell(
                     onTap: _press,
                     child: Center(
@@ -946,7 +940,7 @@ class _BottomAction extends StatelessWidget {
                           label,
                           textAlign: TextAlign.center,
                           style: context.textTheme.headlineLarge?.copyWith(
-                            color: SakinaColors.onGold,
+                            color: context.onPrimaryColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

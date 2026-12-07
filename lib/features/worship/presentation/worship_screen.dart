@@ -291,15 +291,8 @@ class _WorshipScreenState extends State<WorshipScreen>
     final snapshot = state.snapshot!;
     final theme = context.ramadanTheme;
     // «Not recorded» is the absence of an answer, so it is shown as no
-    // selection; tapping the chosen answer again clears it.
-    final style = SegmentedButton.styleFrom(
-      selectedBackgroundColor: theme.primary,
-      selectedForegroundColor: context.onPrimaryColor,
-      foregroundColor: theme.primary,
-      // An iOS segmented control: a tinted track, no outline.
-      backgroundColor: context.colorScheme.surfaceContainerHighest,
-      minimumSize: const Size(0, 48),
-    );
+    // selection; tapping the chosen answer again clears it. The control is
+    // a selector, not an action: neutral, so five rows of it stay calm.
     return _list([
       SakinaCard(
         child: Column(
@@ -328,37 +321,56 @@ class _WorshipScreenState extends State<WorshipScreen>
                   spacing: 12,
                   runSpacing: 8,
                   children: [
-                    Text(
-                      worshipText(context, 'worship_${prayer.name}'),
-                      style: context.textTheme.titleMedium,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The state at a glance; the control below carries
+                        // it for screen readers.
+                        ExcludeSemantics(
+                          child: switch (snapshot.status(prayer)) {
+                            PrayerStatus.completed => Icon(
+                              Icons.check_circle_rounded,
+                              color: theme.primary,
+                              size: 22,
+                            ),
+                            PrayerStatus.missed => Icon(
+                              Icons.cancel_outlined,
+                              color: theme.textSecondary,
+                              size: 22,
+                            ),
+                            PrayerStatus.pending => Icon(
+                              Icons.circle_outlined,
+                              color: theme.textSecondary,
+                              size: 22,
+                            ),
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          worshipText(context, 'worship_${prayer.name}'),
+                          style: context.textTheme.titleMedium,
+                        ),
+                      ],
                     ),
-                    SegmentedButton<PrayerStatus>(
-                      style: style,
-                      showSelectedIcon: false,
-                      emptySelectionAllowed: true,
+                    SakinaSegmentedControl<PrayerStatus>(
                       segments: [
                         for (final status in [
                           PrayerStatus.completed,
                           PrayerStatus.missed,
                         ])
-                          ButtonSegment(
-                            value: status,
-                            label: Text(
-                              worshipText(context, 'worship_${status.name}'),
-                            ),
+                          (
+                            status,
+                            worshipText(context, 'worship_${status.name}'),
                           ),
                       ],
-                      selected: {
-                        if (snapshot.status(prayer) != PrayerStatus.pending)
-                          snapshot.status(prayer),
-                      },
-                      onSelectionChanged: state.busy
+                      selected: snapshot.status(prayer) == PrayerStatus.pending
+                          ? null
+                          : snapshot.status(prayer),
+                      onChanged: state.busy
                           ? null
                           : (selected) => widget.cubit.recordPrayer(
                               prayer,
-                              selected.isEmpty
-                                  ? PrayerStatus.pending
-                                  : selected.first,
+                              selected ?? PrayerStatus.pending,
                             ),
                     ),
                   ],
@@ -391,7 +403,7 @@ class _WorshipScreenState extends State<WorshipScreen>
                 Icon(
                   Icons.menu_book_rounded,
                   size: 32,
-                  color: context.primaryColor,
+                  color: context.ramadanTheme.textSecondary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -754,14 +766,17 @@ class _PageCells extends StatelessWidget {
             height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              // Tonal either way: these are page numbers, not buttons.
-              color: primary.withValues(alpha: done ? .18 : .08),
+              // Not buttons: a read page is filled with the tint (done, like
+              // a counted bead), the rest sit on the neutral fill.
+              color: done ? primary : SakinaColors.fill(context),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               context.digits(((start - 1 + i) % 604) + 1),
               style: context.textTheme.labelSmall?.copyWith(
-                color: primary,
+                color: done
+                    ? context.onPrimaryColor
+                    : context.ramadanTheme.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -799,9 +814,7 @@ class _KhatmaCard extends StatelessWidget {
               ),
               Text(
                 context.percent(fraction),
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: context.primaryColor,
-                ),
+                style: context.textTheme.titleSmall,
               ),
             ],
           ),

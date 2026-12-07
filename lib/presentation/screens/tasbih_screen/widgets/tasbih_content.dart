@@ -179,12 +179,6 @@ class _TasbihViewState extends State<TasbihView> {
                           ...[33, 100].map(
                             (target) => ChoiceChip(
                               label: Text(context.digits(target)),
-                              labelStyle: context.textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: state.target == target
-                                        ? context.onPrimaryColor
-                                        : context.primaryColor,
-                                  ),
                               selected: state.target == target,
                               onSelected: (_) => context.read<TasbihBloc>().add(
                                 ChangeTarget(target),
@@ -227,9 +221,11 @@ class _TasbihViewState extends State<TasbihView> {
                                       painter: TasbihBeadsPainter(
                                         count: state.count,
                                         target: state.target,
-                                        empty: SakinaColors.mint(context),
+                                        empty: SakinaColors.fill(context),
                                         filled: context.primaryColor,
-                                        current: theme.accent,
+                                        // The next bead: the tint, larger;
+                                        // not a second colour.
+                                        current: context.primaryColor,
                                       ),
                                     ),
                                   ),
@@ -345,14 +341,7 @@ class _TasbihViewState extends State<TasbihView> {
                             .take(4)
                             .map(
                               (name) => ChoiceChip(
-                                label: Text(
-                                  name.tr(),
-                                  style: context.textTheme.labelSmall?.copyWith(
-                                    color: state.currentDhikr == name
-                                        ? context.onPrimaryColor
-                                        : context.primaryColor,
-                                  ),
-                                ),
+                                label: Text(name.tr()),
                                 selected: state.currentDhikr == name,
                                 onSelected: (_) => context
                                     .read<TasbihBloc>()
@@ -437,7 +426,6 @@ class _TasbihViewState extends State<TasbihView> {
                         context.loc.ui_completed_sessions,
                         completed,
                         Icons.emoji_events_outlined,
-                        gold: true,
                       ),
                     ],
                   );
@@ -454,9 +442,8 @@ class _TasbihViewState extends State<TasbihView> {
     BuildContext context,
     String title,
     int value,
-    IconData icon, {
-    bool gold = false,
-  }) => SakinaCard(
+    IconData icon,
+  ) => SakinaCard(
     child: Row(
       children: [
         Expanded(
@@ -469,19 +456,7 @@ class _TasbihViewState extends State<TasbihView> {
             ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: gold
-                ? SakinaColors.gold(context).withValues(alpha: .25)
-                : SakinaColors.mint(context),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            icon,
-            color: gold ? context.ramadanTheme.secondary : context.primaryColor,
-          ),
-        ),
+        Icon(icon, color: context.ramadanTheme.textSecondary, size: 28),
       ],
     ),
   );
@@ -694,21 +669,12 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                     children: [
                                       Text(
                                         (d['id'] as String).tr(),
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          color: theme.textPrimary,
-                                          fontFamily: 'Cairo',
-                                        ),
+                                        style: context.textTheme.titleMedium,
                                       ),
                                       if (d['reward'] != null)
                                         Text(
                                           (d['reward'] as String).tr(),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: theme.textSecondary,
-                                            fontStyle: FontStyle.italic,
-                                          ),
+                                          style: context.textTheme.bodySmall,
                                         ),
                                     ],
                                   ),

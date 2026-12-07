@@ -570,5 +570,7 @@
   "notifications_hours_ago": "{count, plural, =1{ایک گھنٹہ پہلے} other{{count} گھنٹے پہلے}}",
   "duration_hours": "{count, plural, =1{1 گھنٹہ} other{{count} گھنٹے}}",
   "duration_minutes": "{count, plural, other{{count} منٹ}}",
-  "dhikr_alt_recitation": "دوسری آواز"
+  "dhikr_alt_recitation": "دوسری آواز",
+  "hadith_source_bukhari_muslim": "صحیح بخاری و مسلم",
+  "hadith_source_bukhari": "صحیح بخاری"
 }

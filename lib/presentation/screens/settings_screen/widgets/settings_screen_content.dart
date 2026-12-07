@@ -68,7 +68,7 @@ class SettingsScreenContent extends StatelessWidget {
                               Icon(
                                 Icons.settings_outlined,
                                 size: 32,
-                                color: context.primaryColor,
+                                color: context.ramadanTheme.textSecondary,
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -171,7 +171,11 @@ class SettingsScreenContent extends StatelessWidget {
     return SakinaSettingsTile(
       title: Text('color_palette'.tr()),
       additionalInfo: Text((state.colorPaletteId ?? 'default').tr()),
-      trailing: const Icon(Icons.chevron_right, size: 14),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
       onTap: () {
         SettingsDialogs.showColorPaletteDialog(
           context,
@@ -198,7 +202,11 @@ class SettingsScreenContent extends StatelessWidget {
         return SakinaSettingsTile(
           title: Text('language'.tr()),
           additionalInfo: Text(langNames[langCode] ?? langCode),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
           onTap: () {
             SettingsDialogs.showLanguageDialog(
               context,
@@ -263,7 +271,7 @@ class SettingsScreenContent extends StatelessWidget {
           trailing: Icon(
             Icons.chevron_right,
             textDirection: Directionality.of(context),
-            color: context.ramadanTheme.textDim,
+            color: SakinaColors.chevron(context),
             size: 20,
           ),
           onTap: () => Navigator.push(
@@ -457,17 +465,29 @@ class SettingsScreenContent extends StatelessWidget {
       children: [
         SakinaSettingsTile(
           title: Text('about_app'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
           onTap: () => _launchURL(context, 'https://tawabti.app/about'),
         ),
         SakinaSettingsTile(
           title: Text('privacy_policy'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
           onTap: () => _launchURL(context, 'https://tawabti.app/privacy'),
         ),
         SakinaSettingsTile(
           title: Text('terms_of_service'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
           onTap: () => _launchURL(context, 'https://tawabti.app/terms'),
         ),
       ],
@@ -561,7 +581,11 @@ class SettingsScreenContent extends StatelessWidget {
     return SakinaSettingsTile(
       title: Text(title),
       additionalInfo: Text(infoText),
-      trailing: const Icon(Icons.chevron_right, size: 14),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
       onTap: () {
         showModalBottomSheet(
           context: context,

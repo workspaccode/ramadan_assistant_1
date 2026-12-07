@@ -267,7 +267,7 @@ class _PlannerViewState extends State<_PlannerView> {
                             Icon(
                               Icons.event_available_outlined,
                               size: 48,
-                              color: context.primaryColor,
+                              color: context.ramadanTheme.textSecondary,
                             ),
                             const SizedBox(height: 16),
                             Text(
@@ -346,7 +346,6 @@ class _EventCard extends StatelessWidget {
               if (event.reminderMinutes != null)
                 SakinaBadge(
                   reminderText(context, event.reminderMinutes),
-                  gold: true,
                   icon: event.ringUntilStopped ? Icons.alarm_rounded : Icons.notifications_outlined,
                 ),
               if (event.ringUntilStopped)

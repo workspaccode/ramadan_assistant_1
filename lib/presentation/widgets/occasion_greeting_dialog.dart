@@ -37,9 +37,7 @@ class OccasionGreetingDialog extends StatelessWidget {
             Text(
               occasion.titleKey.tr(),
               textAlign: TextAlign.center,
-              style: context.textTheme.titleLarge?.copyWith(
-                color: context.primaryColor,
-              ),
+              style: context.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(

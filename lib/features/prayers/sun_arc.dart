@@ -68,10 +68,10 @@ class SunArc extends StatelessWidget {
                 onDone: scheme.onPrimary,
                 pending: dark ? scheme.surfaceContainerHighest : scheme.surface,
                 pendingIcon: scheme.onSurfaceVariant,
-                // Brand gold for the sun; its time label uses the readable
-                // gold text colour (the fill colour is 1.4:1 on white).
+                // Brand gold marks the sun glyph only; its label is plain
+                // text like every other label.
                 sun: context.ramadanTheme.accent,
-                sunText: context.ramadanTheme.secondary,
+                sunText: context.ramadanTheme.textPrimary,
                 onSun: SakinaColors.onGold,
                 dawn: dark ? const Color(0xFF6C8CD5) : const Color(0xFF5B7BC9),
                 // Below the horizon: the palette's own tint, not a blue patch.

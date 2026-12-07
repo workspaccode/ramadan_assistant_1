@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ramadan_assistant/core/l10n/app_localizations.dart';
+import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/core/l10n/arabic_material_localizations.dart';
 import 'package:ramadan_assistant/core/persistence/drift_document_store.dart';
 import 'package:ramadan_assistant/core/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_cubit.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_screen.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_strings.dart';
+import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 import '../../support/real_shadows.dart';
 
 void main() {
@@ -95,17 +97,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await captureTab('today');
-        final segmented = tester.widget<SegmentedButton<PrayerStatus>>(
-          find.byType(SegmentedButton<PrayerStatus>).first,
+        final control = find.byType(SakinaSegmentedControl<PrayerStatus>);
+        final segmented = tester.widget<SakinaSegmentedControl<PrayerStatus>>(
+          control.first,
         );
-        expect(segmented.selected, {PrayerStatus.completed});
-        final selected = {WidgetState.selected};
-        final foreground = segmented.style!.foregroundColor!
-            .resolve(selected)!
-            .computeLuminance();
-        final background = segmented.style!.backgroundColor!
-            .resolve(selected)!
-            .computeLuminance();
+        expect(segmented.selected, PrayerStatus.completed);
+        final element = tester.element(control.first);
+        final foreground = element.ramadanTheme.textPrimary.computeLuminance();
+        final background = SakinaSegmentedControl.thumbColor(
+          element,
+        ).computeLuminance();
         final contrast =
             ((foreground > background ? foreground : background) + .05) /
             ((foreground < background ? foreground : background) + .05);

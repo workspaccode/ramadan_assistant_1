@@ -295,9 +295,10 @@ class _Row extends StatelessWidget {
     // Filled = done or a fixed appointment; a ring = still ahead.
     final dot = switch (entry.kind) {
       _Kind.prayed || _Kind.wirdDone => primary,
-      _Kind.next => theme.accent,
+      // One tint: the next prayer is marked by size and halo, not gold.
+      _Kind.next => primary,
       _Kind.event => theme.info,
-      _Kind.wird => theme.secondary,
+      _Kind.wird => theme.textDim,
       _Kind.prayer => theme.textDim,
     };
     final hollow = entry.kind == _Kind.prayer || entry.kind == _Kind.wird;
@@ -323,7 +324,7 @@ class _Row extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: emphasized
                           ? Border.all(
-                              color: theme.accent.withValues(alpha: .3),
+                              color: primary.withValues(alpha: .25),
                               width: 3,
                               strokeAlign: BorderSide.strokeAlignOutside,
                             )
@@ -350,11 +351,7 @@ class _Row extends StatelessWidget {
                 ),
               ),
               if (entry.kind == _Kind.prayed)
-                _Pill(
-                  text: context.loc.home_prayed,
-                  color: primary,
-                  check: true,
-                )
+                _Pill(text: context.loc.home_prayed, check: true)
               else if (entry.trailingIcon != null)
                 Icon(
                   entry.trailingIcon,
@@ -365,9 +362,6 @@ class _Row extends StatelessWidget {
               else if (entry.trailing != null)
                 _Pill(
                   text: entry.trailing!,
-                  color: entry.kind == _Kind.wirdDone
-                      ? primary
-                      : theme.textSecondary,
                   check: entry.kind == _Kind.wirdDone,
                 ),
               const SizedBox(width: 8),
@@ -386,17 +380,17 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// A status label on the neutral fill; only the check mark takes the tint.
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color, this.check = false});
+  const _Pill({required this.text, this.check = false});
   final String text;
-  final Color color;
   final bool check;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: .12),
+      color: SakinaColors.fill(context),
       borderRadius: BorderRadius.circular(99),
     ),
     child: Row(
@@ -405,13 +399,13 @@ class _Pill extends StatelessWidget {
         Text(
           text,
           style: context.textTheme.labelSmall?.copyWith(
-            color: color,
+            color: context.ramadanTheme.textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
         if (check) ...[
           const SizedBox(width: 3),
-          Icon(Icons.check_rounded, size: 13, color: color),
+          Icon(Icons.check_rounded, size: 13, color: context.primaryColor),
         ],
       ],
     ),

@@ -271,14 +271,12 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.primary.withValues(alpha: 0.1),
+                      color: SakinaColors.fill(context),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       _formatTimeRemaining(prayerInfo['time']),
-                      style: context.textTheme.labelLarge?.copyWith(
-                        color: theme.primary,
-                      ),
+                      style: context.textTheme.labelLarge,
                     ),
                   ),
                 ],
@@ -305,7 +303,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                           prayerName == 'duha'
                               ? Icons.wb_sunny_outlined
                               : Icons.star_rounded,
-                          theme.secondary,
+                          theme.textSecondary,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -317,7 +315,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                             context.locale.languageCode,
                           ).format(prayerInfo['time']),
                           Icons.access_time_filled_rounded,
-                          theme.primary,
+                          theme.textSecondary,
                         ),
                       ),
                     ],
@@ -410,19 +408,17 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
         children: [
           Row(
             children: [
-              Icon(Icons.format_list_numbered_rounded, color: theme.primary),
+              Icon(
+                Icons.format_list_numbered_rounded,
+                color: theme.textSecondary,
+              ),
               const SizedBox(width: 12),
               Text('rakats'.tr(), style: context.textTheme.titleLarge),
             ],
           ),
           const SizedBox(height: 20),
           if (rakats.containsKey('fard'))
-            _buildRakatRow(
-              context,
-              'fard'.tr(),
-              rakats['fard'] as int,
-              theme.primary,
-            ),
+            _buildRakatRow(context, 'fard'.tr(), rakats['fard'] as int),
           if (rakats.containsKey('sunnah')) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
@@ -431,7 +427,6 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
             _buildSunnahRows(
               context: context,
               sunnah: rakats['sunnah'] as Map<String, dynamic>,
-              color: theme.secondary,
             ),
           ],
           if (rakats.containsKey('witr')) ...[
@@ -439,25 +434,16 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Divider(height: 1),
             ),
-            _buildRakatRow(
-              context,
-              'witr'.tr(),
-              rakats['witr'] as int,
-              // Gold text colour: the fill gold is 1.4:1 as text.
-              theme.secondary,
-            ),
+            _buildRakatRow(context, 'witr'.tr(), rakats['witr'] as int),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildRakatRow(
-    BuildContext context,
-    String label,
-    int count,
-    Color color,
-  ) {
+  // An iOS value row: the label, then the value in secondary text. No
+  // coloured chip: fard and sunnah are told apart by their labels.
+  Widget _buildRakatRow(BuildContext context, String label, int count) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -467,15 +453,10 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
             child: Text(label, style: context.textTheme.bodyLarge),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              context.digits('$count ${'rakats'.tr()}'),
-              style: context.textTheme.labelLarge?.copyWith(color: color),
+          Text(
+            context.digits('$count ${'rakats'.tr()}'),
+            style: context.textTheme.bodyLarge?.copyWith(
+              color: context.ramadanTheme.textSecondary,
             ),
           ),
         ],
@@ -486,7 +467,6 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
   Widget _buildSunnahRows({
     required BuildContext context,
     required Map<String, dynamic> sunnah,
-    required Color color,
   }) {
     return Column(
       children: [
@@ -495,19 +475,17 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
             context,
             'before_prayer'.tr(),
             sunnah['before'] as int,
-            color,
           ),
         if (sunnah.containsKey('after'))
           _buildRakatRow(
             context,
             'after_prayer'.tr(),
             sunnah['after'] as int,
-            color,
           ),
         if (sunnah.containsKey('min'))
-          _buildRakatRow(context, 'minimum'.tr(), sunnah['min'] as int, color),
+          _buildRakatRow(context, 'minimum'.tr(), sunnah['min'] as int),
         if (sunnah.containsKey('max'))
-          _buildRakatRow(context, 'maximum'.tr(), sunnah['max'] as int, color),
+          _buildRakatRow(context, 'maximum'.tr(), sunnah['max'] as int),
       ],
     );
   }
@@ -599,7 +577,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                   Icon(
                     Icons.location_on_outlined,
                     size: 18,
-                    color: context.primaryColor,
+                    color: context.ramadanTheme.textSecondary,
                   ),
                   const SizedBox(width: 4),
                   Flexible(
@@ -612,9 +590,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
               ),
               Text(
                 _getLocalizedHijriDate(context),
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: theme.secondary,
-                ),
+                style: context.textTheme.bodySmall,
               ),
             ],
           ),
@@ -666,8 +642,9 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                       _formatDuration(
                         nextPrayerTime.difference(_localCurrentTime),
                       ),
+                      // Gold stays a mark, not text: the countdown is white.
                       style: context.textTheme.headlineMedium?.copyWith(
-                        color: theme.accent,
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -714,10 +691,10 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                   final passed = prayer.time.isBefore(_localCurrentTime);
                   yield Padding(
                     padding: const EdgeInsets.only(bottom: 8),
+                    // No fill on the next prayer: a grey row reads as
+                    // pressed. Weight and the tinted glyph mark it.
                     child: Material(
-                      color: isNext
-                          ? SakinaColors.mint(context)
-                          : Colors.transparent,
+                      color: Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -750,22 +727,27 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                                             color: passed && !isNext
                                                 ? theme.textSecondary
                                                 : null,
+                                            fontWeight: isNext
+                                                ? FontWeight.w700
+                                                : null,
                                           ),
                                     ),
                                     if (isNext)
                                       Text(
                                         'next_prayer'.tr(),
-                                        style: context.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: context.primaryColor,
-                                            ),
+                                        style: context.textTheme.bodySmall,
                                       ),
                                   ],
                                 ),
                               ),
                               Text(
                                 formatter.format(prayer.time),
-                                style: context.textTheme.titleMedium,
+                                style: context.textTheme.titleMedium
+                                    ?.copyWith(
+                                      fontWeight: isNext
+                                          ? FontWeight.w700
+                                          : null,
+                                    ),
                               ),
                               _buildMarked(
                                 (marks) => marks == null
@@ -821,16 +803,14 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
               children: [
                 Icon(
                   Icons.wb_sunny_outlined,
-                  color: context.ramadanTheme.secondary,
+                  color: context.ramadanTheme.textSecondary,
                   size: 20,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'duha'.tr(),
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: context.ramadanTheme.secondary,
-                    ),
+                    style: context.textTheme.bodyMedium,
                   ),
                 ),
                 Text(
@@ -841,7 +821,7 @@ class _PrayerTimesContentState extends State<PrayerTimesContent>
                 Icon(
                   Icons.chevron_right,
                   textDirection: Directionality.of(context),
-                  color: context.ramadanTheme.textDim,
+                  color: SakinaColors.chevron(context),
                   size: 18,
                 ),
               ],

@@ -688,5 +688,9 @@
   "@duration_hours": {"placeholders": {"count": {"type": "int"}}},
   "duration_minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@duration_minutes": {"placeholders": {"count": {"type": "int"}}},
-  "dhikr_alt_recitation": "Another recitation"
+  "dhikr_alt_recitation": "Another recitation",
+  "hadith_source_bukhari_muslim": "Sahih al-Bukhari and Muslim",
+  "hadith_source_bukhari": "Sahih al-Bukhari",
+  "@hadith_source_bukhari_muslim": {"description": "Source line under a hadith narrated by both al-Bukhari and Muslim."},
+  "@hadith_source_bukhari": {"description": "Source line under a hadith narrated by al-Bukhari."}
 }

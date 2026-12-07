@@ -192,7 +192,10 @@ class _DhikrScreenState extends State<DhikrScreen> {
         automaticallyImplyLeading: !AppShellScope.contains(context),
       ),
       extendBody: true,
-      bottomNavigationBar: SakinaBottomBar.standalone(context, selectedIndex: 2),
+      bottomNavigationBar: SakinaBottomBar.standalone(
+        context,
+        selectedIndex: 2,
+      ),
       body: ListView.builder(
         // Clears the floating tab bar.
         padding: EdgeInsets.fromLTRB(
@@ -219,7 +222,11 @@ class _DhikrScreenState extends State<DhikrScreen> {
                         ? null
                         : IconButton(
                             tooltip: 'reset'.tr(),
-                            icon: const Icon(Icons.close_rounded),
+                            icon: Icon(
+                              Icons.cancel_rounded,
+                              color: context.ramadanTheme.textSecondary,
+                              size: 18,
+                            ),
                             onPressed: () {
                               _search.clear();
                               setState(() => _query = '');
@@ -238,11 +245,6 @@ class _DhikrScreenState extends State<DhikrScreen> {
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: ChoiceChip(
                           label: Text(context.loc.ui_all),
-                          labelStyle: context.textTheme.labelMedium?.copyWith(
-                            color: _category == null
-                                ? context.onPrimaryColor
-                                : context.primaryColor,
-                          ),
                           selected: _category == null,
                           onSelected: (_) => setState(() => _category = null),
                         ),
@@ -252,11 +254,6 @@ class _DhikrScreenState extends State<DhikrScreen> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
                             label: Text(_categoryName(category)),
-                            labelStyle: context.textTheme.labelMedium?.copyWith(
-                              color: _category == category
-                                  ? context.onPrimaryColor
-                                  : context.primaryColor,
-                            ),
                             selected: _category == category,
                             onSelected: (_) =>
                                 setState(() => _category = category),
@@ -340,7 +337,7 @@ class _DhikrScreenState extends State<DhikrScreen> {
                             Text(
                               _categoryName(dhikr['category'] ?? 'Dua'),
                               style: context.textTheme.titleSmall?.copyWith(
-                                color: context.ramadanTheme.secondary,
+                                color: context.ramadanTheme.textSecondary,
                               ),
                             ),
                           if (_alternateRecordings.contains(id))

@@ -23,10 +23,16 @@ class SakinaColors {
     context.primaryColor,
   ).withLightness(context.isDark ? 0.16 : 0.20).toColor();
 
-  /// The tinted fill for chips, badges and the selected row: mint in light,
-  /// a raised green tint in dark (where background2 is a sunken near-black).
-  static Color mint(BuildContext context) =>
+  /// The neutral grey fill (Apple's tertiarySystemFill) for badges, tracks
+  /// and the current row. Never tinted: colour is kept for what you can
+  /// press.
+  static Color fill(BuildContext context) =>
       context.colorScheme.surfaceContainerHighest;
+
+  /// A row's disclosure chevron: Apple's tertiary label grey, quieter than
+  /// the text it follows.
+  static Color chevron(BuildContext context) =>
+      context.isDark ? const Color(0xFF48484A) : const Color(0xFFC4C4C7);
 
   /// Brand gold. A fill and a mark on the hero; never text on a light surface.
   static Color gold(BuildContext context) => context.ramadanTheme.accent;
@@ -36,24 +42,6 @@ class SakinaColors {
 
   /// Text and icons on a [gold] fill (9.6:1).
   static const onGold = Color(0xFF3D2E00);
-  static Color tintForeground(
-    BuildContext context,
-    Color preferred,
-    Color tint,
-  ) {
-    final background = Color.alphaBlend(tint, context.ramadanTheme.cardSurface);
-    final foregroundLuminance = preferred.computeLuminance();
-    final backgroundLuminance = background.computeLuminance();
-    final light = foregroundLuminance > backgroundLuminance
-        ? foregroundLuminance
-        : backgroundLuminance;
-    final dark = foregroundLuminance < backgroundLuminance
-        ? foregroundLuminance
-        : backgroundLuminance;
-    return (light + .05) / (dark + .05) >= 4.5
-        ? preferred
-        : context.ramadanTheme.textPrimary;
-  }
 }
 
 /// Corner radius of a card. Rows and fields inside use smaller radii, so
@@ -97,7 +85,7 @@ class SakinaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = highlight
-        ? SakinaColors.mint(context)
+        ? SakinaColors.fill(context)
         : color ?? context.ramadanTheme.cardSurface;
     const shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(kSakinaCardRadius)),
@@ -189,52 +177,34 @@ class SakinaGlass extends StatelessWidget {
   }
 }
 
-/// A tool or row icon: the palette's primary on its tint, one accent family
-/// across the app instead of a colour per feature.
+/// A row or tool icon: the tint glyph alone, no box behind it, in a square
+/// slot so rows line up.
 class SakinaIconChip extends StatelessWidget {
   const SakinaIconChip(this.icon, {super.key, this.size = 36});
   final IconData icon;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    // A rounded square, like the icons in iOS Settings.
-    decoration: BoxDecoration(
-      color: SakinaColors.mint(context),
-      borderRadius: BorderRadius.circular(size * .28),
-    ),
-    child: Icon(icon, color: context.primaryColor, size: size * .56),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: Icon(icon, color: context.primaryColor, size: size * .66),
   );
 }
 
+/// A status label: secondary text on the neutral fill. Status is not a
+/// control, so it never takes the tint.
 class SakinaBadge extends StatelessWidget {
-  const SakinaBadge(this.label, {super.key, this.gold = false, this.icon});
+  const SakinaBadge(this.label, {super.key, this.icon});
   final String label;
-  final bool gold;
   final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final tint = gold
-        ? SakinaColors.gold(
-            context,
-          ).withValues(alpha: context.isDark ? .16 : .30)
-        : SakinaColors.mint(context);
-    final foreground = SakinaColors.tintForeground(
-      context,
-      gold ? context.ramadanTheme.secondary : context.primaryColor,
-      tint,
-    );
+    final foreground = context.ramadanTheme.textSecondary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: gold
-            ? SakinaColors.gold(
-                context,
-              ).withValues(alpha: context.isDark ? .16 : .30)
-            : SakinaColors.mint(context),
+        color: SakinaColors.fill(context),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -266,13 +236,155 @@ class SakinaSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       if (icon != null) ...[
-        Icon(icon, color: context.primaryColor, size: 22),
+        Icon(icon, color: context.ramadanTheme.textSecondary, size: 22),
         const SizedBox(width: 8),
       ],
       Expanded(child: Text(title, style: context.textTheme.titleLarge)),
       ?trailing,
     ],
   );
+}
+
+/// An iOS segmented control: a grey capsule track with a raised thumb (white,
+/// grey in dark) under the chosen segment, label-coloured text and equal
+/// segment widths. Unlike Cupertino's control, nothing need be chosen, and
+/// tapping the chosen segment clears it.
+class SakinaSegmentedControl<T> extends StatelessWidget {
+  const SakinaSegmentedControl({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+  });
+  final List<(T, String)> segments;
+  final T? selected;
+
+  /// Null disables the control.
+  final ValueChanged<T?>? onChanged;
+
+  /// The thumb under the chosen segment.
+  static Color thumbColor(BuildContext context) =>
+      context.isDark ? const Color(0xFF636366) : Colors.white;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    return Opacity(
+      opacity: enabled ? 1 : .5,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: ShapeDecoration(
+          color: SakinaColors.fill(context),
+          shape: const StadiumBorder(),
+        ),
+        // Equal widths: each segment as wide as the widest label.
+        child: IntrinsicWidth(
+          child: Row(
+            children: [
+              for (final (value, label) in segments)
+                Expanded(
+                  child: _SakinaSegment(
+                    label: label,
+                    selected: value == selected,
+                    onTap: enabled
+                        ? () => onChanged!(value == selected ? null : value)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SakinaSegment extends StatelessWidget {
+  const _SakinaSegment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.textTheme.labelLarge?.copyWith(
+      color: context.ramadanTheme.textPrimary,
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      enabled: onTap != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          // 44 inside the 2 inset: a 48 touch target.
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: selected
+                ? SakinaSegmentedControl.thumbColor(context)
+                : Colors.transparent,
+            shape: const StadiumBorder(),
+            shadows: selected && !context.isDark
+                ? const [
+                    BoxShadow(
+                      color: Color(0x1F000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                    BoxShadow(
+                      color: Color(0x0A000000),
+                      blurRadius: 1,
+                      offset: Offset(0, 3),
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // An unseen bold copy holds the width, so choosing a segment
+              // never resizes the control. RichText, so finders and screen
+              // readers see one label.
+              ExcludeSemantics(
+                child: Opacity(
+                  opacity: 0,
+                  child: RichText(
+                    maxLines: 1,
+                    textScaler: MediaQuery.textScalerOf(context),
+                    text: TextSpan(
+                      text: label,
+                      style: DefaultTextStyle.of(context).style
+                          .merge(style)
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: style?.copyWith(
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The root owns tab state; secondary routes can return to any root tab.
@@ -307,7 +419,7 @@ class SakinaSettingsSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
             child: DefaultTextStyle(
-              style: context.textTheme.titleSmall!.copyWith(
+              style: context.textTheme.bodySmall!.copyWith(
                 color: context.ramadanTheme.textSecondary,
               ),
               child: header!,
@@ -461,7 +573,7 @@ class SakinaBottomBar extends StatelessWidget {
               surfaceTintColor: Colors.transparent,
               shadowColor: Colors.transparent,
               elevation: 0,
-              indicatorColor: SakinaColors.mint(context),
+              indicatorColor: SakinaColors.fill(context),
               indicatorShape: const StadiumBorder(),
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               labelTextStyle: WidgetStateProperty.resolveWith(

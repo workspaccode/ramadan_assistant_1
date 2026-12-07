@@ -416,11 +416,6 @@ class _AddMediaSheetState extends State<_AddMediaSheet> {
                 for (final kind in LibraryMediaKind.values)
                   ChoiceChip(
                     label: Text(libraryMediaLabel(context, kind)),
-                    labelStyle: context.textTheme.labelMedium?.copyWith(
-                      color: _kind == kind
-                          ? context.onPrimaryColor
-                          : context.primaryColor,
-                    ),
                     selected: _kind == kind,
                     onSelected: _saving
                         ? null
