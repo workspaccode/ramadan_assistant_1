@@ -307,7 +307,14 @@ class _WorshipScreenState extends State<WorshipScreen>
                       constraints: const BoxConstraints(minHeight: 48),
                       child: ChoiceChip(
                         label: Text(
-                          worshipText(context, 'worship_${status.name}'),
+                          // «صلّيت», the one word the app uses for a prayed
+                          // prayer (home, prayer list, notification, watch).
+                          worshipText(
+                            context,
+                            status == PrayerStatus.completed
+                                ? 'worship_prayed'
+                                : 'worship_${status.name}',
+                          ),
                         ),
                         selected: snapshot.status(prayer) == status,
                         selectedColor: context.primaryColor,

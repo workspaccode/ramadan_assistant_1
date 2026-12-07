@@ -2479,7 +2479,7 @@ abstract class AppLocalizations {
   /// No description provided for @worship_today_progress.
   ///
   /// In en, this message translates to:
-  /// **'{count} of 5 prayers recorded complete'**
+  /// **'Prayed {count} of 5'**
   String worship_today_progress(Object count);
 
   /// No description provided for @worship_manual_hint.
@@ -2497,7 +2497,7 @@ abstract class AppLocalizations {
   /// No description provided for @worship_completed.
   ///
   /// In en, this message translates to:
-  /// **'Completed'**
+  /// **'Done'**
   String get worship_completed;
 
   /// No description provided for @worship_missed.
@@ -3349,7 +3349,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayer_alert_prayed.
   ///
   /// In en, this message translates to:
-  /// **'I prayed'**
+  /// **'Prayed'**
   String get prayer_alert_prayed;
 
   /// No description provided for @prayer_alerts_on.

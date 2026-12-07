@@ -1270,7 +1270,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String worship_today_progress(Object count) {
-    return '5 میں سے $count نمازیں مکمل درج ہیں';
+    return 'ادا شدہ نمازیں: 5 میں سے $count';
   }
 
   @override
@@ -1759,7 +1759,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get prayer_alert_prayed => 'نماز پڑھ لی';
+  String get prayer_alert_prayed => 'ادا کی';
 
   @override
   String get prayer_alerts_on => 'نماز کی یاد دہانیاں فعال ہیں';

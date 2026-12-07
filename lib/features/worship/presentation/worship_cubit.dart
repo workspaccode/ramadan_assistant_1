@@ -205,7 +205,7 @@ class WorshipCubit extends Cubit<WorshipState> {
   Future<bool> completeWird() async {
     final saved = await _change(() async {
       await repository.completeWird(day: state.snapshot?.day);
-    }, notice: 'worship_completed');
+    }, notice: 'worship_wird_recorded');
     if (saved) {
       try {
         await overlays?.hide();
