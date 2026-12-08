@@ -14,6 +14,10 @@ class _TasbihControls extends Cubit<TasbihState> implements TasbihBloc {
   @override
   TasbihLiveSurface? get live => null;
 
+  /// Nothing is saved in these fakes, so every tap is pending.
+  @override
+  int get pendingCount => state.count;
+
   _TasbihControls({bool failed = false})
     : super(
         failed
@@ -162,12 +166,37 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.restart_alt_rounded));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'reset'.tr()));
+      await tester.tap(find.widgetWithText(FilledButton, 'reset'.tr()));
       await tester.pumpAndSettle();
       expect(bloc.events.whereType<ResetCounter>(), hasLength(1));
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('The all-time total includes the count in progress', (
+    tester,
+  ) async {
+    // 104 saved plus 12 being counted: the home screen shows 116 for
+    // today, so the all-time total cannot show less.
+    final bloc = _TasbihControls();
+    await _pumpTasbih(
+      tester,
+      bloc,
+      sessions: Stream.value([
+        TasbihSession(
+          id: 1,
+          dhikrName: 'SubhanAllah',
+          count: 104,
+          targetCount: 100,
+          createdAt: DateTime(2026, 12, 8),
+          completedAt: DateTime(2026, 12, 8),
+        ),
+      ]),
+    );
+    final total = find.text('116');
+    await tester.scrollUntilVisible(total, 200);
+    expect(total, findsOneWidget);
+  });
 
   testWidgets(
     'Save failure retains the count and exposes an accessible retry',

@@ -254,7 +254,14 @@ class HomeWidgetPreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.bg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: c.track),
+          // Lifted off the card by a shadow rather than outlined.
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1F000000),
+              blurRadius: 10,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
         child: DefaultTextStyle.merge(
           maxLines: 1,

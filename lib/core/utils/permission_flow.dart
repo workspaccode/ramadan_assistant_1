@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,19 +61,18 @@ class PermissionFlow {
   }
 
   static Future<bool> _showRationaleDialog(BuildContext context) async {
-    final result = await showCupertinoDialog<bool>(
+    final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => AlertDialog(
         title: Text('permissions_rationale_title'.tr()),
         content: Text('permissions_rationale_body'.tr()),
         actions: [
-          CupertinoDialogAction(
+          TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('skip_for_now'.tr()),
           ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
+          FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text('got_it_continue'.tr()),
           ),

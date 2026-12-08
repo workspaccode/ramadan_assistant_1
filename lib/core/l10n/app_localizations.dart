@@ -3441,6 +3441,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another recitation'**
   String get dhikr_alt_recitation;
+
+  /// Source line under a hadith narrated by both al-Bukhari and Muslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari and Muslim'**
+  String get hadith_source_bukhari_muslim;
+
+  /// Source line under a hadith narrated by al-Bukhari.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari'**
+  String get hadith_source_bukhari;
 }
 
 class _AppLocalizationsDelegate

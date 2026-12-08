@@ -191,9 +191,19 @@ class _DhikrScreenState extends State<DhikrScreen> {
         title: Text(context.loc.ui_adhkar_library),
         automaticallyImplyLeading: !AppShellScope.contains(context),
       ),
-      bottomNavigationBar: const SakinaBottomBar(selectedIndex: 2),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(
+        context,
+        selectedIndex: 2,
+      ),
       body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        // Clears the floating tab bar.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          24 + MediaQuery.paddingOf(context).bottom,
+        ),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         itemCount: dhikrs.length + 1,
         itemBuilder: (context, index) {
@@ -212,7 +222,11 @@ class _DhikrScreenState extends State<DhikrScreen> {
                         ? null
                         : IconButton(
                             tooltip: 'reset'.tr(),
-                            icon: const Icon(Icons.close_rounded),
+                            icon: Icon(
+                              Icons.cancel_rounded,
+                              color: context.ramadanTheme.textSecondary,
+                              size: 18,
+                            ),
                             onPressed: () {
                               _search.clear();
                               setState(() => _query = '');
@@ -231,11 +245,6 @@ class _DhikrScreenState extends State<DhikrScreen> {
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: ChoiceChip(
                           label: Text(context.loc.ui_all),
-                          labelStyle: context.textTheme.labelMedium?.copyWith(
-                            color: _category == null
-                                ? context.onPrimaryColor
-                                : context.primaryColor,
-                          ),
                           selected: _category == null,
                           onSelected: (_) => setState(() => _category = null),
                         ),
@@ -245,11 +254,6 @@ class _DhikrScreenState extends State<DhikrScreen> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: ChoiceChip(
                             label: Text(_categoryName(category)),
-                            labelStyle: context.textTheme.labelMedium?.copyWith(
-                              color: _category == category
-                                  ? context.onPrimaryColor
-                                  : context.primaryColor,
-                            ),
                             selected: _category == category,
                             onSelected: (_) =>
                                 setState(() => _category = category),
@@ -333,7 +337,7 @@ class _DhikrScreenState extends State<DhikrScreen> {
                             Text(
                               _categoryName(dhikr['category'] ?? 'Dua'),
                               style: context.textTheme.titleSmall?.copyWith(
-                                color: context.ramadanTheme.secondary,
+                                color: context.ramadanTheme.textSecondary,
                               ),
                             ),
                           if (_alternateRecordings.contains(id))
@@ -348,9 +352,10 @@ class _DhikrScreenState extends State<DhikrScreen> {
                   Text(
                     text,
                     textAlign: TextAlign.center,
-                    style: context.textTheme.headlineSmall?.copyWith(
+                    // Reading text, same style as the library's.
+                    style: context.textTheme.headlineMedium?.copyWith(
                       height: 1.9,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(height: 20),

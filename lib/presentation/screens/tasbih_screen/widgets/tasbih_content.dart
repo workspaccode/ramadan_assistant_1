@@ -144,14 +144,24 @@ class _TasbihViewState extends State<TasbihView> {
           ),
         ],
       ),
-      bottomNavigationBar: const SakinaBottomBar(selectedIndex: 3),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(
+        context,
+        selectedIndex: 3,
+      ),
       body: BlocBuilder<TasbihBloc, TasbihState>(
         builder: (context, state) {
           final progress = state.target <= 0
               ? 0.0
               : (state.count / state.target).clamp(0.0, 1.0);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            // Clears the floating tab bar.
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               // The whole card is one big tap target: count without looking.
               GestureDetector(
@@ -172,12 +182,6 @@ class _TasbihViewState extends State<TasbihView> {
                           ...[33, 100].map(
                             (target) => ChoiceChip(
                               label: Text(context.digits(target)),
-                              labelStyle: context.textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: state.target == target
-                                        ? context.onPrimaryColor
-                                        : context.primaryColor,
-                                  ),
                               selected: state.target == target,
                               onSelected: (_) => context.read<TasbihBloc>().add(
                                 ChangeTarget(target),
@@ -220,16 +224,21 @@ class _TasbihViewState extends State<TasbihView> {
                                       painter: TasbihBeadsPainter(
                                         count: state.count,
                                         target: state.target,
-                                        empty: SakinaColors.mint(context),
+                                        empty: SakinaColors.fill(context),
                                         filled: context.primaryColor,
-                                        current: theme.accent,
+                                        // The next bead: the tint, larger;
+                                        // not a second colour.
+                                        current: context.primaryColor,
                                       ),
                                     ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.all(22),
+                                    // The tap target, in the neutral fill:
+                                    // the beads around it carry the tint
+                                    // as progress.
                                     child: Material(
-                                      color: SakinaColors.hero(context),
+                                      color: SakinaColors.fill(context),
                                       shape: const CircleBorder(),
                                       clipBehavior: Clip.antiAlias,
                                       child: InkWell(
@@ -256,11 +265,17 @@ class _TasbihViewState extends State<TasbihView> {
                                                       context.digits(
                                                         state.count,
                                                       ),
-                                                      style: const TextStyle(
+                                                      // The one numeral
+                                                      // outside the type
+                                                      // ramp (see the
+                                                      // design rules).
+                                                      style: TextStyle(
                                                         fontSize: 72,
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: Colors.white,
+                                                        color: context
+                                                            .ramadanTheme
+                                                            .textPrimary,
                                                       ),
                                                     ),
                                                   ),
@@ -269,10 +284,7 @@ class _TasbihViewState extends State<TasbihView> {
                                                   '${'target'.tr()} ${context.digits(state.target)}',
                                                   style: context
                                                       .textTheme
-                                                      .bodySmall
-                                                      ?.copyWith(
-                                                        color: SakinaColors.onHeroMuted,
-                                                      ),
+                                                      .bodySmall,
                                                 ),
                                               ],
                                             ),
@@ -301,7 +313,8 @@ class _TasbihViewState extends State<TasbihView> {
                         textAlign: TextAlign.center,
                         style: context.textTheme.bodySmall,
                       ),
-                      if (state.count > 0)
+                      if (state.count > 0) ...[
+                        const SizedBox(height: 12),
                         TextButton.icon(
                           onPressed: () => context.read<TasbihBloc>().add(
                             DecrementCounter(),
@@ -309,6 +322,7 @@ class _TasbihViewState extends State<TasbihView> {
                           icon: const Icon(Icons.undo_rounded, size: 18),
                           label: Text(context.loc.tasbih_undo_one),
                         ),
+                      ],
                       if (state is TasbihSaveFailed) ...[
                         const SizedBox(height: 12),
                         Semantics(
@@ -338,14 +352,7 @@ class _TasbihViewState extends State<TasbihView> {
                             .take(4)
                             .map(
                               (name) => ChoiceChip(
-                                label: Text(
-                                  name.tr(),
-                                  style: context.textTheme.labelSmall?.copyWith(
-                                    color: state.currentDhikr == name
-                                        ? context.onPrimaryColor
-                                        : context.primaryColor,
-                                  ),
-                                ),
+                                label: Text(name.tr()),
                                 selected: state.currentDhikr == name,
                                 onSelected: (_) => context
                                     .read<TasbihBloc>()
@@ -402,10 +409,13 @@ class _TasbihViewState extends State<TasbihView> {
                   }
                   if (!snapshot.hasData) return const LinearProgressIndicator();
                   final sessions = snapshot.data!;
-                  final total = sessions.fold<int>(
-                    0,
-                    (sum, item) => sum + item.count,
-                  );
+                  // History plus the taps not saved yet: the same sum as
+                  // the home screen's «today», so the all-time total is
+                  // never below today's, and a saved set is never added
+                  // twice.
+                  final total =
+                      sessions.fold<int>(0, (sum, item) => sum + item.count) +
+                      context.read<TasbihBloc>().pendingCount;
                   final completed = sessions
                       .where((item) => item.completedAt != null)
                       .length;
@@ -430,7 +440,6 @@ class _TasbihViewState extends State<TasbihView> {
                         context.loc.ui_completed_sessions,
                         completed,
                         Icons.emoji_events_outlined,
-                        gold: true,
                       ),
                     ],
                   );
@@ -443,41 +452,27 @@ class _TasbihViewState extends State<TasbihView> {
     );
   }
 
-  Widget _stat(
-    BuildContext context,
-    String title,
-    int value,
-    IconData icon, {
-    bool gold = false,
-  }) => SakinaCard(
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: context.textTheme.bodySmall),
-              const SizedBox(height: 4),
-              Text(context.digits(value), style: context.textTheme.headlineLarge),
-            ],
-          ),
+  Widget _stat(BuildContext context, String title, int value, IconData icon) =>
+      SakinaCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: context.textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.digits(value),
+                    style: context.textTheme.headlineLarge,
+                  ),
+                ],
+              ),
+            ),
+            Icon(icon, color: context.ramadanTheme.textSecondary, size: 28),
+          ],
         ),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: gold
-                ? SakinaColors.gold(context).withValues(alpha: .25)
-                : SakinaColors.mint(context),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            icon,
-            color: gold ? context.ramadanTheme.secondary : context.primaryColor,
-          ),
-        ),
-      ],
-    ),
-  );
+      );
 
   void _openNight(BuildContext context) {
     final bloc = context.read<TasbihBloc>();
@@ -502,17 +497,19 @@ class _TasbihViewState extends State<TasbihView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
-              'cancel'.tr(),
-              style: TextStyle(color: theme.textSecondary),
-            ),
+            child: Text('cancel'.tr()),
           ),
-          TextButton(
+          // Destructive: a filled capsule in the error colour.
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: context.errorColor,
+              foregroundColor: context.colorScheme.onError,
+            ),
             onPressed: () {
               bloc.add(ResetCounter());
               Navigator.pop(context);
             },
-            child: Text('reset'.tr(), style: TextStyle(color: theme.error)),
+            child: Text('reset'.tr()),
           ),
         ],
       ),
@@ -638,11 +635,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                     Expanded(
                       child: Text(
                         'select_dhikr'.tr(),
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: theme.textPrimary,
-                        ),
+                        style: context.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -673,16 +666,8 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: isSelected
-                                  ? theme.primary.withValues(alpha: 0.1)
-                                  : theme.cardSurface,
+                              color: theme.cardSurface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isSelected
-                                    ? theme.primary
-                                    : theme.borderColor,
-                                width: isSelected ? 2 : 1,
-                              ),
                             ),
                             child: Row(
                               children: [
@@ -693,21 +678,12 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                     children: [
                                       Text(
                                         (d['id'] as String).tr(),
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          color: theme.textPrimary,
-                                          fontFamily: 'Cairo',
-                                        ),
+                                        style: context.textTheme.titleMedium,
                                       ),
                                       if (d['reward'] != null)
                                         Text(
                                           (d['reward'] as String).tr(),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: theme.textSecondary,
-                                            fontStyle: FontStyle.italic,
-                                          ),
+                                          style: context.textTheme.bodySmall,
                                         ),
                                     ],
                                   ),
@@ -715,7 +691,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                 if (isSelected)
                                   Icon(
                                     Icons.check_circle,
-                                    color: theme.primary,
+                                    color: theme.textPrimary,
                                   ),
                               ],
                             ),
@@ -726,11 +702,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                     const SizedBox(height: 32),
                     Text(
                       'select_target'.tr(),
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textPrimary,
-                      ),
+                      style: context.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -754,15 +726,13 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                   ? theme.primary
                                   : theme.cardSurface,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: theme.borderColor),
                             ),
                             child: Text(
-                              '$count',
-                              style: TextStyle(
+                              context.digits('$count'),
+                              style: context.textTheme.labelLarge?.copyWith(
                                 color: isSelected
                                     ? context.onPrimaryColor
                                     : theme.textPrimary,
-                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
@@ -775,23 +745,16 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: _isCustomTarget
-                              ? theme.primary.withValues(alpha: 0.1)
-                              : theme.cardSurface,
+                          color: theme.cardSurface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _isCustomTarget
-                                ? theme.primary
-                                : theme.borderColor,
-                          ),
                         ),
                         child: Row(
                           children: [
                             Icon(
                               Icons.edit,
                               color: _isCustomTarget
-                                  ? theme.primary
-                                  : theme.textDim,
+                                  ? theme.textPrimary
+                                  : theme.textSecondary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -807,10 +770,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                         border: InputBorder.none,
                                         fillColor: Colors.transparent,
                                       ),
-                                      style: TextStyle(
-                                        color: theme.textPrimary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: context.textTheme.bodyLarge,
                                       onChanged: (val) {
                                         final n = int.tryParse(val);
                                         setState(
@@ -820,10 +780,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                     )
                                   : Text(
                                       'custom_target'.tr(),
-                                      style: TextStyle(
-                                        color: theme.textPrimary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: context.textTheme.bodyLarge,
                                     ),
                             ),
                           ],
@@ -847,21 +804,11 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                           );
                           Navigator.pop(context);
                         },
+                  // The theme's capsule and type; only the width is local.
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.primary,
-                    minimumSize: const Size(double.infinity, 56),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    minimumSize: const Size(double.infinity, 52),
                   ),
-                  child: Text(
-                    'start_tasbih'.tr(),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: context.onPrimaryColor,
-                    ),
-                  ),
+                  child: Text('start_tasbih'.tr()),
                 ),
               ),
             ],

@@ -16,6 +16,7 @@ import 'package:ramadan_assistant/features/shortcuts/presentation/shortcuts_scre
 import 'package:ramadan_assistant/presentation/screens/notifications_screen/notifications_screen.dart';
 import 'package:ramadan_assistant/presentation/widgets/occasion_greeting_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/real_shadows.dart';
 
 /// The secondary screens of the design pass (notifications, the occasion
 /// greeting and the shortcuts list) at phone width and at 320 px with large
@@ -147,6 +148,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
             if (capture && locale == 'ar') {
+              await showRealShadows(tester);
               await tester.runAsync(() async {
                 final rendered =
                     boundary.currentContext!.findRenderObject()!
@@ -162,6 +164,7 @@ void main() {
                 await file.writeAsBytes(bytes!.buffer.asUint8List());
                 image.dispose();
               });
+              await hideRealShadows(tester);
             }
           },
         );

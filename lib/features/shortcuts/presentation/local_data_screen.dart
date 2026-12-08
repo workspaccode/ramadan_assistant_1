@@ -94,7 +94,7 @@ class _LocalDataScreenState extends State<LocalDataScreen> {
                     Text(
                       context.digits(snapshot.data!.length),
                       style: context.textTheme.headlineSmall?.copyWith(
-                        color: context.primaryColor,
+                        color: context.ramadanTheme.textPrimary,
                       ),
                     ),
                   ],

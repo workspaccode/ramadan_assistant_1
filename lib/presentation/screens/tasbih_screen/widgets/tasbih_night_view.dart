@@ -9,9 +9,10 @@ import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih
 class TasbihNightView extends StatelessWidget {
   const TasbihNightView({super.key});
 
-  // Dim, yet readable on black: the large count at 4:1, small text at 5:1.
-  static const _dim = Color(0xFF1F7A6B);
-  static const _dimmer = Color(0xFF3B8A7C);
+  // Dim greys, yet readable on black: the large count at 4:1, small text
+  // at 5:1. No hue, as everywhere else.
+  static const _dim = Color(0xFF6D6D71);
+  static const _dimmer = Color(0xFF7D7D82);
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -36,16 +37,18 @@ class TasbihNightView extends StatelessWidget {
                   const Spacer(),
                   ExcludeSemantics(
                     child: Text(
-                      '${state.currentDhikr.tr()} · ${state.target}',
+                      '${state.currentDhikr.tr()} · ${context.digits(state.target)}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _dimmer, fontSize: 16),
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: _dimmer,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   ExcludeSemantics(
                     child: FittedBox(
                       child: Text(
-                        '${state.count}',
+                        context.digits(state.count),
                         style: const TextStyle(
                           color: _dim,
                           fontSize: 150,
@@ -59,7 +62,9 @@ class TasbihNightView extends StatelessWidget {
                     child: Text(
                       context.loc.tasbih_night_hint,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: _dimmer, fontSize: 13),
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: _dimmer,
+                      ),
                     ),
                   ),
                   const Spacer(),

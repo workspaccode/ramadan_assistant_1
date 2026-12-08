@@ -17,20 +17,15 @@ Future<bool> showUpdateDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.system_update, color: context.primaryColor, size: 28),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            Icon(
+              Icons.system_update,
+              color: context.ramadanTheme.textSecondary,
+              size: 28,
             ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(title)),
           ],
         ),
         content: SingleChildScrollView(
@@ -40,21 +35,13 @@ Future<bool> showUpdateDialog(
             children: [
               Text(
                 description,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Theme.of(context).colorScheme.onSurface.withAlpha(179),
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.ramadanTheme.textSecondary,
                 ),
               ),
               if (changelog.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Text(
-                  'ما الجديد:',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
+                Text('ما الجديد:', style: context.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 ...changelog.map(
                   (item) => Padding(
@@ -62,11 +49,11 @@ Future<bool> showUpdateDialog(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('• ', style: TextStyle(fontSize: 14)),
+                        Text('• ', style: context.textTheme.bodyMedium),
                         Expanded(
                           child: Text(
                             item,
-                            style: const TextStyle(fontSize: 13),
+                            style: context.textTheme.bodyMedium,
                           ),
                         ),
                       ],
@@ -90,11 +77,15 @@ Future<bool> showUpdateDialog(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.download, size: 16),
+                      Icon(
+                        Icons.download,
+                        size: 16,
+                        color: context.ramadanTheme.textSecondary,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         '${'size_label'.tr()}: $sizeInMB MB',
-                        style: const TextStyle(fontSize: 12),
+                        style: context.textTheme.labelMedium,
                       ),
                     ],
                   ),
@@ -129,37 +120,22 @@ Future<void> showForceUpdateDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(
               Icons.warning_amber_rounded,
-              color: context.errorColor,
+              color: context.ramadanTheme.textSecondary,
               size: 28,
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'mandatory_update'.tr(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            Expanded(child: Text('mandatory_update'.tr())),
           ],
         ),
-        content: Text(
-          'mandatory_update_desc'.tr(),
-          style: const TextStyle(fontSize: 14),
-        ),
+        content: Text('mandatory_update_desc'.tr()),
         actions: [
+          // Not destructive: the main action keeps the tint.
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            style: FilledButton.styleFrom(
-              backgroundColor: context.errorColor,
-              foregroundColor: context.colorScheme.onError,
-            ),
             child: Text('ok'.tr()),
           ),
         ],
@@ -181,7 +157,6 @@ Future<void> showProgressDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -189,7 +164,7 @@ Future<void> showProgressDialog(
             const SizedBox(height: 8),
             const LinearProgressIndicator(),
             const SizedBox(height: 16),
-            Text(message, style: const TextStyle(fontSize: 14)),
+            Text(message),
           ],
         ),
         actions: onCancel != null
@@ -216,18 +191,18 @@ Future<void> showRestartDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.restart_alt, color: context.primaryColor, size: 28),
+            Icon(
+              Icons.restart_alt,
+              color: context.ramadanTheme.textSecondary,
+              size: 28,
+            ),
             const SizedBox(width: 12),
             Text('restart'.tr()),
           ],
         ),
-        content: Text(
-          'update_downloaded_restart'.tr(),
-          style: const TextStyle(fontSize: 14),
-        ),
+        content: Text('update_downloaded_restart'.tr()),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -246,18 +221,18 @@ Future<void> showNoUpdateDialog(BuildContext context) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.check_circle, color: context.primaryColor, size: 28),
+            Icon(
+              Icons.check_circle,
+              color: context.ramadanTheme.textSecondary,
+              size: 28,
+            ),
             const SizedBox(width: 12),
             Text('no_update_found'.tr()),
           ],
         ),
-        content: Text(
-          'latest_version_msg'.tr(),
-          style: const TextStyle(fontSize: 14),
-        ),
+        content: Text('latest_version_msg'.tr()),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -276,7 +251,6 @@ Future<void> showErrorDialog(BuildContext context, String error) async {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             Icon(Icons.error_outline, color: context.errorColor, size: 28),
@@ -284,7 +258,7 @@ Future<void> showErrorDialog(BuildContext context, String error) async {
             Text('error_occurred'.tr()),
           ],
         ),
-        content: Text(error, style: const TextStyle(fontSize: 14)),
+        content: Text(error),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -306,17 +280,19 @@ Future<void> showUpdateCompleteDialog(
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.celebration, color: context.ramadanTheme.secondary, size: 28),
+            Icon(
+              Icons.celebration,
+              color: context.ramadanTheme.textSecondary,
+              size: 28,
+            ),
             const SizedBox(width: 12),
             Text('update_completed'.tr()),
           ],
         ),
         content: Text(
           'update_complete_msg'.tr(namedArgs: {'title': updateTitle}),
-          style: const TextStyle(fontSize: 14),
         ),
         actions: [
           TextButton(

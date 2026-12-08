@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -18,6 +20,7 @@ import 'package:ramadan_assistant/features/planner/data/document_planner_reposit
 import 'package:ramadan_assistant/features/planner/domain/planner_event.dart';
 import 'package:ramadan_assistant/features/worship/data/worship_repository.dart';
 import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
+import '../../support/real_shadows.dart';
 
 void main() {
   group('HomeDayCubit', () {
@@ -76,6 +79,22 @@ void main() {
 
       await cubit.togglePrayer(ObligatoryPrayer.fajr);
       expect(cubit.state.status(ObligatoryPrayer.fajr), PrayerStatus.pending);
+    });
+
+    test('a set saved elsewhere shows without a reload', () async {
+      final saved = StreamController<int>();
+      final cubit = HomeDayCubit(
+        worship: worship,
+        planner: planner,
+        tasbihToday: (_) async => 0,
+        tasbihWatch: (_) => saved.stream,
+      );
+      addTearDown(cubit.close);
+      addTearDown(saved.close);
+      await cubit.load();
+      saved.add(33);
+      await pumpEventQueue();
+      expect(cubit.state.tasbihSaved, 33);
     });
 
     test('a failed load is reported, not hidden', () async {
@@ -161,8 +180,7 @@ void main() {
                 MaterialApp(
                   locale: Locale(locale),
                   supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates:
-                      appLocalizationsDelegates,
+                  localizationsDelegates: appLocalizationsDelegates,
                   theme: dark
                       ? AppTheme.getDarkTheme(Locale(locale))
                       : AppTheme.getLightTheme(Locale(locale)),
@@ -205,11 +223,12 @@ void main() {
               expect(tester.takeException(), isNull);
               await tester.tap(find.text('asr'.tr()));
               expect(toggled, [ObligatoryPrayer.asr]);
-            await tester.pumpAndSettle();
+              await tester.pumpAndSettle();
 
               if (locale == 'ar' &&
                   scale == 1 &&
                   const bool.fromEnvironment('CAPTURE_UI')) {
+                await showRealShadows(tester);
                 await tester.runAsync(() async {
                   final render =
                       boundary.currentContext!.findRenderObject()!
@@ -225,6 +244,7 @@ void main() {
                   await file.writeAsBytes(png!.buffer.asUint8List());
                   image.dispose();
                 });
+                await hideRealShadows(tester);
               }
             },
           );

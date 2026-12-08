@@ -1845,4 +1845,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dhikr_alt_recitation => 'Another recitation';
+
+  @override
+  String get hadith_source_bukhari_muslim => 'Sahih al-Bukhari and Muslim';
+
+  @override
+  String get hadith_source_bukhari => 'Sahih al-Bukhari';
 }

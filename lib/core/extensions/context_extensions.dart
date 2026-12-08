@@ -64,7 +64,18 @@ extension ContextExtensions on BuildContext {
 
   /// A whole-number percentage: ٣٦٪ in Arabic, 36% elsewhere.
   String percent(num fraction) {
-    final value = digits((fraction * 100).round());
+    // Rounded, except that the ends mean exactly that: nothing short of done
+    // reads 100% (602 of 604 pages is 99%) and nothing started reads 0%
+    // (2 of 604 is 1%).
+    final exact = fraction * 100;
+    final rounded = exact.round();
+    final value = digits(
+      exact < 100 && rounded >= 100
+          ? 99
+          : exact > 0 && rounded <= 0
+          ? 1
+          : rounded,
+    );
     return locale.languageCode == 'ar' ? '$value٪' : '$value%';
   }
 }

@@ -17,6 +17,7 @@ import 'package:ramadan_assistant/features/worship/domain/worship_models.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_cubit.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_screen.dart';
 import 'package:ramadan_assistant/features/worship/presentation/worship_strings.dart';
+import '../../support/real_shadows.dart';
 
 /// The v4 wird card: numbered page cells, khatma progress, and the
 /// open-then-confirm order. Confirming fills the cells.
@@ -103,6 +104,7 @@ void main() {
               const Offset(0, 600),
             );
             await tester.pumpAndSettle();
+            await showRealShadows(tester);
             await tester.runAsync(() async {
               final render =
                   boundary.currentContext!.findRenderObject()!
@@ -118,6 +120,7 @@ void main() {
               await file.writeAsBytes(png!.buffer.asUint8List());
               image.dispose();
             });
+            await hideRealShadows(tester);
           }
           await tester.pumpWidget(const SizedBox());
           await tester.runAsync(() async {

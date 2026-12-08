@@ -75,7 +75,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ? null
                     : IconButton(
                         tooltip: 'reset'.tr(),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: Icon(
+                          Icons.cancel_rounded,
+                          color: context.ramadanTheme.textSecondary,
+                          size: 18,
+                        ),
                         onPressed: _reset,
                       ),
               ),
@@ -90,33 +94,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   for (final chip in <Widget>[
                     ChoiceChip(
                       label: Text(context.loc.ui_all),
-                      labelStyle: _chipStyle(context, _kind == null),
                       selected: _kind == null,
                       onSelected: (_) => setState(() => _kind = null),
                     ),
                     ChoiceChip(
                       label: Text(context.loc.library_companions),
-                      labelStyle: _chipStyle(
-                        context,
-                        _kind == LibraryKind.companion,
-                      ),
                       selected: _kind == LibraryKind.companion,
                       onSelected: (_) =>
                           setState(() => _kind = LibraryKind.companion),
                     ),
                     ChoiceChip(
                       label: Text(context.loc.library_short_hadith),
-                      labelStyle: _chipStyle(
-                        context,
-                        _kind == LibraryKind.hadith,
-                      ),
                       selected: _kind == LibraryKind.hadith,
                       onSelected: (_) =>
                           setState(() => _kind = LibraryKind.hadith),
                     ),
                     FilterChip(
                       label: Text(context.loc.library_favorites),
-                      labelStyle: _chipStyle(context, _favorites),
                       avatar: Icon(
                         _favorites
                             ? Icons.favorite_rounded
@@ -124,7 +118,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         size: 18,
                         color: _favorites
                             ? context.onPrimaryColor
-                            : context.primaryColor,
+                            : context.ramadanTheme.textPrimary,
                       ),
                       selected: _favorites,
                       onSelected: (value) => setState(() => _favorites = value),
@@ -137,7 +131,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     for (final kind in LibraryMediaKind.values)
                       FilterChip(
                         label: Text(libraryMediaLabel(context, kind)),
-                        labelStyle: _chipStyle(context, _mediaKind == kind),
                         selected: _mediaKind == kind,
                         onSelected: (value) =>
                             setState(() => _mediaKind = value ? kind : null),
@@ -186,7 +179,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           ? Icons.favorite_border_rounded
                           : Icons.search_off_rounded,
                       size: 40,
-                      color: context.primaryColor,
+                      color: context.ramadanTheme.textSecondary,
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -202,13 +195,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
             for (final item in items)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Material(
-                  color: context.ramadanTheme.cardSurface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: context.ramadanTheme.borderColor),
-                  ),
-                  clipBehavior: Clip.antiAlias,
+                child: SakinaCard(
+                  padding: EdgeInsets.zero,
                   child: InkWell(
                     onTap: () {
                       final cubit = context.read<LibraryCubit>();
@@ -318,8 +306,3 @@ String libraryMediaLabel(BuildContext context, LibraryMediaKind kind) =>
       LibraryMediaKind.video => context.loc.library_video,
       LibraryMediaKind.image => context.loc.library_image,
     };
-
-TextStyle? _chipStyle(BuildContext context, bool selected) => context
-    .textTheme
-    .labelMedium
-    ?.copyWith(color: selected ? context.onPrimaryColor : context.primaryColor);

@@ -571,5 +571,7 @@
   "notifications_hours_ago": "{count, plural, =1{منذ ساعة} =2{منذ ساعتين} few{منذ {count} ساعات} other{منذ {count} ساعة}}",
   "duration_hours": "{count, plural, =1{ساعة} =2{ساعتان} few{{count} ساعات} other{{count} ساعة}}",
   "duration_minutes": "{count, plural, =1{دقيقة} =2{دقيقتان} few{{count} دقائق} other{{count} دقيقة}}",
-  "dhikr_alt_recitation": "صوت آخر"
+  "dhikr_alt_recitation": "صوت آخر",
+  "hadith_source_bukhari_muslim": "رواه البخاري ومسلم",
+  "hadith_source_bukhari": "صحيح البخاري"
 }

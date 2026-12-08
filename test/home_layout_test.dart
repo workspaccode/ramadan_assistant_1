@@ -18,6 +18,7 @@ import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/
 import 'package:ramadan_assistant/presentation/screens/prayer_times_screen/bloc/prayer_times_state.dart';
 import 'package:ramadan_assistant/presentation/screens/tasbih_screen/bloc/tasbih_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/real_shadows.dart';
 
 class _PrayerBloc extends Cubit<PrayerTimesState> implements PrayerTimesBloc {
   _PrayerBloc(super.state);
@@ -34,6 +35,8 @@ class _TasbihBloc extends Cubit<TasbihState> implements TasbihBloc {
           currentDhikr: 'SubhanAllah',
         ),
       );
+  @override
+  int get pendingCount => state.count;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -119,6 +122,7 @@ void main() {
           if (locale == 'ar' &&
               scale == 1 &&
               const bool.fromEnvironment('CAPTURE_UI')) {
+            await showRealShadows(tester);
             await tester.runAsync(() async {
               final render =
                   boundary.currentContext!.findRenderObject()!
@@ -134,6 +138,7 @@ void main() {
               await file.writeAsBytes(png!.buffer.asUint8List());
               image.dispose();
             });
+            await hideRealShadows(tester);
           }
           await tester.drag(
             find.byType(CustomScrollView),

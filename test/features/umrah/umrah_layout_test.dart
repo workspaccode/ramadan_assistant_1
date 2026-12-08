@@ -12,6 +12,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/umrah/domain/umrah_models.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_cubit.dart';
 import 'package:ramadan_assistant/features/umrah/presentation/umrah_screen.dart';
+import '../../support/real_shadows.dart';
 
 class _Memory implements UmrahData {
   _Memory(this.saved);
@@ -88,6 +89,7 @@ void main() {
             if (locale == 'ar' &&
                 scale == 1 &&
                 const bool.fromEnvironment('CAPTURE_UI')) {
+              await showRealShadows(tester);
               await tester.runAsync(() async {
                 final render =
                     boundary.currentContext!.findRenderObject()!
@@ -103,6 +105,7 @@ void main() {
                 await file.writeAsBytes(png!.buffer.asUint8List());
                 image.dispose();
               });
+              await hideRealShadows(tester);
             }
             // The guidance below the map must scroll without errors.
             await tester.drag(

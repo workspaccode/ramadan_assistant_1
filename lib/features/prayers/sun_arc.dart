@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
-import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 /// One prayer on the day's arc.
 class SunArcPoint {
@@ -26,8 +25,9 @@ class SunArcPoint {
 
 /// The day drawn as the sun's real path. The horizon is sunset: Maghrib sits
 /// on it, Dhuhr near the top, Fajr and Isha below it in twilight. Every
-/// prayer is placed at its real time, the lived part of the day is coloured
-/// from dawn blue to gold, and the sun (a crescent after dark) marks now.
+/// prayer is placed at its real time, the lived part of the day is shaded
+/// in grey, and the sun (a crescent after dark) marks now. No hue: only the
+/// prayers marked as prayed (checkboxes) carry the tint.
 /// Names and times sit in their own row under the horizon so nothing
 /// overlaps the curve. The day reads in the text direction.
 class SunArc extends StatelessWidget {
@@ -68,14 +68,14 @@ class SunArc extends StatelessWidget {
                 onDone: scheme.onPrimary,
                 pending: dark ? scheme.surfaceContainerHighest : scheme.surface,
                 pendingIcon: scheme.onSurfaceVariant,
-                // Brand gold for the sun; its time label uses the readable
-                // gold text colour (the fill colour is 1.4:1 on white).
-                sun: context.ramadanTheme.accent,
-                sunText: context.ramadanTheme.secondary,
-                onSun: SakinaColors.onGold,
-                dawn: dark ? const Color(0xFF6C8CD5) : const Color(0xFF5B7BC9),
+                // Now is marked in the label colour, the lived part in grey.
+                sun: scheme.onSurface,
+                sunText: context.ramadanTheme.textPrimary,
+                onSun: scheme.surface,
+                dawn: scheme.onSurfaceVariant,
                 // Below the horizon: the palette's own tint, not a blue patch.
                 night: scheme.surfaceContainerHighest,
+                card: context.ramadanTheme.cardSurface,
               ),
               label: text.labelSmall!.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -108,9 +108,13 @@ class _ArcColors {
     required this.onSun,
     required this.dawn,
     required this.night,
+    required this.card,
   });
   final Color horizon, track, done, onDone, pending, pendingIcon;
   final Color sun, sunText, onSun, dawn, night;
+
+  /// The card behind the arc, which the next prayer's halo is mixed onto.
+  final Color card;
 
   @override
   bool operator ==(Object other) =>
@@ -122,11 +126,21 @@ class _ArcColors {
       other.sun == sun &&
       other.sunText == sunText &&
       other.onSun == onSun &&
-      other.night == night;
+      other.night == night &&
+      other.card == card;
 
   @override
-  int get hashCode =>
-      Object.hash(horizon, track, done, pending, sun, sunText, onSun, night);
+  int get hashCode => Object.hash(
+    horizon,
+    track,
+    done,
+    pending,
+    sun,
+    sunText,
+    onSun,
+    night,
+    card,
+  );
 }
 
 class _SunArcPainter extends CustomPainter {
@@ -349,10 +363,15 @@ class _SunArcPainter extends CustomPainter {
 
   void _drawMarker(Canvas canvas, Offset p, SunArcPoint point) {
     if (point.next) {
+      // Opaque, so the curve and the night shading stop at its edge.
       canvas.drawCircle(
         p,
         _marker + 7,
-        Paint()..color = colors.sun.withValues(alpha: .22),
+        Paint()
+          ..color = Color.alphaBlend(
+            colors.sun.withValues(alpha: .22),
+            colors.card,
+          ),
       );
     }
     final fill = point.done
@@ -381,7 +400,7 @@ class _SunArcPainter extends CustomPainter {
           fontFamily: icon.fontFamily,
           package: icon.fontPackage,
           fontSize: 15,
-          // Dark ink on the gold sun (white read at 1.4:1).
+          // Card-coloured ink on the label-coloured sun.
           color: point.done
               ? colors.onDone
               : point.next

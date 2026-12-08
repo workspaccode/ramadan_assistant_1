@@ -10,6 +10,7 @@ import 'package:ramadan_assistant/core/theme/app_theme.dart';
 import 'package:ramadan_assistant/features/planner/presentation/planner_screen.dart';
 import 'planner_cubit_test.dart'
     show MemoryPlanner, FakeReminders, FakeCalendar, FakeLinks;
+import '../../support/real_shadows.dart';
 
 Widget app(
   MemoryPlanner repository, {
@@ -63,7 +64,7 @@ void main() {
     final repository = MemoryPlanner();
     await tester.pumpWidget(app(repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField).first,
@@ -119,7 +120,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(app(MemoryPlanner()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pumpAndSettle();
     for (final label in ['Starts', 'Ends']) {
       final node = tester.getSemantics(find.text(label));
@@ -128,11 +129,7 @@ void main() {
       expect(node.label.length, greaterThan(label.length + 4));
       expect(
         node,
-        isSemantics(
-          isButton: true,
-          isEnabled: true,
-          hasTapAction: true,
-        ),
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
       );
     }
     semantics.dispose();
@@ -151,7 +148,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
@@ -174,6 +171,7 @@ void main() {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(const Key('capture')),
       );
+      await showRealShadows(tester);
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -184,10 +182,12 @@ void main() {
         await path.writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
+      await hideRealShadows(tester);
       expect(tester.takeException(), isNull);
-      // The add form, as it opens from the floating button.
-      await tester.tap(find.byType(FloatingActionButton));
+      // The add form, as it opens from the bar's add button.
+      await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
+      await showRealShadows(tester);
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -196,6 +196,7 @@ void main() {
         ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
+      await hideRealShadows(tester);
       expect(tester.takeException(), isNull);
     }
   });

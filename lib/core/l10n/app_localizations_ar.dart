@@ -1836,4 +1836,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dhikr_alt_recitation => 'صوت آخر';
+
+  @override
+  String get hadith_source_bukhari_muslim => 'رواه البخاري ومسلم';
+
+  @override
+  String get hadith_source_bukhari => 'صحيح البخاري';
 }

@@ -20,19 +20,35 @@ class TasbihSnapshot {
     required this.dhikr,
     required this.target,
     required this.count,
+    this.rowId,
+    this.saved = 0,
   });
 
   final String dhikr;
   final int target;
   final int count;
 
-  TasbihSnapshot withCount(int value) =>
-      TasbihSnapshot(dhikr: dhikr, target: target, count: value);
+  /// The history row this set is already saved in, if any, and the count
+  /// last written to it. Kept across restarts so a relaunch updates that
+  /// row instead of saving the same set again. The native widget and watch
+  /// paths only change `count` and keep these keys.
+  final int? rowId;
+  final int saved;
+
+  TasbihSnapshot withCount(int value) => TasbihSnapshot(
+    dhikr: dhikr,
+    target: target,
+    count: value,
+    rowId: rowId,
+    saved: saved,
+  );
 
   Map<String, Object> toJson() => {
     'dhikr': dhikr,
     'target': target,
     'count': count,
+    'rowId': ?rowId,
+    if (rowId != null) 'saved': saved,
   };
 
   /// Null for damaged or foreign payloads; counts never go negative.
@@ -41,10 +57,13 @@ class TasbihSnapshot {
     final dhikr = json['dhikr'], target = json['target'], count = json['count'];
     if (dhikr is! String || dhikr.isEmpty) return null;
     if (target is! int || target <= 0 || count is! int) return null;
+    final rowId = json['rowId'], saved = json['saved'];
     return TasbihSnapshot(
       dhikr: dhikr,
       target: target,
       count: count < 0 ? 0 : count,
+      rowId: rowId is int ? rowId : null,
+      saved: rowId is int && saved is int && saved > 0 ? saved : 0,
     );
   }
 
@@ -53,10 +72,12 @@ class TasbihSnapshot {
       other is TasbihSnapshot &&
       other.dhikr == dhikr &&
       other.target == target &&
-      other.count == count;
+      other.count == count &&
+      other.rowId == rowId &&
+      other.saved == saved;
 
   @override
-  int get hashCode => Object.hash(dhikr, target, count);
+  int get hashCode => Object.hash(dhikr, target, count, rowId, saved);
 }
 
 /// Keeps the in-progress count across app restarts.

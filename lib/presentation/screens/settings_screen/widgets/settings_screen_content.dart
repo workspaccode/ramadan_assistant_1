@@ -68,7 +68,7 @@ class SettingsScreenContent extends StatelessWidget {
                               Icon(
                                 Icons.settings_outlined,
                                 size: 32,
-                                color: context.primaryColor,
+                                color: context.ramadanTheme.textSecondary,
                               ),
                               const SizedBox(height: 12),
                               Text(
@@ -127,7 +127,11 @@ class SettingsScreenContent extends StatelessWidget {
           ),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Icon(Icons.location_on_outlined, size: 20),
+            child: Icon(
+              Icons.location_on_outlined,
+              size: 20,
+              color: context.ramadanTheme.textPrimary,
+            ),
             onPressed: () =>
                 context.read<SettingsScreenBloc>().add(RefreshLocation()),
           ),
@@ -171,7 +175,11 @@ class SettingsScreenContent extends StatelessWidget {
     return SakinaSettingsTile(
       title: Text('color_palette'.tr()),
       additionalInfo: Text((state.colorPaletteId ?? 'default').tr()),
-      trailing: const Icon(Icons.chevron_right, size: 14),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
       onTap: () {
         SettingsDialogs.showColorPaletteDialog(
           context,
@@ -198,7 +206,11 @@ class SettingsScreenContent extends StatelessWidget {
         return SakinaSettingsTile(
           title: Text('language'.tr()),
           additionalInfo: Text(langNames[langCode] ?? langCode),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () {
             SettingsDialogs.showLanguageDialog(
               context,
@@ -263,7 +275,7 @@ class SettingsScreenContent extends StatelessWidget {
           trailing: Icon(
             Icons.chevron_right,
             textDirection: Directionality.of(context),
-            color: context.ramadanTheme.textDim,
+            color: SakinaColors.chevron(context),
             size: 20,
           ),
           onTap: () => Navigator.push(
@@ -346,17 +358,14 @@ class SettingsScreenContent extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.05),
+              color: SakinaColors.fill(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.primary.withValues(alpha: 0.2)),
             ),
             child: Text(
               'font_size_preview'.tr(),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16 * state.fontSizeMultiplier,
-                color: theme.textSecondary,
-              ),
+              // Body text at the chosen size (the theme scales it).
+              style: context.textTheme.bodyLarge,
             ),
           ),
         ),
@@ -397,9 +406,9 @@ class SettingsScreenContent extends StatelessWidget {
       header: Text('admin'.tr().toUpperCase()),
       children: [
         SakinaSettingsTile(
-          leading: const Icon(
+          leading: Icon(
             CupertinoIcons.cloud_download,
-            color: CupertinoColors.activeBlue,
+            color: context.ramadanTheme.textSecondary,
           ),
           title: Text('check_for_updates'.tr()),
           onTap: () {
@@ -436,10 +445,7 @@ class SettingsScreenContent extends StatelessWidget {
                 final version = snapshot.data?.version ?? '';
                 return Text(
                   'app_version'.tr(namedArgs: {'version': version}),
-                  style: TextStyle(
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                    fontSize: 13,
-                  ),
+                  style: context.textTheme.bodySmall,
                 );
               },
             ),
@@ -447,10 +453,7 @@ class SettingsScreenContent extends StatelessWidget {
             Text(
               'app_desc'.tr(),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                fontSize: 12,
-              ),
+              style: context.textTheme.bodySmall,
             ),
           ],
         ),
@@ -458,17 +461,29 @@ class SettingsScreenContent extends StatelessWidget {
       children: [
         SakinaSettingsTile(
           title: Text('about_app'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/about'),
         ),
         SakinaSettingsTile(
           title: Text('privacy_policy'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/privacy'),
         ),
         SakinaSettingsTile(
           title: Text('terms_of_service'.tr()),
-          trailing: const Icon(Icons.chevron_right, size: 14),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/terms'),
         ),
       ],
@@ -487,13 +502,13 @@ class SettingsScreenContent extends StatelessWidget {
     // Never fail silently — a dead policy link looks like a broken app to
     // users (and to Play reviewers tapping the privacy policy entry).
     if (!launched && context.mounted) {
-      showCupertinoDialog<void>(
+      showDialog<void>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
+        builder: (ctx) => AlertDialog(
           title: Text('error_occurred'.tr()),
           content: Text('couldnt_open_page'.tr()),
           actions: [
-            CupertinoDialogAction(
+            FilledButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text('ok'.tr()),
             ),
@@ -504,18 +519,22 @@ class SettingsScreenContent extends StatelessWidget {
   }
 
   void _showResetConfirmation(BuildContext context) {
-    showCupertinoDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => AlertDialog(
         title: Text('reset_all_data'.tr()),
         content: Text('reset_confirmation_msg'.tr()),
         actions: [
-          CupertinoDialogAction(
+          TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('cancel'.tr()),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          // Erases everything: the one red confirm.
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: context.errorColor,
+              foregroundColor: context.colorScheme.onError,
+            ),
             onPressed: () {
               context.read<SettingsScreenBloc>().add(ResetAllData());
               Navigator.pop(ctx);
@@ -542,7 +561,7 @@ class SettingsScreenContent extends StatelessWidget {
       title: Text(title),
       subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
       // The themed Material switch: its off state has an outline.
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: Switch.adaptive(value: value, onChanged: onChanged),
     );
   }
 
@@ -562,7 +581,11 @@ class SettingsScreenContent extends StatelessWidget {
     return SakinaSettingsTile(
       title: Text(title),
       additionalInfo: Text(infoText),
-      trailing: const Icon(Icons.chevron_right, size: 14),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: SakinaColors.chevron(context),
+      ),
       onTap: () {
         showModalBottomSheet(
           context: context,
@@ -593,14 +616,7 @@ class SettingsScreenContent extends StatelessWidget {
                   // Title
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: CupertinoColors.label.resolveFrom(context),
-                      ),
-                    ),
+                    child: Text(title, style: context.textTheme.titleLarge),
                   ),
                   const Divider(height: 1),
                   // Options
@@ -610,23 +626,20 @@ class SettingsScreenContent extends StatelessWidget {
                         displayValues?[option] ??
                         (translateOptions ? option.tr() : option);
                     return SakinaSettingsTile(
+                      // The chosen option: a check and weight, no colour.
                       title: Text(
                         label,
-                        style: TextStyle(
-                          fontSize: 17,
+                        style: context.textTheme.bodyLarge?.copyWith(
                           fontWeight: isSelected
                               ? FontWeight.w600
-                              : FontWeight.normal,
-                          color: isSelected
-                              ? context.primaryColor
-                              : CupertinoColors.label.resolveFrom(context),
+                              : FontWeight.w400,
                         ),
                       ),
                       trailing: isSelected
                           ? Icon(
-                              CupertinoIcons.checkmark_alt_circle_fill,
-                              color: context.primaryColor,
-                              size: 24,
+                              CupertinoIcons.checkmark_alt,
+                              color: context.ramadanTheme.textPrimary,
+                              size: 22,
                             )
                           : null,
                       onTap: () {

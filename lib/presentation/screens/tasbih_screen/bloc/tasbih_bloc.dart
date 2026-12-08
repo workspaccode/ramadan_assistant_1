@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 import 'package:drift/drift.dart';
@@ -107,6 +108,22 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
   int? _sessionRowId;
   DateTime _sessionStartedAt = DateTime.now();
 
+  /// The count last written to [_sessionRowId]'s row.
+  int _persisted = 0;
+
+  /// Taps not yet in the history: the count minus what its row already
+  /// holds. Totals add this to the saved rows, so a finished set whose
+  /// target is then changed (or undone) is not counted twice.
+  int get pendingCount => math.max(0, state.count - _persisted);
+
+  TasbihSnapshot _snapshot(TasbihState s) => TasbihSnapshot(
+    dhikr: s.currentDhikr,
+    target: s.target,
+    count: s.count,
+    rowId: _sessionRowId,
+    saved: _persisted,
+  );
+
   static const List<String> defaultDhikrs = [
     'SubhanAllah',
     'Alhamdulillah',
@@ -189,15 +206,22 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
         createdAt: _sessionStartedAt,
         completedAt: Value(state.count >= state.target ? DateTime.now() : null),
       );
-      if (_sessionRowId == null) {
+      final rowId = _sessionRowId;
+      // An update keeps the row's start time (lost on a relaunch); a row
+      // deleted meanwhile (history cleared) is written again.
+      final updated = rowId == null
+          ? 0
+          : await (_database.update(_database.tasbihSessions)
+                  ..where((row) => row.id.equals(rowId)))
+                .write(entry.copyWith(createdAt: const Value.absent()));
+      if (updated == 0) {
         _sessionRowId = await _database
             .into(_database.tasbihSessions)
             .insert(entry);
-      } else {
-        await (_database.update(
-          _database.tasbihSessions,
-        )..where((row) => row.id.equals(_sessionRowId!))).write(entry);
       }
+      _persisted = state.count;
+      // The row id must survive a relaunch, or the same set is saved again.
+      unawaited(_store?.save(_snapshot(state)).catchError((_) {}));
     }
   }
 
@@ -287,6 +311,11 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
     try {
       final saved = await store.load();
       if (saved == null || saved.count == 0 && state.count > 0) return;
+      // After a relaunch, pick up the row this set was saved in.
+      if (_sessionRowId == null && saved.rowId != null) {
+        _sessionRowId = saved.rowId;
+        _persisted = saved.saved;
+      }
       final completed = saved.count >= saved.target;
       emit(
         completed
@@ -301,8 +330,9 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
                 currentDhikr: saved.dhikr,
               ),
       );
-      // A set finished from the lock screen still belongs in the history.
-      if (completed) await _trySaveSession(emit);
+      // A set finished from the lock screen still belongs in the history;
+      // one already saved is written again only if it has grown since.
+      if (completed && saved.count > _persisted) await _trySaveSession(emit);
     } catch (error) {
       debugPrint('Tasbih restore failed: $error');
     }
@@ -313,12 +343,7 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
   @override
   void onChange(Change<TasbihState> change) {
     super.onChange(change);
-    final next = change.nextState;
-    final snapshot = TasbihSnapshot(
-      dhikr: next.currentDhikr,
-      target: next.target,
-      count: next.count,
-    );
+    final snapshot = _snapshot(change.nextState);
     final store = _store, live = _live;
     if (store != null) {
       unawaited(
@@ -337,13 +362,7 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
     if (live == null) return;
     await live.setEnabled(enabled);
     if (enabled) {
-      await live.show(
-        TasbihSnapshot(
-          dhikr: state.currentDhikr,
-          target: state.target,
-          count: state.count,
-        ),
-      );
+      await live.show(_snapshot(state));
     } else {
       await live.clear();
     }
@@ -375,6 +394,7 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
   ) async {
     if (!await _trySaveSession(emit)) return;
     _sessionRowId = null;
+    _persisted = 0;
     _sessionStartedAt = DateTime.now();
     emit(
       TasbihCounting(
@@ -392,6 +412,7 @@ class TasbihBloc extends Bloc<TasbihEvent, TasbihState> {
     if (event.target <= 0) return;
     if (!await _trySaveSession(emit)) return;
     _sessionRowId = null;
+    _persisted = 0;
     _sessionStartedAt = DateTime.now();
     emit(
       TasbihCounting(

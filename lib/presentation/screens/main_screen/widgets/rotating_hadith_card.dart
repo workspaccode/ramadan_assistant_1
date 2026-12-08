@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:ramadan_assistant/data/models/hadith_presets.dart';
+import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class RotatingHadithCard extends StatefulWidget {
   const RotatingHadithCard({super.key});
@@ -56,28 +57,24 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
         content = hadith.translation;
     }
 
-    return Container(
-      width: double.infinity,
+    return SakinaCard(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.secondary.withValues(alpha: context.isDark ? 0.10 : 0.06),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.secondary.withValues(alpha: 0.16)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.format_quote_rounded, color: theme.primary, size: 28),
+              Icon(
+                Icons.format_quote_rounded,
+                color: theme.textSecondary,
+                size: 28,
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   'daily_hadith'.tr(),
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: theme.primary,
-                  ),
+                  style: context.textTheme.titleMedium,
                 ),
               ),
             ],
@@ -95,7 +92,12 @@ class _RotatingHadithCardState extends State<RotatingHadithCard> {
           ),
           const SizedBox(height: 16),
           Text(
-            context.digits(hadith.source),
+            switch (hadith.source) {
+              'Sahih Bukhari & Muslim' =>
+                context.loc.hadith_source_bukhari_muslim,
+              'Sahih Bukhari' => context.loc.hadith_source_bukhari,
+              final other => other,
+            },
             style: context.textTheme.bodySmall,
           ),
         ],

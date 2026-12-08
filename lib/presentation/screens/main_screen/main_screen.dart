@@ -93,6 +93,8 @@ class _MainScreenState extends State<MainScreen> {
         builder: (context, index, _) {
           _page(index);
           return Scaffold(
+            // Content scrolls under the floating glass tab bar.
+            extendBody: true,
             body: AppShellScope(
               activeTab: index,
               child: IndexedStack(

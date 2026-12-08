@@ -19,6 +19,7 @@ import 'package:ramadan_assistant/features/library/library_playback.dart';
 import 'package:ramadan_assistant/features/library/library_reading_screen.dart';
 import 'package:ramadan_assistant/features/library/library_repository.dart';
 import 'package:ramadan_assistant/features/library/library_screen.dart';
+import '../../support/real_shadows.dart';
 
 class _Engine implements LibraryMediaEngine {
   final events = <String>[];
@@ -485,6 +486,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
+          await showRealShadows(tester);
           await tester.runAsync(() async {
             final render =
                 boundary.currentContext!.findRenderObject()!
@@ -500,6 +502,7 @@ void main() {
             await output.writeAsBytes(bytes!.buffer.asUint8List());
             image.dispose();
           });
+          await hideRealShadows(tester);
           await tester.pumpWidget(const SizedBox.shrink());
           await cubit.close();
         });

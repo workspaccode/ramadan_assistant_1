@@ -292,12 +292,14 @@ class _Row extends StatelessWidget {
         entry.kind == _Kind.prayer ||
         entry.kind == _Kind.next ||
         entry.kind == _Kind.prayed;
-    // Filled = done or a fixed appointment; a ring = still ahead.
+    // Filled = done or a fixed appointment; a ring = still ahead. Only
+    // "done" (a checked box) takes the tint; the next prayer is marked by
+    // size and halo in the label colour, appointments in grey.
     final dot = switch (entry.kind) {
       _Kind.prayed || _Kind.wirdDone => primary,
-      _Kind.next => theme.accent,
-      _Kind.event => theme.info,
-      _Kind.wird => theme.secondary,
+      _Kind.next => theme.textPrimary,
+      _Kind.event => theme.textSecondary,
+      _Kind.wird => theme.textDim,
       _Kind.prayer => theme.textDim,
     };
     final hollow = entry.kind == _Kind.prayer || entry.kind == _Kind.wird;
@@ -323,7 +325,7 @@ class _Row extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: emphasized
                           ? Border.all(
-                              color: theme.accent.withValues(alpha: .3),
+                              color: theme.textPrimary.withValues(alpha: .15),
                               width: 3,
                               strokeAlign: BorderSide.strokeAlignOutside,
                             )
@@ -350,11 +352,7 @@ class _Row extends StatelessWidget {
                 ),
               ),
               if (entry.kind == _Kind.prayed)
-                _Pill(
-                  text: context.loc.home_prayed,
-                  color: primary,
-                  check: true,
-                )
+                _Pill(text: context.loc.home_prayed, check: true)
               else if (entry.trailingIcon != null)
                 Icon(
                   entry.trailingIcon,
@@ -365,9 +363,6 @@ class _Row extends StatelessWidget {
               else if (entry.trailing != null)
                 _Pill(
                   text: entry.trailing!,
-                  color: entry.kind == _Kind.wirdDone
-                      ? primary
-                      : theme.textSecondary,
                   check: entry.kind == _Kind.wirdDone,
                 ),
               const SizedBox(width: 8),
@@ -386,32 +381,30 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// A status label on the neutral fill; only the check mark takes the tint.
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color, this.check = false});
+  const _Pill({required this.text, this.check = false});
   final String text;
-  final Color color;
   final bool check;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: .12),
+      color: SakinaColors.fill(context),
       borderRadius: BorderRadius.circular(99),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          text,
-          style: context.textTheme.labelSmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(text, style: context.textTheme.labelMedium),
         if (check) ...[
           const SizedBox(width: 3),
-          Icon(Icons.check_rounded, size: 13, color: color),
+          Icon(
+            Icons.check_rounded,
+            size: 13,
+            color: context.ramadanTheme.textSecondary,
+          ),
         ],
       ],
     ),
@@ -424,7 +417,8 @@ class _NowLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final red = context.ramadanTheme.error;
+    // Now, in the label colour: a mark, not an alert.
+    final ink = context.ramadanTheme.textPrimary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -435,21 +429,21 @@ class _NowLine extends StatelessWidget {
               child: Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(color: red, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
               ),
             ),
           ),
           const SizedBox(width: 6),
           Text(
             '${context.loc.home_now} ${DateFormat.jm(context.locale.languageCode).format(now)}',
-            style: context.textTheme.labelSmall?.copyWith(
-              color: red,
-              fontWeight: FontWeight.w700,
-            ),
+            style: context.textTheme.labelMedium?.copyWith(color: ink),
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Container(height: 1.5, color: red.withValues(alpha: .6)),
+            child: Container(
+              height: 1,
+              color: context.ramadanTheme.borderColor,
+            ),
           ),
         ],
       ),
@@ -470,13 +464,8 @@ class _Tile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: context.ramadanTheme.cardSurface,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: context.ramadanTheme.borderColor),
-    ),
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => SakinaCard(
+    padding: EdgeInsets.zero,
     child: InkWell(
       onTap: onTap,
       child: Padding(

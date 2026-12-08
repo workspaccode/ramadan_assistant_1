@@ -14,7 +14,11 @@ class PrayerTimesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: const SakinaBottomBar(selectedIndex: 1),
+      extendBody: true,
+      bottomNavigationBar: SakinaBottomBar.standalone(
+        context,
+        selectedIndex: 1,
+      ),
       body: BlocBuilder<PrayerTimesBloc, PrayerTimesState>(
         buildWhen: (previous, current) {
           if (previous is PrayerTimesLoaded && current is PrayerTimesLoaded) {
@@ -25,20 +29,25 @@ class PrayerTimesScreen extends StatelessWidget {
           return true;
         },
         builder: (context, state) {
+          // The body runs under the floating tab bar; centre above it.
+          final barInset = MediaQuery.paddingOf(context).bottom;
           if (state is PrayerTimesInitial || state is PrayerTimesLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return Padding(
+              padding: EdgeInsets.only(bottom: barInset),
+              child: const Center(child: CircularProgressIndicator()),
+            );
           } else if (state is PrayerTimesLoaded) {
             return PrayerTimesContent(state: state);
           } else if (state is PrayerTimesError) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + barInset),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.location_off_outlined,
-                      color: context.primaryColor,
+                      color: context.ramadanTheme.textSecondary,
                       size: 40,
                     ),
                     const SizedBox(height: 16),
@@ -62,7 +71,10 @@ class PrayerTimesScreen extends StatelessWidget {
               ),
             );
           }
-          return Center(child: Text('something_went_wrong'.tr()));
+          return Padding(
+            padding: EdgeInsets.only(bottom: barInset),
+            child: Center(child: Text('something_went_wrong'.tr())),
+          );
         },
       ),
     );
