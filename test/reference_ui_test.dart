@@ -32,6 +32,10 @@ class _Tasbih extends Cubit<TasbihState> implements TasbihBloc {
   @override
   TasbihLiveSurface? get live => null;
 
+  /// Nothing is saved in these fakes, so every tap is pending.
+  @override
+  int get pendingCount => state.count;
+
   _Tasbih()
     : super(
         const TasbihCounting(
@@ -156,8 +160,7 @@ void main() {
                 child: MaterialApp(
                   locale: Locale(locale),
                   supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates:
-                      appLocalizationsDelegates,
+                  localizationsDelegates: appLocalizationsDelegates,
                   theme: dark
                       ? AppTheme.getDarkTheme(Locale(locale))
                       : AppTheme.getLightTheme(Locale(locale)),

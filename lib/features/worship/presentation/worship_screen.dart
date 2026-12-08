@@ -299,11 +299,14 @@ class _WorshipScreenState extends State<WorshipScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              worshipText(
-                context,
-                'worship_today_progress',
-                args: {'count': snapshot.completedPrayers},
-              ),
+              // «0 of 5» reads poorly (the Arabic zero is a dot); say it.
+              snapshot.completedPrayers == 0
+                  ? worshipText(context, 'worship_today_none')
+                  : worshipText(
+                      context,
+                      'worship_today_progress',
+                      args: {'count': snapshot.completedPrayers},
+                    ),
               style: context.textTheme.titleMedium,
             ),
             const SizedBox(height: 12),

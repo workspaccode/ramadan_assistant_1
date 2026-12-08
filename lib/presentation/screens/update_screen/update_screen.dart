@@ -180,18 +180,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         // Update icon
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.primary.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.system_update_rounded,
-            size: 64,
-            color: theme.primary,
-          ),
-        ),
+        Icon(Icons.system_update_rounded, size: 64, color: theme.textSecondary),
         const SizedBox(height: 32),
 
         // Title

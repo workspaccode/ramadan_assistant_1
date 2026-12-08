@@ -36,6 +36,8 @@ class _TasbihBloc extends Cubit<TasbihState> implements TasbihBloc {
         ),
       );
   @override
+  int get pendingCount => state.count;
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

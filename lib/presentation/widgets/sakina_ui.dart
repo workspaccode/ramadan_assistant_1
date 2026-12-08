@@ -131,7 +131,7 @@ class SakinaGlass extends StatelessWidget {
     final dark = context.isDark;
     // Thick enough that labels keep their contrast over any content.
     final fill = dark
-        ? const Color(0xFF1E2421).withValues(alpha: .78)
+        ? const Color(0xFF1C1C1E).withValues(alpha: .78)
         : Colors.white.withValues(alpha: .74);
     return DecoratedBox(
       decoration: BoxDecoration(

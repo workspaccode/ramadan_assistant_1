@@ -118,18 +118,23 @@ class _PlannerViewState extends State<_PlannerView> {
                 .toList()
           : state.events;
       return Scaffold(
-        appBar: AppBar(title: Text(context.loc.planner_title)),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: state.busy ? null : _edit,
-          icon: const Icon(Icons.add_rounded),
-          label: Text(context.loc.planner_add_event),
+        // «Add» sits in the bar, as in iOS Calendar; a floating button
+        // covered the empty state on short screens.
+        appBar: AppBar(
+          title: Text(context.loc.planner_title),
+          actions: [
+            IconButton(
+              tooltip: context.loc.planner_add_event,
+              onPressed: state.busy ? null : _edit,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
         ),
         body: SafeArea(
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                // Room under the last card for the floating «add» button.
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 sliver: SliverList.list(
                   children: [
                     // The app bar already names the page; keep only the
@@ -152,35 +157,18 @@ class _PlannerViewState extends State<_PlannerView> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: Text(context.loc.planner_calendar_view),
-                          selected: _calendarView,
-                          showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: _calendarView
-                                ? context.onPrimaryColor
-                                : context.ramadanTheme.textPrimary,
-                          ),
-                          onSelected: (_) =>
-                              setState(() => _calendarView = true),
-                        ),
-                        ChoiceChip(
-                          label: Text(context.loc.planner_list_view),
-                          selected: !_calendarView,
-                          showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: !_calendarView
-                                ? context.onPrimaryColor
-                                : context.ramadanTheme.textPrimary,
-                          ),
-                          onSelected: (_) =>
-                              setState(() => _calendarView = false),
-                        ),
+                    // Two views of one list: an iOS segmented control,
+                    // as on the worship screen.
+                    SakinaSegmentedControl<bool>(
+                      segments: [
+                        (true, context.loc.planner_calendar_view),
+                        (false, context.loc.planner_list_view),
                       ],
+                      selected: _calendarView,
+                      // One view is always shown: re-tapping keeps it.
+                      onChanged: (view) {
+                        if (view != null) setState(() => _calendarView = view);
+                      },
                     ),
                     if (_calendarView) ...[
                       const SizedBox(height: 16),
@@ -275,12 +263,17 @@ class _PlannerViewState extends State<_PlannerView> {
                               style: context.textTheme.titleMedium,
                             ),
                             const SizedBox(height: 8),
-                            // The floating «add» button is the one action;
-                            // a second copy here sat right under it.
                             Text(
                               context.loc.planner_empty_body,
                               textAlign: TextAlign.center,
                               style: context.textTheme.bodySmall,
+                            ),
+                            // The bar's «+» is small; the empty state also
+                            // names the action, as iOS empty views do.
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: state.busy ? null : _edit,
+                              child: Text(context.loc.planner_add_event),
                             ),
                           ],
                         ),
@@ -346,10 +339,15 @@ class _EventCard extends StatelessWidget {
               if (event.reminderMinutes != null)
                 SakinaBadge(
                   reminderText(context, event.reminderMinutes),
-                  icon: event.ringUntilStopped ? Icons.alarm_rounded : Icons.notifications_outlined,
+                  icon: event.ringUntilStopped
+                      ? Icons.alarm_rounded
+                      : Icons.notifications_outlined,
                 ),
               if (event.ringUntilStopped)
-                SakinaBadge(context.loc.planner_alarm_until_stopped, icon: Icons.repeat_rounded),
+                SakinaBadge(
+                  context.loc.planner_alarm_until_stopped,
+                  icon: Icons.repeat_rounded,
+                ),
             ],
           ),
           const SizedBox(height: 12),

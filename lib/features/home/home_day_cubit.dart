@@ -10,6 +10,9 @@ import '../worship/domain/worship_models.dart';
 /// Tasbih counted today and already saved to history.
 typedef TasbihTodayReader = Future<int> Function(DateTime localDay);
 
+/// The same total, kept up to date as sessions are saved.
+typedef TasbihTodayWatch = Stream<int> Function(DateTime localDay);
+
 class HomeDayState {
   const HomeDayState({
     this.loading = true,
@@ -59,6 +62,7 @@ class HomeDayCubit extends Cubit<HomeDayState> {
     required this._worship,
     required this._planner,
     required this._tasbihToday,
+    TasbihTodayWatch? tasbihWatch,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
        super(const HomeDayState()) {
@@ -66,6 +70,15 @@ class HomeDayCubit extends Cubit<HomeDayState> {
       (all) => isClosed ? null : emit(state.copyWith(events: _today(all))),
       onError: (_) {},
     );
+    // A set saved on the tasbih tab shows here without a reload; the
+    // tab adds only its unsaved taps on top.
+    final now = _clock();
+    _tasbihWatch = tasbihWatch
+        ?.call(DateTime(now.year, now.month, now.day))
+        .listen(
+          (saved) => isClosed ? null : emit(state.copyWith(tasbihSaved: saved)),
+          onError: (_) {},
+        );
   }
 
   final WorshipData _worship;
@@ -73,6 +86,7 @@ class HomeDayCubit extends Cubit<HomeDayState> {
   final TasbihTodayReader _tasbihToday;
   final DateTime Function() _clock;
   StreamSubscription<List<PlannerEvent>>? _plannerWatch;
+  StreamSubscription<int>? _tasbihWatch;
   bool _saving = false;
 
   Future<void> load() async {
@@ -132,6 +146,7 @@ class HomeDayCubit extends Cubit<HomeDayState> {
   @override
   Future<void> close() async {
     await _plannerWatch?.cancel();
+    await _tasbihWatch?.cancel();
     return super.close();
   }
 }

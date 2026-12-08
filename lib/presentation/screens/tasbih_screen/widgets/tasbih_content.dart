@@ -145,7 +145,10 @@ class _TasbihViewState extends State<TasbihView> {
         ],
       ),
       extendBody: true,
-      bottomNavigationBar: SakinaBottomBar.standalone(context, selectedIndex: 3),
+      bottomNavigationBar: SakinaBottomBar.standalone(
+        context,
+        selectedIndex: 3,
+      ),
       body: BlocBuilder<TasbihBloc, TasbihState>(
         builder: (context, state) {
           final progress = state.target <= 0
@@ -274,7 +277,8 @@ class _TasbihViewState extends State<TasbihView> {
                                                       .textTheme
                                                       .bodySmall
                                                       ?.copyWith(
-                                                        color: SakinaColors.onHeroMuted,
+                                                        color: SakinaColors
+                                                            .onHeroMuted,
                                                       ),
                                                 ),
                                               ],
@@ -398,10 +402,13 @@ class _TasbihViewState extends State<TasbihView> {
                   }
                   if (!snapshot.hasData) return const LinearProgressIndicator();
                   final sessions = snapshot.data!;
-                  final total = sessions.fold<int>(
-                    0,
-                    (sum, item) => sum + item.count,
-                  );
+                  // History plus the taps not saved yet: the same sum as
+                  // the home screen's «today», so the all-time total is
+                  // never below today's, and a saved set is never added
+                  // twice.
+                  final total =
+                      sessions.fold<int>(0, (sum, item) => sum + item.count) +
+                      context.read<TasbihBloc>().pendingCount;
                   final completed = sessions
                       .where((item) => item.completedAt != null)
                       .length;
@@ -438,28 +445,27 @@ class _TasbihViewState extends State<TasbihView> {
     );
   }
 
-  Widget _stat(
-    BuildContext context,
-    String title,
-    int value,
-    IconData icon,
-  ) => SakinaCard(
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: context.textTheme.bodySmall),
-              const SizedBox(height: 4),
-              Text(context.digits(value), style: context.textTheme.headlineLarge),
-            ],
-          ),
+  Widget _stat(BuildContext context, String title, int value, IconData icon) =>
+      SakinaCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: context.textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.digits(value),
+                    style: context.textTheme.headlineLarge,
+                  ),
+                ],
+              ),
+            ),
+            Icon(icon, color: context.ramadanTheme.textSecondary, size: 28),
+          ],
         ),
-        Icon(icon, color: context.ramadanTheme.textSecondary, size: 28),
-      ],
-    ),
-  );
+      );
 
   void _openNight(BuildContext context) {
     final bloc = context.read<TasbihBloc>();
@@ -655,9 +661,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: isSelected
-                                  ? theme.primary.withValues(alpha: 0.1)
-                                  : theme.cardSurface,
+                              color: theme.cardSurface,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Row(
@@ -741,9 +745,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: _isCustomTarget
-                              ? theme.primary.withValues(alpha: 0.1)
-                              : theme.cardSurface,
+                          color: theme.cardSurface,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(

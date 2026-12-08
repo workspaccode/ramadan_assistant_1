@@ -154,6 +154,10 @@ Future<void> initializeAppServices() async {
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      // Android 10+ otherwise draws a grey scrim behind a transparent
+      // navigation bar, greying the content under the floating tab bar.
+      systemNavigationBarContrastEnforced: false,
     ),
   );
 
@@ -316,6 +320,30 @@ class MyApp extends StatelessWidget {
                     localizationsDelegates: appLocalizationsDelegates,
                     supportedLocales: AppLocalizations.supportedLocales,
                     locale: activeLocale,
+                    // System bars for every screen, from the app's own
+                    // theme (not the phone's). With no contrast scrim the
+                    // three-button bar needs dark icons on light pages; a
+                    // screen with its own region (tasbih night mode) wins
+                    // while open, and these values return when it closes.
+                    builder: (context, child) =>
+                        AnnotatedRegion<SystemUiOverlayStyle>(
+                          value: SystemUiOverlayStyle(
+                            statusBarColor: Colors.transparent,
+                            statusBarIconBrightness: isManualDarkMode
+                                ? Brightness.light
+                                : Brightness.dark,
+                            statusBarBrightness: isManualDarkMode
+                                ? Brightness.dark
+                                : Brightness.light,
+                            systemNavigationBarColor: Colors.transparent,
+                            systemNavigationBarDividerColor: Colors.transparent,
+                            systemNavigationBarContrastEnforced: false,
+                            systemNavigationBarIconBrightness: isManualDarkMode
+                                ? Brightness.light
+                                : Brightness.dark,
+                          ),
+                          child: child!,
+                        ),
                     home: Builder(
                       builder: (context) {
                         AppLocalizationsLookup.init(context);

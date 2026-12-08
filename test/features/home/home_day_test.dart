@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -77,6 +79,22 @@ void main() {
 
       await cubit.togglePrayer(ObligatoryPrayer.fajr);
       expect(cubit.state.status(ObligatoryPrayer.fajr), PrayerStatus.pending);
+    });
+
+    test('a set saved elsewhere shows without a reload', () async {
+      final saved = StreamController<int>();
+      final cubit = HomeDayCubit(
+        worship: worship,
+        planner: planner,
+        tasbihToday: (_) async => 0,
+        tasbihWatch: (_) => saved.stream,
+      );
+      addTearDown(cubit.close);
+      addTearDown(saved.close);
+      await cubit.load();
+      saved.add(33);
+      await pumpEventQueue();
+      expect(cubit.state.tasbihSaved, 33);
     });
 
     test('a failed load is reported, not hidden', () async {
@@ -162,8 +180,7 @@ void main() {
                 MaterialApp(
                   locale: Locale(locale),
                   supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates:
-                      appLocalizationsDelegates,
+                  localizationsDelegates: appLocalizationsDelegates,
                   theme: dark
                       ? AppTheme.getDarkTheme(Locale(locale))
                       : AppTheme.getLightTheme(Locale(locale)),
@@ -206,7 +223,7 @@ void main() {
               expect(tester.takeException(), isNull);
               await tester.tap(find.text('asr'.tr()));
               expect(toggled, [ObligatoryPrayer.asr]);
-            await tester.pumpAndSettle();
+              await tester.pumpAndSettle();
 
               if (locale == 'ar' &&
                   scale == 1 &&

@@ -72,6 +72,13 @@ class FeatureRoutes {
         )..where((row) => row.createdAt.isBiggerOrEqualValue(day))).get();
         return rows.fold<int>(0, (total, row) => total + row.count);
       },
+      tasbihWatch: (day) =>
+          (database.select(database.tasbihSessions)
+                ..where((row) => row.createdAt.isBiggerOrEqualValue(day)))
+              .watch()
+              .map(
+                (rows) => rows.fold<int>(0, (total, row) => total + row.count),
+              ),
     );
   }
 

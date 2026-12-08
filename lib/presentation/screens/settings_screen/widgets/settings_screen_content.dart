@@ -203,10 +203,10 @@ class SettingsScreenContent extends StatelessWidget {
           title: Text('language'.tr()),
           additionalInfo: Text(langNames[langCode] ?? langCode),
           trailing: Icon(
-        Icons.chevron_right,
-        size: 20,
-        color: SakinaColors.chevron(context),
-      ),
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () {
             SettingsDialogs.showLanguageDialog(
               context,
@@ -354,7 +354,7 @@ class SettingsScreenContent extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.05),
+              color: SakinaColors.fill(context),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -362,7 +362,7 @@ class SettingsScreenContent extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16 * state.fontSizeMultiplier,
-                color: theme.textSecondary,
+                color: theme.textPrimary,
               ),
             ),
           ),
@@ -466,28 +466,28 @@ class SettingsScreenContent extends StatelessWidget {
         SakinaSettingsTile(
           title: Text('about_app'.tr()),
           trailing: Icon(
-        Icons.chevron_right,
-        size: 20,
-        color: SakinaColors.chevron(context),
-      ),
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/about'),
         ),
         SakinaSettingsTile(
           title: Text('privacy_policy'.tr()),
           trailing: Icon(
-        Icons.chevron_right,
-        size: 20,
-        color: SakinaColors.chevron(context),
-      ),
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/privacy'),
         ),
         SakinaSettingsTile(
           title: Text('terms_of_service'.tr()),
           trailing: Icon(
-        Icons.chevron_right,
-        size: 20,
-        color: SakinaColors.chevron(context),
-      ),
+            Icons.chevron_right,
+            size: 20,
+            color: SakinaColors.chevron(context),
+          ),
           onTap: () => _launchURL(context, 'https://tawabti.app/terms'),
         ),
       ],

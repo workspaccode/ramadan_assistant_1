@@ -229,7 +229,9 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                           .toLocal(),
                     }
                   : null;
-              final tasbih = context.watch<TasbihBloc>().state;
+              // Rebuilt on every tap; only the unsaved taps are added to
+              // the saved total.
+              final tasbih = context.watch<TasbihBloc>();
               if (prayerState is PrayerTimesLoaded && times != null) {
                 final tomorrow = prayerState.prayerTimes.fajrAfter.toLocal();
                 WidgetsBinding.instance.addPostFrameCallback(
@@ -240,7 +242,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
                 state: dayState,
                 now: DateTime.now(),
                 prayerTimes: times,
-                tasbihCurrent: tasbih is TasbihCounting ? tasbih.count : 0,
+                tasbihCurrent: tasbih.pendingCount,
                 onTogglePrayer: (prayer) {
                   HapticFeedback.selectionClick();
                   day.togglePrayer(prayer);
@@ -589,10 +591,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           for (var i = 0; i < tools.length; i++) ...[
             SakinaSettingsTile(
               leading: SakinaIconChip(tools[i].$2),
-              title: Text(
-                tools[i].$1,
-                style: context.textTheme.titleMedium,
-              ),
+              title: Text(tools[i].$1, style: context.textTheme.titleMedium),
               trailing: Icon(
                 Icons.chevron_right,
                 textDirection: Directionality.of(context),

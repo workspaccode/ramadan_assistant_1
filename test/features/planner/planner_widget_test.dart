@@ -64,7 +64,7 @@ void main() {
     final repository = MemoryPlanner();
     await tester.pumpWidget(app(repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField).first,
@@ -120,7 +120,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(app(MemoryPlanner()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pumpAndSettle();
     for (final label in ['Starts', 'Ends']) {
       final node = tester.getSemantics(find.text(label));
@@ -129,11 +129,7 @@ void main() {
       expect(node.label.length, greaterThan(label.length + 4));
       expect(
         node,
-        isSemantics(
-          isButton: true,
-          isEnabled: true,
-          hasTapAction: true,
-        ),
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
       );
     }
     semantics.dispose();
@@ -152,7 +148,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byType(FloatingActionButton));
+      await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
@@ -188,8 +184,8 @@ void main() {
       });
       await hideRealShadows(tester);
       expect(tester.takeException(), isNull);
-      // The add form, as it opens from the floating button.
-      await tester.tap(find.byType(FloatingActionButton));
+      // The add form, as it opens from the bar's add button.
+      await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
       await showRealShadows(tester);
       await tester.runAsync(() async {

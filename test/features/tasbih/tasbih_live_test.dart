@@ -81,6 +81,94 @@ void main() {
     expect(rows.single.completedAt, isNotNull);
   });
 
+  group('a saved set is counted once', () {
+    Future<TasbihBloc> finishThirtyThree(_Store store) async {
+      final bloc = TasbihBloc(database, counterStore: store);
+      addTearDown(bloc.close);
+      final done = next(bloc, (s) => s is TasbihCompleted);
+      for (var i = 0; i < 33; i++) {
+        bloc.add(IncrementCounter());
+      }
+      await done;
+      await pumpEventQueue();
+      return bloc;
+    }
+
+    test('changing the target after finishing adds nothing', () async {
+      final bloc = await finishThirtyThree(_Store());
+      expect(bloc.pendingCount, 0);
+      final changed = next(bloc, (s) => s.target == 100);
+      bloc.add(const ChangeTarget(100));
+      await changed;
+      // The 33 are in the history: still nothing pending.
+      expect(bloc.pendingCount, 0);
+      final one = next(bloc, (s) => s.count == 34);
+      bloc.add(IncrementCounter());
+      await one;
+      expect(bloc.pendingCount, 1);
+      final rows = await database.select(database.tasbihSessions).get();
+      expect(rows.single.count, 33);
+    });
+
+    test('undo after finishing does not count the set twice', () async {
+      final bloc = await finishThirtyThree(_Store());
+      final undone = next(bloc, (s) => s.count == 32);
+      bloc.add(DecrementCounter());
+      await undone;
+      expect(bloc.pendingCount, 0);
+    });
+
+    test('a relaunch after a saved set adds no second row', () async {
+      final store = _Store();
+      await finishThirtyThree(store);
+      expect(store.saved?.rowId, isNotNull);
+      expect(store.saved?.saved, 33);
+      // A cold start: a new bloc restores what was stored.
+      final relaunched = TasbihBloc(database, counterStore: store);
+      addTearDown(relaunched.close);
+      final restored = next(relaunched, (s) => s is TasbihCompleted);
+      relaunched.add(RestoreTasbih());
+      await restored;
+      await pumpEventQueue();
+      final rows = await database.select(database.tasbihSessions).get();
+      expect(rows, hasLength(1));
+      expect(relaunched.pendingCount, 0);
+    });
+
+    test('taps added outside the app update the same row', () async {
+      final store = _Store();
+      await finishThirtyThree(store);
+      final rowId = store.saved!.rowId;
+      // The home-screen widget adds two while the app is closed.
+      store.saved = store.saved!.withCount(35);
+      final relaunched = TasbihBloc(database, counterStore: store);
+      addTearDown(relaunched.close);
+      final restored = next(relaunched, (s) => s.count == 35);
+      relaunched.add(RestoreTasbih());
+      await restored;
+      await pumpEventQueue();
+      final rows = await database.select(database.tasbihSessions).get();
+      expect(rows.single.id, rowId);
+      expect(rows.single.count, 35);
+      expect(relaunched.pendingCount, 0);
+    });
+  });
+
+  test('the saved row survives a JSON round trip', () {
+    const saved = TasbihSnapshot(
+      dhikr: 'SubhanAllah',
+      target: 33,
+      count: 34,
+      rowId: 7,
+      saved: 33,
+    );
+    expect(TasbihSnapshot.fromJson(saved.toJson()), saved);
+    // Older payloads (and the native writers) carry no row: none is assumed.
+    final old = TasbihSnapshot.fromJson(_subhan.toJson());
+    expect(old?.rowId, isNull);
+    expect(old?.saved, 0);
+  });
+
   test('every tap is stored, mirrored, and can be undone', () async {
     final store = _Store();
     final live = _Surface();
