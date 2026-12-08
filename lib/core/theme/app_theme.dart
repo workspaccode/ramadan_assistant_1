@@ -65,15 +65,17 @@ class AppTheme {
     textDim: Color(0xFF98989D),
   );
 
+  // Desert: one terracotta hue (20°) in both modes, like the other
+  // palettes. It was maroon in light and khaki in dark.
   static const _darkDesert = RamadanThemeExtension(
-    primary: Color(0xFFC2B280),
+    primary: Color(0xFFDC9774),
     secondary: Color(0xFFE0BF78),
     background: Color(0xFF000000),
     background2: Color(0xFF111113),
     cardSurface: Color(0xFF1C1C1E),
     glassSurface: Color(0xC71C1C1E),
     borderColor: Color(0xFF38383A),
-    success: Color(0xFFC2B280),
+    success: Color(0xFFDC9774),
     error: Color(0xFFFF938A),
     warning: Color(0xFFEAB678),
     info: Color(0xFFA2C7D8),
@@ -140,14 +142,14 @@ class AppTheme {
   );
 
   static const _lightDesert = RamadanThemeExtension(
-    primary: Color(0xFF800000),
+    primary: Color(0xFF864727),
     secondary: Color(0xFF806016),
     background: Color(0xFFF2F2F7),
     background2: Color(0xFFF2F2F7),
     cardSurface: Color(0xFFFFFFFF),
     glassSurface: Color(0xF2FFFFFF),
     borderColor: Color(0xFFC6C6C8),
-    success: Color(0xFF800000),
+    success: Color(0xFF864727),
     error: Color(0xFFB83B36),
     warning: Color(0xFFAA6226),
     info: Color(0xFF386D86),
