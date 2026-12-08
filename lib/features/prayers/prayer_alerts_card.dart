@@ -127,7 +127,7 @@ class _PrayerAlertsCardState extends State<PrayerAlertsCard> {
             contentPadding: EdgeInsets.zero,
             secondary: Icon(
               Icons.watch_outlined,
-              color: Theme.of(context).colorScheme.primary,
+              color: context.ramadanTheme.textSecondary,
             ),
             title: Text(loc.prayer_alerts_title),
             subtitle: Text(loc.prayer_alerts_subtitle),

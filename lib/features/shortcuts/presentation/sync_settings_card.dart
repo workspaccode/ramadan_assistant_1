@@ -104,7 +104,10 @@ class _SyncSettingsCardState extends State<SyncSettingsCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.cloud_sync_outlined, color: context.primaryColor),
+                Icon(
+                  Icons.cloud_sync_outlined,
+                  color: context.ramadanTheme.textSecondary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

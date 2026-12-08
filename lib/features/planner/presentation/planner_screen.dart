@@ -429,7 +429,7 @@ class _DeviceCalendarCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SakinaSectionTitle(
+          SakinaCardTitle(
             context.loc.planner_calendar_connect,
             icon: Icons.calendar_today_outlined,
           ),
@@ -482,7 +482,7 @@ class _DeviceCalendarCard extends StatelessWidget {
           ],
           for (final event in state.deviceEvents) ...[
             const Divider(height: 32),
-            Text(event.title, style: context.textTheme.titleSmall),
+            Text(event.title, style: context.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
               DateFormat.yMMMd(

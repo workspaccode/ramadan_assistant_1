@@ -60,7 +60,8 @@ class _PersonalAlarmScreenState extends State<PersonalAlarmScreen> {
         padding: const EdgeInsets.all(24), child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: SakinaCard(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.alarm_rounded, size: 64, color: context.primaryColor),
+            Icon(Icons.alarm_rounded, size: 64,
+              color: context.ramadanTheme.textSecondary),
             const SizedBox(height: 24),
             Text(widget.title, textAlign: TextAlign.center,
               style: context.textTheme.headlineMedium),

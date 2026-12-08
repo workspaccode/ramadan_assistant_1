@@ -163,11 +163,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final isManual = type == 'update' && track == 'manual_update';
     final isPending = status == 'pending';
 
-    // The category is told by its icon and label; only maintenance
-    // borrows the warning colour.
-    final categoryColor = category == 'maintenance'
-        ? theme.warning
-        : theme.primary;
+    // The category is told by its icon and label, both neutral.
     final categoryIcon = switch (category) {
       'instant_update' => Icons.bolt_rounded,
       'manual_update' => Icons.storefront_rounded,
@@ -183,15 +179,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         children: [
           Row(
             children: [
-              Icon(categoryIcon, size: 16, color: categoryColor),
+              Icon(categoryIcon, size: 16, color: theme.textSecondary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'category_$category'.tr(),
-                  style: context.textTheme.labelMedium?.copyWith(
-                    color: categoryColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: context.textTheme.labelMedium,
                 ),
               ),
               if (timestamp != null)

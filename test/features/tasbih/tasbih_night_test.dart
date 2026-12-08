@@ -71,7 +71,7 @@ void main() {
     await tester.tapAt(const Offset(200, 400));
     await tester.pumpAndSettle();
     expect(bloc.state.count, 3);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('٣'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.undo_rounded));
     await tester.pumpAndSettle();

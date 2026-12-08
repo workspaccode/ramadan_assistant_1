@@ -19,7 +19,6 @@ class AppTheme {
   static const Color iosSystemIndigo = Color(0xFF5856D6);
 
   static Color get primaryColor => _lightEmerald.primary;
-  static Color get secondaryColor => _lightEmerald.secondary;
 
   // Neutrals follow Apple's semantic colours and are shared by every
   // palette; a palette is only its tint (primary) and brand gold.
@@ -304,14 +303,24 @@ class AppTheme {
       brightness: isDarkMode ? Brightness.dark : Brightness.light,
       primary: ext.primary,
       onPrimary: isDarkMode ? const Color(0xFF14231A) : Colors.white,
-      primaryContainer: ext.primary.withValues(alpha: 0.15),
-      onPrimaryContainer: ext.primary,
-      secondary: ext.secondary,
-      onSecondary: isDarkMode ? Colors.black : Colors.white,
-      // Tonal buttons are iOS "gray" buttons: a neutral fill with the tint
-      // on the label, not a gold box.
+      // No tinted containers: Material's "container" roles are the
+      // neutral fill with label-coloured content.
+      primaryContainer: fill,
+      onPrimaryContainer: ext.textPrimary,
+      // No second hue: Material derives tertiary from secondary (the time
+      // picker's AM/PM pill), so both are neutral.
+      secondary: ext.textSecondary,
+      onSecondary: ext.cardSurface,
+      tertiary: ext.textSecondary,
+      onTertiary: ext.cardSurface,
+      tertiaryContainer: fill,
+      onTertiaryContainer: ext.textPrimary,
+      // Material tints raised surfaces (pickers, menus) with primary.
+      surfaceTint: Colors.transparent,
+      // Tonal buttons are iOS "gray" buttons: a neutral fill and a
+      // label-coloured label.
       secondaryContainer: fill,
-      onSecondaryContainer: ext.primary,
+      onSecondaryContainer: ext.textPrimary,
       surface: ext.cardSurface,
       onSurface: ext.textPrimary,
       // Apple's tertiarySystemFill: the neutral fill for fields, chips,
@@ -373,7 +382,8 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: ext.textPrimary,
         ),
-        iconTheme: IconThemeData(color: ext.primary, size: 22),
+        // Bar icons (back, actions) are never coloured.
+        iconTheme: IconThemeData(color: ext.textPrimary, size: 22),
         systemOverlayStyle: isDarkMode
             ? const SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
@@ -464,24 +474,30 @@ class AppTheme {
       ),
 
       // ─── Text Button ──────────────────────────────────────────
+      // A secondary action is a grey capsule with a label-coloured label
+      // (as iOS 26 alert buttons): text is never tinted, and a plain label
+      // would not read as a button.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: ext.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          foregroundColor: ext.textPrimary,
+          backgroundColor: tonal,
+          disabledBackgroundColor: tonal.withValues(alpha: .5),
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           shape: const StadiumBorder(),
           textStyle: TextStyle(
             fontFamily: fontFamily,
-            fontSize: 17 * fontSizeMultiplier,
-            fontWeight: FontWeight.w400,
+            fontSize: 15 * fontSizeMultiplier,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
 
       // ─── Outlined Button ──────────────────────────────────────
-      // No outline: a secondary action is a tinted capsule.
+      // No outline: the same grey capsule as a text button.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: ext.primary,
+          foregroundColor: ext.textPrimary,
           backgroundColor: tonal,
           disabledBackgroundColor: tonal.withValues(alpha: .5),
           side: BorderSide.none,
@@ -527,7 +543,7 @@ class AppTheme {
         // is filled with the tint.
         labelStyle: TextStyle(
           fontFamily: fontFamily,
-          fontSize: 13 * fontSizeMultiplier,
+          fontSize: 15 * fontSizeMultiplier,
           color: WidgetStateColor.resolveWith(
             (states) => states.contains(WidgetState.selected)
                 ? colorScheme.onPrimary
@@ -552,7 +568,7 @@ class AppTheme {
           textStyle: WidgetStateProperty.resolveWith(
             (states) => TextStyle(
               fontFamily: fontFamily,
-              fontSize: 13 * fontSizeMultiplier,
+              fontSize: 15 * fontSizeMultiplier,
               fontWeight: states.contains(WidgetState.selected)
                   ? FontWeight.w600
                   : FontWeight.w400,
@@ -563,6 +579,8 @@ class AppTheme {
 
       // ─── List Tile ────────────────────────────────────────────
       listTileTheme: ListTileThemeData(
+        // Leading/trailing glyphs are decorative: secondary label grey.
+        iconColor: ext.textSecondary,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         minVerticalPadding: 12,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -590,6 +608,13 @@ class AppTheme {
       ),
 
       // ─── Input ────────────────────────────────────────────────
+      // The cursor and selection are controls and keep the tint; set here
+      // so iOS fields don't fall back to the (neutral) Cupertino primary.
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: ext.primary,
+        selectionColor: ext.primary.withValues(alpha: .3),
+        selectionHandleColor: ext.primary,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         // The grey fill of an iOS search field; no outline, even focused
@@ -617,6 +642,11 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
+        ),
+        // A focused field's label stays grey; the caret shows focus.
+        floatingLabelStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: ext.textSecondary,
         ),
         // textSecondary, not textDim: textDim on the focused dark fill was
         // 3.6:1.
@@ -668,8 +698,7 @@ class AppTheme {
 
       // ─── SnackBar ─────────────────────────────────────────────
       snackBarTheme: SnackBarThemeData(
-        // A neutral dark toast, as iOS uses; the action takes the
-        // palette's dark-mode tint, made to read on dark surfaces.
+        // A neutral dark toast, as iOS uses; its action is white, bold.
         backgroundColor: isDarkMode
             ? const Color(0xFF2C2C2E)
             : const Color(0xFF1C1C1E),
@@ -678,7 +707,7 @@ class AppTheme {
           fontSize: 14 * fontSizeMultiplier,
           color: Colors.white,
         ),
-        actionTextColor: _getDarkExtension(paletteId).primary,
+        actionTextColor: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         behavior: SnackBarBehavior.floating,
@@ -703,10 +732,25 @@ class AppTheme {
 
       // ─── Icons ────────────────────────────────────────────────
       iconTheme: IconThemeData(color: ext.textPrimary, size: 22),
-      // Icon-only buttons are controls, so they carry the tint (as bar
-      // buttons do on iOS); a field's clear button stays grey.
+
+      // ─── Date picker ──────────────────────────────────────────
+      // Today is a grey ring with plain digits; only the chosen day is
+      // filled with the tint.
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: ext.cardSurface,
+        surfaceTintColor: Colors.transparent,
+        headerForegroundColor: ext.textPrimary,
+        todayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colorScheme.onPrimary
+              : ext.textPrimary,
+        ),
+        todayBorder: BorderSide(color: ext.textSecondary),
+      ),
+      // Icons are never coloured: icon-only buttons take the label colour
+      // (decorative icons use the secondary label colour where drawn).
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: ext.primary),
+        style: IconButton.styleFrom(foregroundColor: ext.textPrimary),
       ),
 
       // ─── Checkbox ─────────────────────────────────────────────
@@ -758,21 +802,33 @@ class AppTheme {
       );
     }
 
+    // One ramp, Apple's text styles: 34 / 28 / 22 / 20 / 17 / 15 / 13 / 11.
+    // Roles that do the same job share a size, so a screen cannot drift
+    // (see .claude/skills/sakina-design-rules).
     return base.copyWith(
+      // Large Title: reserved for a root screen's title.
       displayLarge: make(34, FontWeight.w700, textPrimary),
+      // Title 1: the one hero value on a screen.
       displayMedium: make(28, FontWeight.w700, textPrimary),
-      displaySmall: make(24, FontWeight.w700, textPrimary),
+      // Title 2: a hero's secondary value, stat numbers.
+      displaySmall: make(22, FontWeight.w700, textPrimary),
       headlineLarge: make(22, FontWeight.w700, textPrimary),
-      headlineMedium: make(20, FontWeight.w600, textPrimary),
-      headlineSmall: make(18, FontWeight.w600, textPrimary),
+      // Title 3: section titles above cards.
+      headlineMedium: make(20, FontWeight.w700, textPrimary),
+      headlineSmall: make(20, FontWeight.w700, textPrimary),
+      // Headline: nav titles, card titles, an emphasised row.
       titleLarge: make(17, FontWeight.w600, textPrimary),
-      titleMedium: make(15, FontWeight.w600, textPrimary),
-      titleSmall: make(13, FontWeight.w600, textPrimary),
+      titleMedium: make(17, FontWeight.w600, textPrimary),
+      // Subheadline, emphasised.
+      titleSmall: make(15, FontWeight.w600, textPrimary),
+      // Body: row titles and content; Subheadline: supporting text.
       bodyLarge: make(17, FontWeight.w400, textPrimary),
       bodyMedium: make(15, FontWeight.w400, textPrimary),
+      // Footnote: captions, hints, section headers and footers.
       bodySmall: make(13, FontWeight.w400, textSecondary),
+      // Controls (buttons, segments, chips), badges, tab labels.
       labelLarge: make(15, FontWeight.w600, textPrimary),
-      labelMedium: make(12, FontWeight.w500, textSecondary),
+      labelMedium: make(13, FontWeight.w600, textSecondary),
       labelSmall: make(11, FontWeight.w400, textSecondary),
     );
   }
@@ -791,13 +847,15 @@ class AppTheme {
     final fontFamily = _getFontFamily(locale);
     final textColor = ext.textPrimary;
 
+    // Cupertino's primary colours labels and icons (dialog actions, nav-bar
+    // buttons), which the rules keep neutral.
     return CupertinoThemeData(
       brightness: isDarkMode ? Brightness.dark : Brightness.light,
-      primaryColor: ext.primary,
+      primaryColor: textColor,
       scaffoldBackgroundColor: ext.background,
       barBackgroundColor: ext.background2.withValues(alpha: 0.94),
       textTheme: CupertinoTextThemeData(
-        primaryColor: ext.primary,
+        primaryColor: textColor,
         navLargeTitleTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 34 * fontSizeMultiplier,
@@ -818,7 +876,7 @@ class AppTheme {
         actionTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 17 * fontSizeMultiplier,
-          color: ext.primary,
+          color: textColor,
         ),
         tabLabelTextStyle: TextStyle(
           fontFamily: fontFamily,

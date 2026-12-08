@@ -1,7 +1,7 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
+import 'package:ramadan_assistant/core/theme/app_theme.dart';
 
 class SettingsDialogs {
   static void showLanguageDialog(
@@ -42,38 +42,29 @@ class SettingsDialogs {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
                   'language'.tr(),
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: CupertinoColors.label.resolveFrom(context),
-                  ),
+                  style: context.textTheme.titleLarge,
                 ),
               ),
               const Divider(height: 1),
-              // Language options
+              // Language options: the selected row is told by weight and a
+              // filled check, never by colour.
               ...langNames.entries.map((entry) {
                 final isSelected = currentLang == entry.key;
                 return CupertinoListTile(
                   leading: Text(
                     langFlags[entry.key]!,
-                    style: const TextStyle(fontSize: 28),
+                    style: context.textTheme.headlineLarge,
                   ),
                   title: Text(
                     entry.value,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.normal,
-                      color: isSelected
-                          ? theme.primary
-                          : CupertinoColors.label.resolveFrom(context),
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: isSelected ? FontWeight.w600 : null,
                     ),
                   ),
                   trailing: isSelected
                       ? Icon(
                           CupertinoIcons.checkmark_alt_circle_fill,
-                          color: theme.primary,
+                          color: theme.textPrimary,
                           size: 24,
                         )
                       : null,
@@ -96,19 +87,22 @@ class SettingsDialogs {
     required String currentPalette,
     required Function(String) onSelected,
   }) {
+    final theme = context.ramadanTheme;
+    final locale = context.locale;
+    final isDark = context.isDark;
+    // Each swatch is the palette's real tint in the current mode, so it
+    // matches what the app turns into once chosen.
+    Color tintOf(String id) =>
+        (isDark
+                ? AppTheme.getDarkTheme(locale, paletteId: id)
+                : AppTheme.getLightTheme(locale, paletteId: id))
+            .colorScheme
+            .primary;
     final palettes = [
-      {
-        'id': 'emerald',
-        'name': 'Emerald Gold',
-        'color': const Color(0xFF06402B),
-      },
-      {
-        'id': 'midnight',
-        'name': 'Midnight Royal',
-        'color': const Color(0xFF001F3F),
-      },
-      {'id': 'desert', 'name': 'Desert Rose', 'color': const Color(0xFF800000)},
-      {'id': 'ocean', 'name': 'Ocean Calm', 'color': const Color(0xFF0D4F6B)},
+      {'id': 'emerald', 'name': 'Emerald Gold', 'color': tintOf('emerald')},
+      {'id': 'midnight', 'name': 'Midnight Royal', 'color': tintOf('midnight')},
+      {'id': 'desert', 'name': 'Desert Rose', 'color': tintOf('desert')},
+      {'id': 'ocean', 'name': 'Ocean Calm', 'color': tintOf('ocean')},
     ];
 
     showModalBottomSheet(
@@ -140,15 +134,12 @@ class SettingsDialogs {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
                   'color_palette'.tr(),
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: CupertinoColors.label.resolveFrom(context),
-                  ),
+                  style: context.textTheme.titleLarge,
                 ),
               ),
               const Divider(height: 1),
-              // Palette options
+              // Palette options: only the swatch shows the colour; the name
+              // and the check stay neutral.
               ...palettes.map((palette) {
                 final isSelected = currentPalette == palette['id'];
                 final color = palette['color'] as Color;
@@ -170,20 +161,14 @@ class SettingsDialogs {
                   ),
                   title: Text(
                     (palette['id'] as String).tr(),
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.normal,
-                      color: isSelected
-                          ? color
-                          : CupertinoColors.label.resolveFrom(context),
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      fontWeight: isSelected ? FontWeight.w600 : null,
                     ),
                   ),
                   trailing: isSelected
                       ? Icon(
                           CupertinoIcons.checkmark_alt_circle_fill,
-                          color: color,
+                          color: theme.textPrimary,
                           size: 24,
                         )
                       : null,

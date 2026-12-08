@@ -289,7 +289,7 @@ class _PlannerEventFormState extends State<PlannerEventForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SakinaSectionTitle(
+                      SakinaCardTitle(
                         context.loc.planner_meet_label,
                         icon: Icons.videocam_outlined,
                       ),

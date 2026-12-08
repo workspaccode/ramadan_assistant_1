@@ -331,9 +331,10 @@ class _WorshipScreenState extends State<WorshipScreen>
                         // it for screen readers.
                         ExcludeSemantics(
                           child: switch (snapshot.status(prayer)) {
+                            // A status glyph, not a control: no tint.
                             PrayerStatus.completed => Icon(
                               Icons.check_circle_rounded,
-                              color: theme.primary,
+                              color: theme.textPrimary,
                               size: 22,
                             ),
                             PrayerStatus.missed => Icon(
@@ -427,7 +428,9 @@ class _WorshipScreenState extends State<WorshipScreen>
               plan == null
                   ? worshipText(context, 'worship_plan_empty')
                   : range!,
-              style: context.textTheme.headlineSmall,
+              style: plan == null
+                  ? context.textTheme.bodyLarge
+                  : context.textTheme.headlineSmall,
             ),
             if (start != null && end != null && end < start) ...[
               const SizedBox(height: 8),
@@ -707,7 +710,7 @@ abstract class _EditorState<T extends StatefulWidget> extends State<T> {
             children: [
               Text(
                 worshipText(context, title),
-                style: context.textTheme.headlineSmall,
+                style: context.textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               ...fields.expand((field) => [field, const SizedBox(height: 16)]),
@@ -827,7 +830,7 @@ class _KhatmaCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: fraction,
               minHeight: 8,
-              backgroundColor: context.primaryColor.withValues(alpha: .12),
+              backgroundColor: SakinaColors.fill(context),
             ),
           ),
           const SizedBox(height: 6),

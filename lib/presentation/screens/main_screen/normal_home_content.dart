@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
+import 'package:ramadan_assistant/core/utils/time_left.dart';
 import 'package:ramadan_assistant/core/services/preferences_service.dart';
 import 'package:ramadan_assistant/core/theme/ramadan_theme_extension.dart';
 import 'package:ramadan_assistant/core/utils/permission_flow.dart';
@@ -392,106 +393,98 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           final nextPrayer = _getNextPrayer(state.prayerTimes);
           final progress = _calculateProgress(state.prayerTimes);
 
-          final remaining = nextPrayer.time.difference(DateTime.now());
-          final timeLeft = context.digits(
-            '${remaining.inHours.toString().padLeft(2, '0')}:${(remaining.inMinutes % 60).toString().padLeft(2, '0')}',
-          );
-          return Material(
-            color: SakinaColors.hero(context),
-            borderRadius: BorderRadius.circular(20),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              // The prayers tab, not a second copy of it.
-              onTap: () => AppTabNavigation.select(context, 1),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'next_prayer'.tr(),
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: SakinaColors.onHeroMuted,
+          // A plain card like the others: the next prayer leads by size,
+          // not by a coloured box. The bar is progress, so it keeps the tint.
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(kSakinaCardRadius),
+              boxShadow: sakinaCardShadow(context),
+            ),
+            child: Material(
+              color: theme.cardSurface,
+              borderRadius: BorderRadius.circular(kSakinaCardRadius),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                // The prayers tab, not a second copy of it.
+                onTap: () => AppTabNavigation.select(context, 1),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'next_prayer'.tr(),
+                              style: context.textTheme.bodySmall,
                             ),
                           ),
-                        ),
-                        // The same icon the prayers list uses for it.
-                        Icon(
-                          switch (nextPrayer.name) {
-                            'dhuhr' => Icons.wb_sunny_outlined,
-                            'asr' => Icons.wb_sunny_rounded,
-                            'maghrib' => Icons.nightlight_outlined,
-                            'isha' => Icons.bedtime_outlined,
-                            _ => Icons.wb_twilight_rounded,
-                          },
-                          color: SakinaColors.onHeroMuted,
-                          size: 24,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 24,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          nextPrayer.name.tr(),
-                          style: context.textTheme.displayMedium?.copyWith(
-                            color: Colors.white,
+                          // The same icon the prayers list uses for it.
+                          Icon(
+                            switch (nextPrayer.name) {
+                              'dhuhr' => Icons.wb_sunny_outlined,
+                              'asr' => Icons.wb_sunny_rounded,
+                              'maghrib' => Icons.nightlight_outlined,
+                              'isha' => Icons.bedtime_outlined,
+                              _ => Icons.wb_twilight_rounded,
+                            },
+                            color: theme.textSecondary,
+                            size: 22,
                           ),
-                        ),
-                        Text(
-                          DateFormat.jm(
-                            context.locale.languageCode,
-                          ).format(nextPrayer.time),
-                          style: context.textTheme.headlineLarge?.copyWith(
-                            color: Colors.white,
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            nextPrayer.name.tr(),
+                            style: context.textTheme.displayMedium,
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 16,
-                          color: SakinaColors.onHeroMuted,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            state.locationName,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: SakinaColors.onHeroMuted,
+                          Text(
+                            DateFormat.jm(
+                              context.locale.languageCode,
+                            ).format(nextPrayer.time),
+                            style: context.textTheme.headlineLarge,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 16,
+                            color: theme.textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              state.locationName,
+                              style: context.textTheme.bodySmall,
                             ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: SakinaColors.fill(context),
+                          minHeight: 6,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        backgroundColor: Colors.white.withValues(alpha: .12),
-                        valueColor: AlwaysStoppedAnimation(theme.accent),
-                        minHeight: 5,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${context.loc.ui_remaining}  $timeLeft',
-                      // The progress bar is the hero's one gold element.
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: SakinaColors.onHeroMuted,
+                      const SizedBox(height: 8),
+                      Text(
+                        '${context.loc.ui_remaining} ${timeLeftLabel(context, nextPrayer.time.difference(DateTime.now()))}',
+                        style: context.textTheme.bodySmall,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -591,7 +584,7 @@ class _NormalHomeContentState extends State<NormalHomeContent> {
           for (var i = 0; i < tools.length; i++) ...[
             SakinaSettingsTile(
               leading: SakinaIconChip(tools[i].$2),
-              title: Text(tools[i].$1, style: context.textTheme.titleMedium),
+              title: Text(tools[i].$1),
               trailing: Icon(
                 Icons.chevron_right,
                 textDirection: Directionality.of(context),

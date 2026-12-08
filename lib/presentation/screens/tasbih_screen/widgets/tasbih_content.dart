@@ -234,8 +234,11 @@ class _TasbihViewState extends State<TasbihView> {
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.all(22),
+                                    // The tap target, in the neutral fill:
+                                    // the beads around it carry the tint
+                                    // as progress.
                                     child: Material(
-                                      color: SakinaColors.hero(context),
+                                      color: SakinaColors.fill(context),
                                       shape: const CircleBorder(),
                                       clipBehavior: Clip.antiAlias,
                                       child: InkWell(
@@ -262,11 +265,17 @@ class _TasbihViewState extends State<TasbihView> {
                                                       context.digits(
                                                         state.count,
                                                       ),
-                                                      style: const TextStyle(
+                                                      // The one numeral
+                                                      // outside the type
+                                                      // ramp (see the
+                                                      // design rules).
+                                                      style: TextStyle(
                                                         fontSize: 72,
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: Colors.white,
+                                                        color: context
+                                                            .ramadanTheme
+                                                            .textPrimary,
                                                       ),
                                                     ),
                                                   ),
@@ -275,11 +284,7 @@ class _TasbihViewState extends State<TasbihView> {
                                                   '${'target'.tr()} ${context.digits(state.target)}',
                                                   style: context
                                                       .textTheme
-                                                      .bodySmall
-                                                      ?.copyWith(
-                                                        color: SakinaColors
-                                                            .onHeroMuted,
-                                                      ),
+                                                      .bodySmall,
                                                 ),
                                               ],
                                             ),
@@ -308,7 +313,8 @@ class _TasbihViewState extends State<TasbihView> {
                         textAlign: TextAlign.center,
                         style: context.textTheme.bodySmall,
                       ),
-                      if (state.count > 0)
+                      if (state.count > 0) ...[
+                        const SizedBox(height: 12),
                         TextButton.icon(
                           onPressed: () => context.read<TasbihBloc>().add(
                             DecrementCounter(),
@@ -316,6 +322,7 @@ class _TasbihViewState extends State<TasbihView> {
                           icon: const Icon(Icons.undo_rounded, size: 18),
                           label: Text(context.loc.tasbih_undo_one),
                         ),
+                      ],
                       if (state is TasbihSaveFailed) ...[
                         const SizedBox(height: 12),
                         Semantics(
@@ -490,17 +497,19 @@ class _TasbihViewState extends State<TasbihView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(
-              'cancel'.tr(),
-              style: TextStyle(color: theme.textSecondary),
-            ),
+            child: Text('cancel'.tr()),
           ),
-          TextButton(
+          // Destructive: a filled capsule in the error colour.
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: context.errorColor,
+              foregroundColor: context.colorScheme.onError,
+            ),
             onPressed: () {
               bloc.add(ResetCounter());
               Navigator.pop(context);
             },
-            child: Text('reset'.tr(), style: TextStyle(color: theme.error)),
+            child: Text('reset'.tr()),
           ),
         ],
       ),
@@ -626,11 +635,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                     Expanded(
                       child: Text(
                         'select_dhikr'.tr(),
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: theme.textPrimary,
-                        ),
+                        style: context.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -686,7 +691,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                 if (isSelected)
                                   Icon(
                                     Icons.check_circle,
-                                    color: theme.primary,
+                                    color: theme.textPrimary,
                                   ),
                               ],
                             ),
@@ -697,11 +702,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                     const SizedBox(height: 32),
                     Text(
                       'select_target'.tr(),
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textPrimary,
-                      ),
+                      style: context.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -728,11 +729,10 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                             ),
                             child: Text(
                               context.digits('$count'),
-                              style: TextStyle(
+                              style: context.textTheme.labelLarge?.copyWith(
                                 color: isSelected
                                     ? context.onPrimaryColor
                                     : theme.textPrimary,
-                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
@@ -753,8 +753,8 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                             Icon(
                               Icons.edit,
                               color: _isCustomTarget
-                                  ? theme.primary
-                                  : theme.textDim,
+                                  ? theme.textPrimary
+                                  : theme.textSecondary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -770,10 +770,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                         border: InputBorder.none,
                                         fillColor: Colors.transparent,
                                       ),
-                                      style: TextStyle(
-                                        color: theme.textPrimary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: context.textTheme.bodyLarge,
                                       onChanged: (val) {
                                         final n = int.tryParse(val);
                                         setState(
@@ -783,10 +780,7 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                                     )
                                   : Text(
                                       'custom_target'.tr(),
-                                      style: TextStyle(
-                                        color: theme.textPrimary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: context.textTheme.bodyLarge,
                                     ),
                             ),
                           ],
@@ -810,21 +804,11 @@ class _DhikrSelectionSheetState extends State<_DhikrSelectionSheet> {
                           );
                           Navigator.pop(context);
                         },
+                  // The theme's capsule and type; only the width is local.
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.primary,
-                    minimumSize: const Size(double.infinity, 56),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    minimumSize: const Size(double.infinity, 52),
                   ),
-                  child: Text(
-                    'start_tasbih'.tr(),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: context.onPrimaryColor,
-                    ),
-                  ),
+                  child: Text('start_tasbih'.tr()),
                 ),
               ),
             ],

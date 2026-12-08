@@ -108,7 +108,12 @@ class UmrahScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(dialog, false),
             child: Text(t('cancel')),
           ),
+          // Erases the current progress: a destructive confirm.
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: context.colorScheme.error,
+              foregroundColor: context.colorScheme.onError,
+            ),
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(t('confirm')),
           ),
@@ -305,21 +310,27 @@ class _StageBar extends StatelessWidget {
                         duration: const Duration(milliseconds: 250),
                         height: 6,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
+                        // Progress takes the tint; the track stays the
+                        // neutral fill.
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(3),
                           color: s.index <= current
                               ? context.primaryColor
-                              : context.primaryColor.withValues(alpha: .15),
+                              : context.colorScheme.surfaceContainerHighest,
                         ),
                       ),
                       const SizedBox(height: 4),
+                      // The current stage stands out by weight and the
+                      // label colour, not by a hue.
                       Text(
                         _label(context, s),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.textTheme.labelSmall?.copyWith(
                           fontWeight: s == stage ? FontWeight.w700 : null,
-                          color: s == stage ? context.primaryColor : null,
+                          color: s == stage
+                              ? context.ramadanTheme.textPrimary
+                              : null,
                         ),
                       ),
                     ],
@@ -447,8 +458,6 @@ class _RoundView extends StatelessWidget {
   }
 }
 
-const _gold = Color(0xFFC9A227);
-
 /// Top-down mataf: seven segments around the Kaaba, filled as rounds are
 /// completed, counter-clockwise from the Black Stone corner.
 class _TawafRing extends StatelessWidget {
@@ -471,6 +480,13 @@ class _TawafRing extends StatelessWidget {
                 surface: Theme.of(context).colorScheme.surface,
                 // Progress takes the one tint, like every other progress.
                 lap: context.primaryColor,
+                // Near-black in light mode; a dark grey in dark mode, where
+                // near-black would vanish into the background.
+                kaaba: context.isDark
+                    ? const Color(0xFF3A3A3C)
+                    : const Color(0xFF111111),
+                band: context.ramadanTheme.textSecondary,
+                stone: context.ramadanTheme.textPrimary,
               ),
             ),
           ),
@@ -492,12 +508,18 @@ class _TawafRingPainter extends CustomPainter {
     required this.marker,
     required this.surface,
     required this.lap,
+    required this.kaaba,
+    required this.band,
+    required this.stone,
   });
   final int done;
   final Color track;
   final Color marker;
   final Color surface;
   final Color lap;
+  final Color kaaba;
+  final Color band;
+  final Color stone;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -539,17 +561,19 @@ class _TawafRingPainter extends CustomPainter {
         gap,
       );
     }
-    // The Kaaba with its gold band, and the Black Stone corner.
-    final kaaba = Rect.fromCenter(center: c, width: 54, height: 62);
+    // The Kaaba with its band, and the Black Stone corner: told apart by
+    // shape (a ringed dot), not by colour.
+    final body = Rect.fromCenter(center: c, width: 54, height: 62);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(kaaba, const Radius.circular(4)),
-      Paint()..color = const Color(0xFF111111),
+      RRect.fromRectAndRadius(body, const Radius.circular(4)),
+      Paint()..color = kaaba,
     );
     canvas.drawRect(
-      Rect.fromLTWH(kaaba.left, kaaba.top + 13, kaaba.width, 7),
-      Paint()..color = _gold,
+      Rect.fromLTWH(body.left, body.top + 13, body.width, 7),
+      Paint()..color = band,
     );
-    canvas.drawCircle(kaaba.bottomLeft, 4.5, Paint()..color = _gold);
+    canvas.drawCircle(body.bottomLeft, 6.5, Paint()..color = surface);
+    canvas.drawCircle(body.bottomLeft, 4.5, Paint()..color = stone);
     // Where the pilgrim is now.
     final a = -math.pi / 2 - done * step;
     final at = c + Offset(math.cos(a), math.sin(a)) * r;
@@ -562,7 +586,11 @@ class _TawafRingPainter extends CustomPainter {
       old.done != done ||
       old.track != track ||
       old.marker != marker ||
-      old.lap != lap;
+      old.surface != surface ||
+      old.lap != lap ||
+      old.kaaba != kaaba ||
+      old.band != band ||
+      old.stone != stone;
 }
 
 /// Safa at the top, Marwa at the bottom; odd laps walk down to Marwa.
@@ -599,13 +627,15 @@ class _SaiTrack extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
+                      // The green-lights stretch: a wider, darker segment
+                      // of the track (the caption names it), not a hue.
                       Positioned(
                         top: 220 * .42,
                         child: Container(
                           width: 14,
                           height: 220 * .16,
                           decoration: BoxDecoration(
-                            color: Colors.green.withValues(alpha: .55),
+                            color: context.ramadanTheme.textSecondary,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -646,8 +676,11 @@ class _SaiTrack extends StatelessWidget {
                       horizontal: 10,
                       vertical: 6,
                     ),
+                    // The current lap sits on the neutral fill.
                     decoration: BoxDecoration(
-                      color: i == done ? _gold.withValues(alpha: .16) : null,
+                      color: i == done
+                          ? context.colorScheme.surfaceContainerHighest
+                          : null,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Row(
@@ -658,13 +691,17 @@ class _SaiTrack extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: i == done ? FontWeight.w700 : null,
                               color: i > done
-                                  ? context.ramadanTheme.textDim
+                                  ? context.ramadanTheme.textSecondary
                                   : null,
                             ),
                           ),
                         ),
                         if (i < done)
-                          Icon(Icons.check_rounded, size: 18, color: primary),
+                          Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: context.ramadanTheme.textPrimary,
+                          ),
                       ],
                     ),
                   ),
@@ -720,7 +757,11 @@ class _DoneView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.verified_rounded, size: 72, color: context.primaryColor),
+          Icon(
+            Icons.verified_rounded,
+            size: 72,
+            color: context.ramadanTheme.textSecondary,
+          ),
           const SizedBox(height: 16),
           Text(
             umrahText(context, 'done_title'),
@@ -759,17 +800,21 @@ class _RoundDots extends StatelessWidget {
                   height: size,
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   alignment: Alignment.center,
+                  // Done rounds are progress and take the tint; the current
+                  // one is the neutral fill with a label-coloured ring.
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < done
                         ? context.primaryColor
                         : i == done
-                        ? context.primaryColor.withValues(alpha: .18)
+                        ? context.colorScheme.surfaceContainerHighest
                         : Colors.transparent,
                     border: Border.all(
-                      color: context.primaryColor.withValues(
-                        alpha: i <= done ? 1 : .3,
-                      ),
+                      color: i < done
+                          ? context.primaryColor
+                          : i == done
+                          ? context.ramadanTheme.textPrimary
+                          : context.ramadanTheme.borderColor,
                       width: i == done ? 2 : 1,
                     ),
                   ),
@@ -808,14 +853,13 @@ class _GuideCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SakinaCard(
-    highlight: highlight,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (showHeading && card.subtitle != null)
           Text(
             card.subtitle!,
-            style: context.textTheme.labelLarge?.copyWith(
+            style: context.textTheme.titleSmall?.copyWith(
               color: context.ramadanTheme.textSecondary,
             ),
           ),
@@ -836,9 +880,13 @@ class _GuideCardView extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(top: 7, end: 8),
-                    child: Icon(Icons.circle, size: 6),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: 7, end: 8),
+                    child: Icon(
+                      Icons.circle,
+                      size: 6,
+                      color: context.ramadanTheme.textSecondary,
+                    ),
                   ),
                   Expanded(child: Text(line)),
                 ],
@@ -863,8 +911,9 @@ class _DuaBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(14),
+    // The neutral fill, never a tinted box.
     decoration: BoxDecoration(
-      color: context.primaryColor.withValues(alpha: .07),
+      color: context.colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
@@ -889,7 +938,7 @@ class _DuaBox extends StatelessWidget {
   );
 }
 
-/// The one action of each step: a large gold button in the thumb zone with
+/// The one action of each step: a large tinted button in the thumb zone with
 /// a haptic tick, plus undo and a quiet «محفوظ» reassurance.
 class _BottomAction extends StatelessWidget {
   const _BottomAction({
@@ -909,7 +958,7 @@ class _BottomAction extends StatelessWidget {
   }
 
   @override
-  // No slab: the gold capsule floats on the page background, like an iOS
+  // No slab: the tinted capsule floats on the page background, like an iOS
   // bottom toolbar.
   Widget build(BuildContext context) => Material(
     color: Theme.of(context).scaffoldBackgroundColor,
@@ -941,7 +990,6 @@ class _BottomAction extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: context.textTheme.headlineLarge?.copyWith(
                             color: context.onPrimaryColor,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -950,6 +998,7 @@ class _BottomAction extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -971,7 +1020,7 @@ class _BottomAction extends StatelessWidget {
                 Icon(
                   Icons.lock_outline_rounded,
                   size: 14,
-                  color: context.ramadanTheme.textDim,
+                  color: context.ramadanTheme.textSecondary,
                 ),
                 const SizedBox(width: 4),
                 Text(

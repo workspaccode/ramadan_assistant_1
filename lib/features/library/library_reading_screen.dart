@@ -162,8 +162,10 @@ class _LibraryReadingScreenState extends State<LibraryReadingScreen>
             SakinaCard(
               child: SelectableText(
                 item.text(locale),
-                style: context.textTheme.titleLarge?.copyWith(
-                  fontSize: 22,
+                // Reading text: Title 3's size at regular weight, scaled
+                // by the app's font-size setting like the rest.
+                style: context.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w400,
                   height: 1.8,
                 ),
               ),

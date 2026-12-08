@@ -166,7 +166,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.restart_alt_rounded));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'reset'.tr()));
+      await tester.tap(find.widgetWithText(FilledButton, 'reset'.tr()));
       await tester.pumpAndSettle();
       expect(bloc.events.whereType<ResetCounter>(), hasLength(1));
       expect(tester.takeException(), isNull);

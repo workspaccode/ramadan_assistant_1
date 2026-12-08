@@ -39,7 +39,8 @@ class NotificationService {
         channelName: 'Daily Progress Reports',
         channelDescription: 'Summary of your daily worship performance',
         importance: NotificationImportance.High,
-        defaultColor: AppTheme.secondaryColor,
+        // No defaultColor: gold was a second hue; the system's neutral
+        // notification colour applies.
       ),
       NotificationChannel(
         channelKey: 'app_updates',

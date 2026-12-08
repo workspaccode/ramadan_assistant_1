@@ -19,10 +19,6 @@ String hijriDateLabel(BuildContext context, [HijriCalendar? date]) {
 
 /// Shared visual language from report/ui/new. The app name remains Tawabti.
 class SakinaColors {
-  static Color hero(BuildContext context) => HSLColor.fromColor(
-    context.primaryColor,
-  ).withLightness(context.isDark ? 0.16 : 0.20).toColor();
-
   /// The neutral grey fill (Apple's tertiarySystemFill) for badges, tracks
   /// and the current row. Never tinted: colour is kept for what you can
   /// press.
@@ -33,15 +29,6 @@ class SakinaColors {
   /// the text it follows.
   static Color chevron(BuildContext context) =>
       context.isDark ? const Color(0xFF48484A) : const Color(0xFFC4C4C7);
-
-  /// Brand gold. A fill and a mark on the hero; never text on a light surface.
-  static Color gold(BuildContext context) => context.ramadanTheme.accent;
-
-  /// Secondary text and icons on [hero] (≥ 5.8:1 in every palette).
-  static const onHeroMuted = Color(0xCCFFFFFF);
-
-  /// Text and icons on a [gold] fill (9.6:1).
-  static const onGold = Color(0xFF3D2E00);
 }
 
 /// Corner radius of a card. Rows and fields inside use smaller radii, so
@@ -66,27 +53,20 @@ List<BoxShadow> sakinaCardShadow(BuildContext context) => context.isDark
       ];
 
 /// A borderless card on the grouped background.
-///
-/// [highlight] marks the current item (the current step, say) with the mint
-/// fill the next-prayer row uses, instead of an outline.
 class SakinaCard extends StatelessWidget {
   const SakinaCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.color,
-    this.highlight = false,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
-    final fill = highlight
-        ? SakinaColors.fill(context)
-        : color ?? context.ramadanTheme.cardSurface;
+    final fill = color ?? context.ramadanTheme.cardSurface;
     const shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(kSakinaCardRadius)),
     );
@@ -177,8 +157,8 @@ class SakinaGlass extends StatelessWidget {
   }
 }
 
-/// A row or tool icon: the tint glyph alone, no box behind it, in a square
-/// slot so rows line up.
+/// A row or tool icon: a grey glyph alone, no box behind it, in a square
+/// slot so rows line up. Icons are never coloured.
 class SakinaIconChip extends StatelessWidget {
   const SakinaIconChip(this.icon, {super.key, this.size = 36});
   final IconData icon;
@@ -187,7 +167,11 @@ class SakinaIconChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: Icon(icon, color: context.primaryColor, size: size * .66),
+    child: Icon(
+      icon,
+      color: context.ramadanTheme.textSecondary,
+      size: size * .66,
+    ),
   );
 }
 
@@ -226,11 +210,49 @@ class SakinaBadge extends StatelessWidget {
   }
 }
 
+/// A section's title, above its cards (Title 3).
 class SakinaSectionTitle extends StatelessWidget {
   const SakinaSectionTitle(this.title, {super.key, this.icon, this.trailing});
   final String title;
   final IconData? icon;
   final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => _TitleRow(
+    title: title,
+    icon: icon,
+    trailing: trailing,
+    style: context.textTheme.headlineSmall,
+  );
+}
+
+/// A card's own title, inside it (Headline), below a section title's size.
+class SakinaCardTitle extends StatelessWidget {
+  const SakinaCardTitle(this.title, {super.key, this.icon, this.trailing});
+  final String title;
+  final IconData? icon;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => _TitleRow(
+    title: title,
+    icon: icon,
+    trailing: trailing,
+    style: context.textTheme.titleLarge,
+  );
+}
+
+class _TitleRow extends StatelessWidget {
+  const _TitleRow({
+    required this.title,
+    required this.icon,
+    required this.trailing,
+    required this.style,
+  });
+  final String title;
+  final IconData? icon;
+  final Widget? trailing;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -239,7 +261,7 @@ class SakinaSectionTitle extends StatelessWidget {
         Icon(icon, color: context.ramadanTheme.textSecondary, size: 22),
         const SizedBox(width: 8),
       ],
-      Expanded(child: Text(title, style: context.textTheme.titleLarge)),
+      Expanded(child: Text(title, style: style)),
       ?trailing,
     ],
   );
@@ -481,8 +503,9 @@ class SakinaSettingsTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Body: the same size as every other list row.
                   DefaultTextStyle(
-                    style: context.textTheme.bodyMedium!,
+                    style: context.textTheme.bodyLarge!,
                     child: title,
                   ),
                   if (subtitle != null) ...[
@@ -576,25 +599,20 @@ class SakinaBottomBar extends StatelessWidget {
               indicatorColor: SakinaColors.fill(context),
               indicatorShape: const StadiumBorder(),
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              // No colour: the chosen tab is the grey pill, a filled glyph
+              // and a bold label.
               labelTextStyle: WidgetStateProperty.resolveWith(
                 (states) => context.textTheme.labelSmall?.copyWith(
-                  // Not textSecondary: over the hero card scrolling under
-                  // the glass that fell to ~4:1.
-                  color: states.contains(WidgetState.selected)
-                      ? context.primaryColor
-                      : context.ramadanTheme.textPrimary,
-                  fontSize: 11,
+                  color: context.ramadanTheme.textPrimary,
                   fontWeight: states.contains(WidgetState.selected)
                       ? FontWeight.w600
                       : FontWeight.w400,
                 ),
               ),
-              iconTheme: WidgetStateProperty.resolveWith(
-                (states) => IconThemeData(
+              iconTheme: WidgetStatePropertyAll(
+                IconThemeData(
                   size: 23,
-                  color: states.contains(WidgetState.selected)
-                      ? context.primaryColor
-                      : context.ramadanTheme.textPrimary,
+                  color: context.ramadanTheme.textPrimary,
                 ),
               ),
             ),

@@ -352,9 +352,10 @@ class _DhikrScreenState extends State<DhikrScreen> {
                   Text(
                     text,
                     textAlign: TextAlign.center,
-                    style: context.textTheme.headlineSmall?.copyWith(
+                    // Reading text, same style as the library's.
+                    style: context.textTheme.headlineMedium?.copyWith(
                       height: 1.9,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(height: 20),

@@ -47,7 +47,7 @@ class PrayerTimesScreen extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.location_off_outlined,
-                      color: context.primaryColor,
+                      color: context.ramadanTheme.textSecondary,
                       size: 40,
                     ),
                     const SizedBox(height: 16),

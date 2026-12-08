@@ -292,12 +292,13 @@ class _Row extends StatelessWidget {
         entry.kind == _Kind.prayer ||
         entry.kind == _Kind.next ||
         entry.kind == _Kind.prayed;
-    // Filled = done or a fixed appointment; a ring = still ahead.
+    // Filled = done or a fixed appointment; a ring = still ahead. Only
+    // "done" (a checked box) takes the tint; the next prayer is marked by
+    // size and halo in the label colour, appointments in grey.
     final dot = switch (entry.kind) {
       _Kind.prayed || _Kind.wirdDone => primary,
-      // One tint: the next prayer is marked by size and halo, not gold.
-      _Kind.next => primary,
-      _Kind.event => theme.info,
+      _Kind.next => theme.textPrimary,
+      _Kind.event => theme.textSecondary,
       _Kind.wird => theme.textDim,
       _Kind.prayer => theme.textDim,
     };
@@ -324,7 +325,7 @@ class _Row extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: emphasized
                           ? Border.all(
-                              color: primary.withValues(alpha: .25),
+                              color: theme.textPrimary.withValues(alpha: .15),
                               width: 3,
                               strokeAlign: BorderSide.strokeAlignOutside,
                             )
@@ -396,16 +397,14 @@ class _Pill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          text,
-          style: context.textTheme.labelSmall?.copyWith(
-            color: context.ramadanTheme.textSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(text, style: context.textTheme.labelMedium),
         if (check) ...[
           const SizedBox(width: 3),
-          Icon(Icons.check_rounded, size: 13, color: context.primaryColor),
+          Icon(
+            Icons.check_rounded,
+            size: 13,
+            color: context.ramadanTheme.textSecondary,
+          ),
         ],
       ],
     ),
@@ -418,7 +417,8 @@ class _NowLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final red = context.ramadanTheme.error;
+    // Now, in the label colour: a mark, not an alert.
+    final ink = context.ramadanTheme.textPrimary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -429,21 +429,21 @@ class _NowLine extends StatelessWidget {
               child: Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(color: red, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
               ),
             ),
           ),
           const SizedBox(width: 6),
           Text(
             '${context.loc.home_now} ${DateFormat.jm(context.locale.languageCode).format(now)}',
-            style: context.textTheme.labelSmall?.copyWith(
-              color: red,
-              fontWeight: FontWeight.w700,
-            ),
+            style: context.textTheme.labelMedium?.copyWith(color: ink),
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Container(height: 1.5, color: red.withValues(alpha: .6)),
+            child: Container(
+              height: 1,
+              color: context.ramadanTheme.borderColor,
+            ),
           ),
         ],
       ),

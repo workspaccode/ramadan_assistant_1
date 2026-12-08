@@ -1,6 +1,5 @@
 import 'package:ramadan_assistant/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
-import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 class UpdateDetailsDialog extends StatelessWidget {
   final Map<String, dynamic> updateData;
@@ -36,14 +35,16 @@ class UpdateDetailsDialog extends StatelessWidget {
             .toList() ??
         [];
 
+    final theme = context.ramadanTheme;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 500),
         decoration: BoxDecoration(
-          // The app's hero surface instead of an unrelated navy.
-          color: SakinaColors.hero(context),
+          // The dialog surface: white in light mode, the card grey in dark.
+          color: theme.cardSurface,
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
@@ -58,44 +59,20 @@ class UpdateDetailsDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header with Rocket Icon
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    SakinaColors.gold(context).withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(28),
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: SakinaColors.gold(context).withValues(alpha: 0.14),
-                    ),
-                    child: Icon(
-                      Icons.rocket_launch,
-                      color: SakinaColors.gold(context),
-                      size: 32,
-                    ),
+                  Icon(
+                    Icons.rocket_launch,
+                    color: theme.textSecondary,
+                    size: 48,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: context.textTheme.titleLarge,
                   ),
                   if (version.isNotEmpty)
                     Padding(
@@ -103,11 +80,7 @@ class UpdateDetailsDialog extends StatelessWidget {
                       child: Text(
                         // Kept left to right inside RTL text.
                         '\u2066v$version${patch.isNotEmpty ? ' (Patch #$patch)' : ''}\u2069',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: context.textTheme.bodySmall,
                       ),
                     ),
                 ],
@@ -124,10 +97,8 @@ class UpdateDetailsDialog extends StatelessWidget {
                     if (body.isNotEmpty) ...[
                       Text(
                         body,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 16,
-                          height: 1.5,
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          color: theme.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -140,9 +111,7 @@ class UpdateDetailsDialog extends StatelessWidget {
                         Icons.star_rounded,
                       ),
                       const SizedBox(height: 12),
-                      ...features.map(
-                        (f) => _buildListItem(f, SakinaColors.gold(context)),
-                      ),
+                      ...features.map((f) => _buildListItem(context, f)),
                       const SizedBox(height: 24),
                     ],
 
@@ -153,16 +122,15 @@ class UpdateDetailsDialog extends StatelessWidget {
                         Icons.bug_report_rounded,
                       ),
                       const SizedBox(height: 12),
-                      ...fixes.map(
-                        (f) => _buildListItem(f, SakinaColors.onHeroMuted),
-                      ),
+                      ...fixes.map((f) => _buildListItem(context, f)),
                     ],
                   ],
                 ),
               ),
             ),
 
-            // Footer Buttons
+            // Footer Buttons: the theme's grey capsule for close, the tint
+            // for the main action.
             Padding(
               padding: const EdgeInsets.all(24),
               child: Row(
@@ -172,42 +140,23 @@ class UpdateDetailsDialog extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        backgroundColor: Colors.white.withValues(alpha: 0.10),
-                        shape: const StadiumBorder(),
                       ),
-                      child: Text(
-                        'close_btn'.tr(),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: Text('close_btn'.tr()),
                     ),
                   ),
                   if (onUpdateTap != null) ...[
                     const SizedBox(width: 12),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton(
+                      child: FilledButton(
                         onPressed: () {
                           Navigator.pop(context);
                           onUpdateTap!();
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: SakinaColors.gold(context),
-                          foregroundColor: SakinaColors.onGold,
+                        style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: const StadiumBorder(),
-                          elevation: 0,
                         ),
-                        child: Text(
-                          'update_now_btn'.tr(),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        child: Text('update_now_btn'.tr()),
                       ),
                     ),
                   ],
@@ -227,21 +176,14 @@ class UpdateDetailsDialog extends StatelessWidget {
   ) {
     return Row(
       children: [
-        Icon(icon, color: SakinaColors.gold(context), size: 20),
+        Icon(icon, color: context.ramadanTheme.textSecondary, size: 20),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            color: SakinaColors.gold(context),
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        Text(title, style: context.textTheme.titleSmall),
       ],
     );
   }
 
-  Widget _buildListItem(String text, Color bulletColor) {
+  Widget _buildListItem(BuildContext context, String text) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 8, start: 4),
       child: Row(
@@ -253,22 +195,13 @@ class UpdateDetailsDialog extends StatelessWidget {
               width: 6,
               height: 6,
               decoration: BoxDecoration(
-                color: bulletColor.withValues(alpha: 0.8),
+                color: context.ramadanTheme.textSecondary,
                 shape: BoxShape.circle,
               ),
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: SakinaColors.onHeroMuted,
-                fontSize: 15,
-                height: 1.4,
-              ),
-            ),
-          ),
+          Expanded(child: Text(text, style: context.textTheme.bodyMedium)),
         ],
       ),
     );

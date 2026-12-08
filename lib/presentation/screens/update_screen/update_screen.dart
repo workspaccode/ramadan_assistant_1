@@ -100,26 +100,15 @@ class _UpdateScreenState extends State<UpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.ramadanTheme;
-
     return Scaffold(
       backgroundColor: context.backgroundColor,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
+          // The theme's neutral bar and large title.
           CupertinoSliverNavigationBar(
-            backgroundColor: theme.primary.withValues(alpha: 0.9),
             border: null,
-            largeTitle: Text(
-              'update_screen_title'.tr(),
-              style: TextStyle(
-                color: context.isDark
-                    ? CupertinoColors.white
-                    : CupertinoColors.black,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Cairo',
-              ),
-            ),
+            largeTitle: Text('update_screen_title'.tr()),
           ),
           SliverFillRemaining(
             hasScrollBody: false,
@@ -160,7 +149,9 @@ class _UpdateScreenState extends State<UpdateScreen> {
           const SizedBox(height: 24),
           Text(
             'checking_updates'.tr(),
-            style: TextStyle(color: theme.textSecondary, fontSize: 16),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: theme.textSecondary,
+            ),
           ),
         ],
       ),
@@ -186,11 +177,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
         // Title
         Text(
           title,
-          style: TextStyle(
-            color: theme.textPrimary,
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: context.textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 12),
@@ -198,7 +185,9 @@ class _UpdateScreenState extends State<UpdateScreen> {
         // Description
         Text(
           description,
-          style: TextStyle(color: theme.textSecondary, fontSize: 16),
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: theme.textSecondary,
+          ),
           textAlign: TextAlign.center,
         ),
 
@@ -215,14 +204,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'new_features'.tr(),
-                  style: TextStyle(
-                    color: theme.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text('new_features'.tr(), style: context.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 ...changelog.map<Widget>(
                   (item) => Padding(
@@ -233,16 +215,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
                         Icon(
                           Icons.check_circle,
                           size: 16,
-                          color: theme.primary,
+                          color: theme.textSecondary,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             item.toString(),
-                            style: TextStyle(
-                              color: theme.textSecondary,
-                              fontSize: 14,
-                            ),
+                            style: context.textTheme.bodyMedium,
                           ),
                         ),
                       ],
@@ -260,11 +239,11 @@ class _UpdateScreenState extends State<UpdateScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.download, size: 16, color: theme.textDim),
+              Icon(Icons.download, size: 16, color: theme.textSecondary),
               const SizedBox(width: 6),
               Text(
                 '${'size_label'.tr()}: $size MB',
-                style: TextStyle(color: theme.textDim, fontSize: 13),
+                style: context.textTheme.bodySmall,
               ),
             ],
           ),
@@ -279,16 +258,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
           child: FilledButton.icon(
             onPressed: _performUpdate,
             icon: const Icon(Icons.download_rounded),
-            label: Text(
-              'update_now_btn'.tr(),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
+            label: Text('update_now_btn'.tr()),
           ),
         ),
       ],
@@ -310,18 +280,13 @@ class _UpdateScreenState extends State<UpdateScreen> {
             ),
           ),
           const SizedBox(height: 32),
-          Text(
-            'downloading_update'.tr(),
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Text('downloading_update'.tr(), style: context.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             'dont_close_app'.tr(),
-            style: TextStyle(color: theme.textSecondary, fontSize: 14),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: theme.textSecondary,
+            ),
           ),
         ],
       ),
@@ -334,31 +299,19 @@ class _UpdateScreenState extends State<UpdateScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: context.primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.check_circle_rounded,
-              size: 64,
-              color: context.primaryColor,
-            ),
+          Icon(
+            Icons.check_circle_rounded,
+            size: 64,
+            color: theme.textSecondary,
           ),
           const SizedBox(height: 32),
-          Text(
-            'update_completed'.tr(),
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text('update_completed'.tr(), style: context.textTheme.headlineSmall),
           const SizedBox(height: 12),
           Text(
             'restart_to_apply'.tr(),
-            style: TextStyle(color: theme.textSecondary, fontSize: 16),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: theme.textSecondary,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
@@ -368,13 +321,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
             child: FilledButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: Text('back'.tr(), style: const TextStyle(fontSize: 18)),
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
+              label: Text('back'.tr()),
             ),
           ),
         ],
@@ -388,31 +335,15 @@ class _UpdateScreenState extends State<UpdateScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: context.primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.verified_rounded,
-              size: 64,
-              color: context.primaryColor,
-            ),
-          ),
+          Icon(Icons.verified_rounded, size: 64, color: theme.textSecondary),
           const SizedBox(height: 32),
-          Text(
-            'up_to_date_title'.tr(),
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text('up_to_date_title'.tr(), style: context.textTheme.headlineSmall),
           const SizedBox(height: 12),
           Text(
             'no_updates_available'.tr(),
-            style: TextStyle(color: theme.textSecondary, fontSize: 16),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: theme.textSecondary,
+            ),
           ),
           const SizedBox(height: 32),
           TextButton.icon(
@@ -426,37 +357,24 @@ class _UpdateScreenState extends State<UpdateScreen> {
   }
 
   Widget _buildErrorState(BuildContext context) {
-    final theme = context.ramadanTheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: context.errorColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.error_outline_rounded,
-              size: 64,
-              color: context.errorColor,
-            ),
+          // An error state may keep the error colour on its glyph; no
+          // tinted circle behind it.
+          Icon(
+            Icons.error_outline_rounded,
+            size: 64,
+            color: context.errorColor,
           ),
           const SizedBox(height: 32),
-          Text(
-            'error_occurred'.tr(),
-            style: TextStyle(
-              color: theme.textPrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text('error_occurred'.tr(), style: context.textTheme.headlineSmall),
           if (_errorMessage != null) ...[
             const SizedBox(height: 8),
             Text(
               _errorMessage!,
-              style: TextStyle(color: theme.textDim, fontSize: 13),
+              style: context.textTheme.bodySmall,
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
