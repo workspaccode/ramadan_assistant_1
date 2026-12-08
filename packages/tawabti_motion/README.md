@@ -13,10 +13,12 @@ count is worse than none.
 - **Distance:** every step adds its length at the pace it was taken. The
   harwala (men jog between the green markers) takes longer steps than a
   walk, and a tired or crowded walk takes shorter ones.
-- **Calibration:** the first lap the pilgrim confirms fits the generic
-  stride to them; each later lap refines it, using the median. Until then
-  there are no cues. A lap confirmed far too early or late (outside 0.6–1.6×
-  the generic model) is left out of the fitting.
+- **Calibration:** a confirmed lap fits the generic stride to the
+  pilgrim, and each later lap refines it, using the median. A lap teaches
+  only if the tracker saw it start, that is, it began when the previous lap
+  was confirmed. Lap 1 never teaches: the walk from the Maqam to Safa counts
+  into it. So lap 2 calibrates and cues begin on lap 3. A lap confirmed far
+  too early or late (outside 0.6–1.6× the generic model) is left out.
 - **Cues:**
   - `LapCue.arrived`: at least 90 % of a lap (394.5 m), then standing still
     for 6 s, as people do on Safa and Marwa for dua. A crowd halt mid-way is

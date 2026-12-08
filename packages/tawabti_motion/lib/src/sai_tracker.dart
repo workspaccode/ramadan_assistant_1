@@ -77,10 +77,15 @@ class SaiConfig {
 /// Follows one Sa'i from step-counter readings alone: no map, no location.
 ///
 /// Every step adds its length at the pace it was taken, so a harwala and a
-/// walk both count as the ground they cover. The first lap the pilgrim
-/// confirms fits the generic stride to them, and each later lap refines it
-/// (the median, so one mistimed confirmation doesn't spoil it). Until then
-/// there are no cues, only a rough [progress].
+/// walk both count as the ground they cover. A confirmed lap fits the
+/// generic stride to the pilgrim, and each later lap refines it (the median,
+/// so one mistimed confirmation doesn't spoil it). Until then there are no
+/// cues, only a rough [progress].
+///
+/// Only a lap whose start the tracker saw can teach it: one that began when
+/// the previous lap was confirmed. The first lap never does, because the
+/// tracker starts before the pilgrim reaches Safa (the walk from the Maqam
+/// counts into it). So cues begin on the third lap.
 ///
 /// Feed it [add] for each reading and [tick] while no readings come, so a
 /// stop is noticed. Lap numbers stay with the app; this only says how far
@@ -103,6 +108,12 @@ class SaiTracker {
   /// What each confirmation carried into the next lap, for [undoLap].
   final List<double> _carried = [];
 
+  /// Whether each confirmed lap started where the tracker saw it start.
+  final List<bool> _learned = [];
+
+  /// Whether the current lap began at a confirmation the tracker saw.
+  bool _startKnown = false;
+
   /// [_raw] when the last cue was dismissed.
   double? _dismissedAt;
 
@@ -114,6 +125,9 @@ class SaiTracker {
 
   /// Whether a confirmed lap has fitted the stride to this person.
   bool get calibrated => _scale != null;
+
+  /// Whether the current lap, once confirmed, will teach the stride.
+  bool get learnsThisLap => _startKnown;
 
   /// Metres into the current lap.
   double get distance => _raw * (_scale ?? 1);
@@ -206,7 +220,9 @@ class SaiTracker {
     }
     _laps.add(_raw - carry);
     _carried.add(carry);
+    _learned.add(_startKnown);
     _raw = carry;
+    _startKnown = true;
     _dismissedAt = null;
   }
 
@@ -214,6 +230,7 @@ class SaiTracker {
   void undoLap() {
     if (_laps.isEmpty) return;
     _raw += _laps.removeLast() - _carried.removeLast();
+    _startKnown = _learned.removeLast();
     _dismissedAt = null;
   }
 
@@ -223,6 +240,8 @@ class SaiTracker {
     'raw': _raw,
     'laps': _laps,
     'carried': _carried,
+    'learned': _learned,
+    'startKnown': _startKnown,
     if (_last case final last?) 'lastMs': last.at.inMilliseconds,
     if (_last case final last?) 'lastTotal': last.total,
   };
@@ -235,9 +254,16 @@ class SaiTracker {
     tracker._raw = (json['raw'] as num?)?.toDouble() ?? 0;
     tracker._laps.addAll(_doubles(json['laps']));
     tracker._carried.addAll(_doubles(json['carried']));
+    tracker._learned.addAll([
+      for (final v in json['learned'] as List? ?? const []) v == true,
+    ]);
     while (tracker._carried.length < tracker._laps.length) {
       tracker._carried.add(0);
     }
+    while (tracker._learned.length < tracker._laps.length) {
+      tracker._learned.add(false);
+    }
+    tracker._startKnown = json['startKnown'] == true;
     final ms = json['lastMs'] as int?;
     final total = json['lastTotal'] as int?;
     if (ms != null && total != null) {
@@ -255,8 +281,8 @@ class SaiTracker {
   double? get _scale {
     final (low, high) = config.plausibleScale;
     final scales = [
-      for (final raw in _laps)
-        if (raw > 0) config.lapMetres / raw,
+      for (var i = 0; i < _laps.length; i++)
+        if (_learned[i] && _laps[i] > 0) config.lapMetres / _laps[i],
     ].where((s) => s >= low && s <= high).toList()..sort();
     if (scales.isEmpty) return null;
     final mid = scales.length ~/ 2;
