@@ -1,0 +1,10 @@
+name: tawabti_motion
+description: Follows a pilgrim's Sa'i from the phone's step counter, without maps or location. Pure Dart, so it runs and is tested without a device.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  test: ^1.25.0

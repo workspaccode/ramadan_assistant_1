@@ -85,6 +85,8 @@ dependencies:
   # Local plugin: redraws the Android home-screen widgets from any engine.
   tawabti_widgets:
     path: packages/tawabti_widgets
+  tawabti_motion:
+    path: packages/tawabti_motion
 
 dev_dependencies:
   flutter_test:

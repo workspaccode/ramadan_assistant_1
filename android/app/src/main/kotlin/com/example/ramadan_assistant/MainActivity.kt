@@ -7,12 +7,14 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import com.example.ramadan_assistant.wear.WearDart
 
 class MainActivity: FlutterActivity() {
     private var features: MethodChannel? = null
     private var overlay: MethodChannel? = null
+    private var steps: EventChannel? = null
     private lateinit var calendar: NativeCalendarBridge
     private val shortcutIds = setOf("tasbih", "prayers", "worship", "planner", "library", "umrah")
     private var pendingShortcut: String? = null
@@ -26,6 +28,8 @@ class MainActivity: FlutterActivity() {
         val overlayBridge = ReaderOverlayBridge(this)
         overlay = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.tawabti/overlay")
         overlay!!.setMethodCallHandler { call, result -> overlayBridge.handle(call, result) }
+        steps = EventChannel(flutterEngine.dartExecutor.binaryMessenger, "app.tawabti/steps")
+        steps!!.setStreamHandler(StepCounterBridge(this))
         features = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.tawabti/features")
         features!!.setMethodCallHandler { call, result ->
             try {
@@ -116,6 +120,8 @@ class MainActivity: FlutterActivity() {
         features = null
         overlay?.setMethodCallHandler(null)
         overlay = null
+        steps?.setStreamHandler(null)
+        steps = null
         // Later watch steps start a background engine instead.
         WearDart.uiChannel = null
         super.onDestroy()

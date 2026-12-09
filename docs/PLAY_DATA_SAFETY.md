@@ -51,6 +51,10 @@ browsing، Installed apps، Crash logs، Diagnostics.
 - **Crash logs / Diagnostics**: لا يوجد Crashlytics أو Analytics في التطبيق.
   إن أضفتهما لاحقًا غيّر هذه الإجابة.
 - **Advertising ID**: لا توجد صلاحية AD_ID في الـ Manifest المدمج.
+- **Health and fitness**: عدّاد الخطوات (إذن ACTIVITY_RECOGNITION) اختياري
+  لاقتراح أشواط السعي. الخطوات تبقى على الجهاز في SharedPreferences، خارج
+  مخزن المزامنة، ولا ترسل أبدًا، فلا تُعد جمعًا. عدد الأشواط نفسه جزء من سجل
+  العمرة الموجود أصلًا.
 
 ## 3. تفاصيل كل نوع
 

@@ -26,7 +26,7 @@
 </head>
 <body>
   <h1>Privacy Policy — توبتى (Tawabti)</h1>
-  <p class="updated">Last updated: <strong id="last-updated">2026-10-16</strong></p>
+  <p class="updated">Last updated: <strong id="last-updated">2026-12-09</strong></p>
 
   <p>
     توبتى ("Tawabti", "the App") is a prayer times and dhikr
@@ -131,7 +131,19 @@
     marks anything as read; you confirm your reading yourself.
   </p>
 
-  <h3>1.8 Media you attach</h3>
+  <h3>1.8 Sa'i lap hints from the step counter (optional)</h3>
+  <p>
+    During Sa'i you may turn on lap hints. The App then asks for Android's
+    <strong>Physical activity</strong> permission and reads your phone's step
+    counter, only while the Umrah screen is open and you are in Sa'i. From your
+    steps it estimates how far along the current lap you are and asks whether
+    you have finished it. It never counts a lap by itself; only your answer
+    does. The step readings are kept on your device, outside sync, and are never
+    uploaded or shared. Turning the hint off stops the step counter and deletes
+    the stored readings.
+  </p>
+
+  <h3>1.9 Media you attach</h3>
   <p>
     Audio, video, and image links you add to library items are loaded directly
     from the websites that host them. Those hosts can see your IP address and
@@ -152,6 +164,7 @@
       <tr><td>Calendar events (optional)</td><td>Read/written only on your device, only for the calendar you choose</td><td>No</td><td>App functionality (import / export appointments)</td><td>N/A — on device</td><td>Yes — remove in your calendar app</td></tr>
       <tr><td>Appointments, notes, worship records (user-created)</td><td>On your device; uploaded only if you enable sync</td><td>No — only to the server you configure</td><td>App functionality (planner, trackers, backup)</td><td>Yes (HTTPS required for sync)</td><td>Yes — clear app data; delete on your own server</td></tr>
       <tr><td>Apps in use (Usage access, optional)</td><td>Checked on device only to hide the helper; not stored or sent</td><td>No</td><td>App functionality</td><td>N/A</td><td>Revoke in Android settings</td></tr>
+      <tr><td>Steps (Physical activity, optional)</td><td>Read on device only during Sa'i; not uploaded or shared</td><td>No</td><td>App functionality (Sa'i lap hints)</td><td>N/A</td><td>Yes — turn the hint off, or revoke in Android settings</td></tr>
       <tr><td>Personal accounts</td><td>No</td><td>No</td><td>—</td><td>—</td><td>—</td></tr>
       <tr><td>Audio / microphone</td><td>No</td><td>No</td><td>—</td><td>—</td><td>—</td></tr>
     </tbody>
@@ -163,7 +176,7 @@
     <li><strong>Shorebird</strong> — delivers small Dart code patches (performance fixes, bug fixes) to the App over an encrypted connection. Shorebird does not receive your personal data. See https://shorebird.dev/privacy</li>
     <li><strong>Geocoding services</strong> — approximate coordinates may be converted to a city name.</li>
     <li><strong>Your sync server</strong> — only if you enable sync in 1.6; it is chosen and operated by you or someone you trust, not by us.</li>
-    <li><strong>Media hosts</strong> — the websites behind links you attach in the library (1.8).</li>
+    <li><strong>Media hosts</strong> — the websites behind links you attach in the library (1.9).</li>
   </ul>
 
   <h2>4. Children's Privacy</h2>
@@ -178,7 +191,7 @@
     <li>You may deny or revoke any permission at any time in your device's Settings.</li>
     <li>You may uninstall the App at any time; all locally stored data is deleted.</li>
     <li>"Restore default settings" in the App restores prayer, alert and appearance settings; your worship records and appointments are kept. To erase them, clear the App's data in Android settings or uninstall.</li>
-    <li>You may revoke the calendar, overlay and usage-access permissions, or turn sync off, at any time.</li>
+    <li>You may revoke the calendar, overlay, usage-access and physical-activity permissions, or turn sync off, at any time.</li>
     <li>We hold no personal data on our servers, so there is nothing for us to export or delete. Data uploaded to a server you configured must be deleted with that server's operator. For questions, contact us below.</li>
   </ul>
 
@@ -193,6 +206,7 @@
     <li><strong>Calendar (read / write)</strong> — optional; import and export your appointments with a calendar you choose.</li>
     <li><strong>Display over other apps</strong> — optional; the floating reading helper (1.7).</li>
     <li><strong>Usage access</strong> — optional; only to hide the helper when you leave your reading app (1.7).</li>
+    <li><strong>Physical activity</strong> — optional; reads the step counter for Sa'i lap hints (1.8).</li>
     <li><strong>Foreground service (special use)</strong> — keeps the helper visible while you read.</li>
     <li><strong>Run at startup</strong> — restores scheduled alerts after the device restarts.</li>
     <li><strong>Internet</strong> — Firebase messaging, update announcements, media you attach, and optional sync.</li>
