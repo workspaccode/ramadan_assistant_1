@@ -39,6 +39,7 @@
 | `FOREGROUND_SERVICE_SPECIAL_USE` | Foreground service `ReaderOverlayService` (type `specialUse`, subtype text in manifest) that owns the card while it is visible | FGS declaration: special-use description + video (same as above) |
 | `PACKAGE_USAGE_STATS` | **Optional second opt-in.** Only to hide the card when the chosen reader leaves the foreground | Sensitive-permission justification; the helper works fully without it |
 | `FOREGROUND_SERVICE` + `_MEDIA_PLAYBACK` | Alarm sound playback (`alarm` plugin service; personal alarms only) | FGS declaration form + short video |
+| `ACTIVITY_RECOGNITION` | **Optional, off by default.** Sa'i lap hints: reads the phone's step counter only while the Umrah screen is open, the toggle is on and the pilgrim is in Sa'i. Steps stay on the device (SharedPreferences, not the synced store) and are never sent | No declaration form. Data safety: not collected (on-device only, see `docs/PLAY_DATA_SAFETY.md`). Health apps declaration stays "None of these" |
 | `RECEIVE_BOOT_COMPLETED` | Re-arm alarms after reboot | Mention in sensitive permissions form |
 | `WAKE_LOCK`, `VIBRATE` | Playback + haptics | None |
 
@@ -49,6 +50,11 @@
 **Removed:** `RECORD_AUDIO`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `ACCESS_BACKGROUND_LOCATION`. The adhan overlay stays removed.
 
 **Re-added by product decision (reading helper):** `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, `PACKAGE_USAGE_STATS`. These are sensitive and WILL need declarations, so the previous "no draw-over declaration" claim no longer holds; no background-location or battery-optimization review is needed.
+
+### Sa'i lap hints: rules enforced in code
+- Off by default. The permission is asked for only when the pilgrim turns on the toggle in the Umrah screen; refusing leaves the manual lap button exactly as before.
+- Listens only while the Umrah screen is open and the current stage is Sa'i; leaving Sa'i or turning the toggle off stops the sensor, and turning it off forgets the stored steps.
+- Never counts a lap by itself. It only asks "did you finish lap N?" and the pilgrim's Yes is the same as pressing the lap button.
 
 ### Reading helper: rules enforced in code
 - Off by default. Enabling it shows an in-app explanation (ar/en/ur) *before* Android's Settings screen opens; Cancel leaves everything unchanged.

@@ -8,6 +8,7 @@ import 'package:ramadan_assistant/presentation/widgets/sakina_ui.dart';
 
 import '../domain/umrah_live.dart';
 import '../domain/umrah_models.dart';
+import 'sai_motion_view.dart';
 import 'umrah_cubit.dart';
 import 'umrah_strings.dart';
 
@@ -144,6 +145,8 @@ class _StageBody extends StatelessWidget {
       action: umrahText(context, 'go_sai'),
       onAction: cubit.finishStage,
       onUndo: cubit.undoRound,
+      // Turned on here, it is already running when Sa'i begins.
+      extra: const SaiMotionToggle(),
     ),
     UmrahStage.sai => _RoundView(
       sai: true,
@@ -444,9 +447,11 @@ class _RoundView extends StatelessWidget {
               if (sai) _SaiTrack(done: done) else _TawafRing(done: done),
               const SizedBox(height: 12),
               _GuideCardView(card: card, highlight: true, showHeading: false),
+              if (sai) ...[const SizedBox(height: 12), const SaiMotionToggle()],
             ],
           ),
         ),
+        if (sai) SaiCueCard(round: current),
         _BottomAction(
           label: umrahText(context, 'complete_round', args: {'n': current}),
           onPressed: onComplete,
@@ -727,11 +732,15 @@ class _StepView extends StatelessWidget {
     required this.action,
     required this.onAction,
     required this.onUndo,
+    this.extra,
   });
   final _GuideCard card;
   final String action;
   final VoidCallback onAction;
   final VoidCallback onUndo;
+
+  /// Shown under the guide card.
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -739,7 +748,10 @@ class _StepView extends StatelessWidget {
       Expanded(
         child: ListView(
           padding: const EdgeInsets.all(16),
-          children: [_GuideCardView(card: card, highlight: true)],
+          children: [
+            _GuideCardView(card: card, highlight: true),
+            if (extra case final extra?) ...[const SizedBox(height: 12), extra],
+          ],
         ),
       ),
       _BottomAction(label: action, onPressed: onAction, onUndo: onUndo),
